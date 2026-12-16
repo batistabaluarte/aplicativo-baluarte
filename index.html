@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplicativo Batista Baluarte</title>
+<meta name="description" content="Aplicativo da Comunidade Batista Baluarte: comunidade, devocional, cultos, rádio, aniversariantes e projetos missionários.">
+<meta name="theme-color" content="#06351f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--verde:#06351f;--verde2:#0b4d2c;--dourado:#c9a227;--dourado2:#e8c766;--creme:#fff8e7;--texto:#1d2a22;--muted:#5d6f64;--card:#ffffff;--linha:#e5ddc8;--erro:#a4262c}
+*{box-sizing:border-box}html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--creme);color:var(--texto);padding-bottom:86px}
+header{background:linear-gradient(160deg,var(--verde),var(--verde2));color:#fff;padding:18px 16px 22px;text-align:center;border-bottom:4px solid var(--dourado)}
+header img.logo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--dourado2)}
+header h1{font-family:Georgia,serif;margin:10px 0 2px;font-size:1.55rem;letter-spacing:.02em}
+header p{margin:0;color:var(--dourado2);font-size:.95rem}
+main{max-width:640px;margin:0 auto;padding:16px 14px 8px}
+section.tela{display:none}section.tela.ativa{display:block}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(6,53,31,.06)}
+.card h2{font-family:Georgia,serif;color:var(--verde);margin:0 0 8px;font-size:1.25rem}
+.card h3{color:var(--verde);margin:14px 0 6px}
+.card p{line-height:1.5;margin:6px 0}
+.muted{color:var(--muted);font-size:.92rem}
+.hero{width:100%;border-radius:12px;display:block}
+.btn{display:inline-block;background:var(--verde2);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+.btn.dourado{background:var(--dourado);color:#241a00}
+.btn.claro{background:#eef3ee;color:var(--verde);border:1px solid var(--linha)}
+.btn.bloco{display:block;width:100%;margin:8px 0}
+.btn:disabled{opacity:.55}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atalhos a{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;text-decoration:none;color:var(--verde);font-weight:600;text-align:center}
+label{display:block;font-weight:600;margin:12px 0 4px;color:var(--verde)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbbf9d;border-radius:10px;font-size:1rem;background:#fff;color:var(--texto)}
+textarea{min-height:90px;resize:vertical}
+.erro{color:var(--erro);font-weight:600}.ok{color:var(--verde2);font-weight:600}
+.abas{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.abas button{flex:1;border:1px solid var(--linha);background:#fff;border-radius:999px;padding:9px 6px;font-weight:600;color:var(--verde);cursor:pointer}
+.abas button.ativa{background:var(--verde2);color:#fff}
+.post{border-top:1px solid var(--linha);padding:14px 0}
+.post:first-of-type{border-top:0}
+.post .cab{display:flex;gap:10px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 44px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.post .nome{font-weight:700;color:var(--verde)}
+.post .quando{color:var(--muted);font-size:.82rem}
+.post .corpo{white-space:pre-wrap;line-height:1.5;margin:8px 0}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.acoes button{border:1px solid var(--linha);background:#fbf7ea;border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--verde)}
+.acoes button.marcado{background:var(--dourado);color:#241a00;border-color:var(--dourado)}
+.comentarios{margin:10px 0 0 8px;border-left:3px solid var(--linha);padding-left:12px}
+.comentario{margin:8px 0;line-height:1.45}
+.linha-comentario{display:flex;gap:8px;margin-top:10px}
+.linha-comentario input{flex:1}
+nav.inferior{position:fixed;left:0;right:0;bottom:0;background:var(--verde);display:flex;z-index:20;border-top:3px solid var(--dourado);padding-bottom:env(safe-area-inset-bottom)}
+nav.inferior button{flex:1;background:none;border:0;color:#dce9de;padding:10px 2px 12px;font-size:.8rem;font-weight:600;cursor:pointer}
+nav.inferior button.ativa{color:var(--dourado2)}
+nav.inferior .icone{display:block;font-size:1.25rem;line-height:1.2}
+.versiculo{font-family:Georgia,serif;font-size:1.12rem;line-height:1.6;color:var(--verde)}
+.assinatura{white-space:pre-line;font-weight:700;color:var(--verde)}
+audio{width:100%;margin:10px 0}
+.selo{display:inline-block;background:#f3e5b8;color:#5c4700;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+ul.simples{padding-left:18px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4px}
+.escondido{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="logo.png" alt="Logo da Comunidade Batista Baluarte">
+  <h1>Batista Baluarte</h1>
+  <p>Uma igreja, uma família, uma missão.</p>
+</header>
+<main>
+
+<section class="tela ativa" id="tela-inicio">
+  <div class="card">
+    <h2 id="saudacao">Graça e Paz!</h2>
+    <p id="proximo-culto" class="muted">Carregando o próximo culto...</p>
+    <img class="hero" src="fachada.jpg" alt="Fachada da Comunidade Batista Baluarte">
+  </div>
+  <div class="atalhos">
+    <a href="#" data-ir="comunidade">Comunidade</a>
+    <a href="#" data-ir="devocional">Devocional do dia</a>
+    <a href="#" data-ir="cultos">Cultos e endereços</a>
+    <a href="#" data-ir="mais">Rádio e mais</a>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Eventos</h2>
+    <p><strong>Cantata de Natal</strong><br>Sábado, 19 de dezembro de 2026, às 19h30<br>Filial: Rua São Jacinto, 115, Paulo VI, Belo Horizonte</p>
+    <p><strong>Culto da Virada</strong><br>Quinta-feira, 31 de dezembro de 2026, às 22h<br>Sede: Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte</p>
+  </div>
+  <div class="card">
+    <h2>Instale na tela inicial</h2>
+    <p>No celular, abra o menu do navegador e toque em <strong>Adicionar à tela inicial</strong>. O aplicativo ganha ícone próprio, como um aplicativo instalado.</p>
+  </div>
+</section>
+
+<section class="tela" id="tela-comunidade">
+  <div id="area-login" class="card">
+    <h2>Comunidade Baluarte</h2>
+    <p class="muted">Entre com sua conta para ver o mural, os pedidos de oração e os aniversariantes do mês.</p>
+    <div class="abas">
+      <button type="button" id="aba-entrar" class="ativa">Entrar</button>
+      <button type="button" id="aba-criar">Criar conta</button>
+    </div>
+    <form id="form-entrar">
+      <label for="login-email">E-mail</label>
+      <input id="login-email" type="email" autocomplete="email" required>
+      <label for="login-senha">Senha</label>
+      <input id="login-senha" type="password" autocomplete="current-password" required>
+      <p class="erro" id="login-erro"></p>
+      <button class="btn bloco" type="submit">Entrar</button>
+    </form>
+    <form id="form-criar" class="escondido">
+      <label for="criar-nome">Seu nome</label>
+      <input id="criar-nome" autocomplete="name" required maxlength="80">
+      <label for="criar-email">E-mail</label>
+      <input id="criar-email" type="email" autocomplete="email" required>
+      <label for="criar-senha">Senha (mínimo de 6 caracteres)</label>
+      <input id="criar-senha" type="password" autocomplete="new-password" required minlength="6">
+      <label for="criar-congregacao">Congregação</label>
+      <select id="criar-congregacao"><option>Sede</option><option>Filial</option><option>Visitante</option></select>
+      <label for="criar-aniversario">Aniversário (dia e mês, para os aniversariantes do mês)</label>
+      <input id="criar-aniversario" type="date">
+      <label for="criar-foto">Foto (opcional)</label>
+      <input id="criar-foto" type="file" accept="image/*">
+      <p class="erro" id="criar-erro"></p>
+      <button class="btn bloco" type="submit">Criar minha conta</button>
+    </form>
+  </div>
+
+  <div id="area-membro" class="escondido">
+    <div class="card">
+      <div class="cab" style="display:flex;gap:10px;align-items:center">
+        <div class="avatar" id="meu-avatar">B</div>
+        <div>
+          <div class="nome" id="meu-nome" style="font-weight:700;color:var(--verde)"></div>
+          <div class="muted" id="minha-congregacao"></div>
+          <span class="selo escondido" id="selo-admin">Conta administradora</span>
+        </div>
+      </div>
+      <button class="btn claro bloco" id="btn-sair" type="button">Sair da conta</button>
+    </div>
+
+    <div class="abas">
+      <button type="button" data-aba="mural" class="ativa">Mural</button>
+      <button type="button" data-aba="oracoes">Orações</button>
+      <button type="button" data-aba="aniversariantes">Aniversariantes</button>
+    </div>
+
+    <div id="aba-mural" class="card">
+      <h2>Mural da comunidade</h2>
+      <form id="form-post">
+        <label for="post-texto">Compartilhe uma mensagem ou testemunho</label>
+        <textarea id="post-texto" maxlength="2000" required></textarea>
+        <button class="btn bloco" type="submit">Publicar no mural</button>
+      </form>
+      <div id="lista-mural"><p class="muted">Carregando...</p></div>
+    </div>
+
+    <div id="aba-oracoes" class="card escondido">
+      <h2>Pedidos de oração</h2>
+      <form id="form-oracao">
+        <label for="oracao-texto">Seu pedido de oração</label>
+        <textarea id="oracao-texto" maxlength="2000" required></textarea>
+        <button class="btn bloco" type="submit">Publicar pedido</button>
+      </form>
+      <div id="lista-oracoes"><p class="muted">Carregando...</p></div>
+      <h3>Pedido particular</h3>
+      <p class="muted">Prefere não publicar? Envie direto para o e-mail da igreja.</p>
+      <a class="btn claro bloco" id="link-oracao-email" href="#">Enviar pedido por e-mail</a>
+    </div>
+
+    <div id="aba-aniversariantes" class="card escondido">
+      <h2 id="titulo-aniversariantes">Aniversariantes do mês</h2>
+      <div id="lista-aniversariantes"><p class="muted">Carregando...</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tela" id="tela-devocional">
+  <div class="card">
+    <h2>Devocional do dia</h2>
+    <div id="devocional-texto"></div>
+    <a class="btn dourado bloco" id="devocional-whats" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+  </div>
+</section>
+
+<section class="tela" id="tela-cultos">
+  <div class="card">
+    <h2>Sede</h2>
+    <img class="hero" src="templo.jpg" alt="Interior do templo da Batista Baluarte">
+    <p>Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte</p>
+    <p><strong>Domingo, 19h15</strong> e <strong>quinta-feira, 20h</strong></p>
+    <a class="btn bloco" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Nossa+Senhora+da+Consola%C3%A7%C3%A3o+173+Ouro+Minas+Belo+Horizonte">Como chegar</a>
+  </div>
+  <div class="card">
+    <h2>Filial</h2>
+    <p>Rua São Jacinto, 115, Paulo VI, Belo Horizonte</p>
+    <p><strong>Domingo, 09h</strong> e <strong>terça-feira, 20h</strong></p>
+    <a class="btn bloco" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+S%C3%A3o+Jacinto+115+Paulo+VI+Belo+Horizonte">Como chegar</a>
+  </div>
+  <div class="card">
+    <h2>Dízimos e ofertas</h2>
+    <p>Pix da igreja, chave CNPJ:</p>
+    <p><strong id="pix-chave">48.100.905/0001-60</strong><br>Banco Cora<br>Comunidade Batista Baluarte</p>
+    <button class="btn dourado bloco" id="btn-copiar-pix" type="button">Copiar chave Pix</button>
+    <p class="ok" id="pix-ok"></p>
+  </div>
+</section>
+
+<section class="tela" id="tela-mais">
+  <div class="card">
+    <h2>Rádio Baluarte</h2>
+    <div id="radio-area"><p class="muted">Em breve no ar. A transmissão ao vivo entra aqui assim que o endereço da rádio for configurado.</p></div>
+    <h3>PodCaminhar</h3>
+    <p><strong>Episódio da semana:</strong> Jejum dos Vencedores, um coração puro. Com Marina e Bruno.</p>
+    <audio controls preload="none" src="podcaminhar-semana.mp3"></audio>
+    <a class="btn bloco" id="link-youtube" target="_blank" rel="noopener" href="https://youtube.com/playlist?list=PLZ3iMfsF4f8A-Yo5P7VgdmZjTTzJOPVxk">Episódios anteriores no YouTube</a>
+  </div>
+  <div class="card">
+    <h2>Projetos missionários</h2>
+    <h3>Centro Cultural Salá</h3>
+    <p>Projeto missionário da Comunidade Batista Baluarte. Em breve, aqui você conhece a história, as frentes de trabalho e como participar e contribuir.</p>
+  </div>
+  <div class="card">
+    <h2>Jogos</h2>
+    <a class="btn bloco" target="_blank" rel="noopener" href="https://storied-cendol-f6182a.netlify.app/">Quiz Bíblico</a>
+    <a class="btn bloco" target="_blank" rel="noopener" href="https://batistabaluarte.github.io/corrida-herois-da-fe/">Corrida dos Heróis da Fé</a>
+  </div>
+  <div class="card">
+    <h2>Links da igreja</h2>
+    <a class="btn claro bloco" target="_blank" rel="noopener" href="https://batistabaluarte.com.br">Site da igreja</a>
+    <a class="btn claro bloco" target="_blank" rel="noopener" href="https://jornaldoreino.com.br">Jornal do Reino</a>
+    <a class="btn claro bloco" target="_blank" rel="noopener" href="https://batistabaluarte.com.br/juniosalatiel">Conheça o Pr. Junio Salatiel</a>
+    <a class="btn claro bloco" target="_blank" rel="noopener" href="https://www.instagram.com/batistabaluartesede/">Instagram da igreja</a>
+    <a class="btn claro bloco" target="_blank" rel="noopener" href="https://www.instagram.com/pr.juniosalatiel/">Instagram do Pr. Junio</a>
+  </div>
+  <div class="card escondido" id="area-admin">
+    <h2>Administração</h2>
+    <p class="muted">Só a conta administradora vê esta área.</p>
+    <label for="admin-radio">Endereço de transmissão da Rádio Baluarte</label>
+    <input id="admin-radio" type="url" placeholder="https://...">
+    <button class="btn bloco" id="btn-salvar-radio" type="button">Salvar rádio</button>
+    <label for="admin-youtube">Link do PodCaminhar no YouTube</label>
+    <input id="admin-youtube" type="url" placeholder="https://youtube.com/...">
+    <button class="btn bloco" id="btn-salvar-youtube" type="button">Salvar YouTube</button>
+    <p class="ok" id="admin-ok"></p>
+  </div>
+</section>
+</main>
+<footer>Comunidade Batista Baluarte<br>batistabaluarte.com.br</footer>
+
+<nav class="inferior" aria-label="Navegação do aplicativo">
+  <button type="button" data-ir="inicio" class="ativa"><span class="icone">⌂</span>Início</button>
+  <button type="button" data-ir="comunidade"><span class="icone">♥</span>Comunidade</button>
+  <button type="button" data-ir="devocional"><span class="icone">✦</span>Devocional</button>
+  <button type="button" data-ir="cultos"><span class="icone">⛪</span>Cultos</button>
+  <button type="button" data-ir="mais"><span class="icone">☰</span>Mais</button>
+</nav>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Navegação */
+function irPara(nome){
+  document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
+  document.querySelectorAll("nav.inferior button").forEach(b=>b.classList.toggle("ativa", b.dataset.ir===nome));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();irPara(el.dataset.ir);}));
+
+/* Próximo culto */
+(function(){
+  const cultos=[
+    {dia:0,h:9,m:0,onde:"Filial, domingo às 09h"},
+    {dia:0,h:19,m:15,onde:"Sede, domingo às 19h15"},
+    {dia:2,h:20,m:0,onde:"Filial, terça-feira às 20h"},
+    {dia:4,h:20,m:0,onde:"Sede, quinta-feira às 20h"}
+  ];
+  const agora=new Date(); let melhor=null;
+  for(let d=0;d<8;d++) for(const c of cultos){
+    const t=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+d,c.h,c.m);
+    if(t.getDay()===c.dia && t>agora && (!melhor||t<melhor.t)) melhor={t,onde:c.onde};
+  }
+  if(melhor){
+    const hoje=new Date(); const amanha=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+1);
+    const quando = melhor.t.toDateString()===hoje.toDateString() ? "hoje" :
+      melhor.t.toDateString()===amanha.toDateString() ? "amanhã" :
+      melhor.t.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+    $("#proximo-culto").textContent = "Próximo culto: " + quando + ", " + melhor.onde + ". Esperamos você!";
+  }
+})();
+
+/* Devocional */
+const LEITURAS=[
+["Salmos 27:4","Busque ao Senhor com o coração inteiro. Quem deseja a presença de Deus encontra direção para cada passo."],
+["Jeremias 29:13","Deus se deixa encontrar por quem o busca de todo o coração. Hoje, separe um tempo só para Ele."],
+["1 Tessalonicenses 4:3","A vontade de Deus é a nossa santificação. Consagre seus pensamentos, suas palavras e suas atitudes."],
+["Romanos 12:1-2","Entregue sua vida como oferta viva. Não se conforme com este mundo, renove a sua mente."],
+["Salmos 51:10","Deus não quer só mudar nossos hábitos, mas purificar nosso coração. Hoje, peça a Ele um coração limpo e um espírito renovado."],
+["2 Crônicas 7:14","Humilhe-se, ore e busque a face do Senhor. Ele ouve, perdoa e restaura."],
+["Isaías 55:6","Busque ao Senhor enquanto se pode achar. Não deixe para depois o que Deus quer fazer hoje."],
+["Provérbios 3:5-6","Confie no Senhor de todo o coração. Ele endireita os caminhos de quem se entrega."],
+["Tiago 1:5","Falta sabedoria? Peça a Deus, que dá a todos com generosidade."],
+["Salmos 25:4-5","Peça ao Senhor que mostre os caminhos dele e ensine você a andar na verdade."],
+["Provérbios 16:3","Entregue suas obras ao Senhor e os seus planos serão estabelecidos."],
+["Isaías 30:21","Deus guia com a voz dele quem está disposto a ouvir. Aquiete o coração e escute."],
+["Salmos 32:8","O Senhor promete instruir e guiar você pelo caminho em que deve andar."],
+["Lucas 2:11-14","Nasceu o Salvador, que é Cristo, o Senhor. Celebre com gratidão e anuncie essa boa notícia."],
+["1 Pedro 1:15-16","Seja santo em todo o procedimento, porque o Deus que chamou você é santo."],
+["Gálatas 2:20","Não vivo mais eu, Cristo vive em mim. Viva hoje pela fé no Filho de Deus."],
+["Colossenses 3:1-2","Pense nas coisas do alto. O seu coração deve estar onde Cristo está."],
+["Provérbios 2:3-6","Clame por entendimento. O Senhor dá sabedoria a quem busca como a um tesouro."],
+["Salmos 90:12","Ensina-nos a contar os nossos dias, para alcançarmos coração sábio."],
+["Filipenses 3:13-14","Esqueça o que ficou para trás e avance para o alvo, o prêmio da soberana vocação de Deus."],
+["Josué 1:8-9","Medite na Palavra dia e noite. Seja forte e corajoso, o Senhor está com você por onde andar."]
+];
+(function(){
+  const inicio=new Date(2026,11,12); const hoje=new Date();
+  const dia=Math.floor((new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())-inicio)/86400000);
+  let titulo, ref, texto;
+  if(dia>=0 && dia<21){
+    titulo="Dia "+String(dia+1).padStart(2,"0")+" dos 21 dias de Consagração!\nJEJUM DOS VENCEDORES.";
+    ref=LEITURAS[dia][0]; texto=LEITURAS[dia][1];
+    if(dia===4) texto="“Cria em mim, ó Deus, um coração puro, e renova em mim um espírito reto.”\n"+texto;
+  }else{
+    const i=((dia%21)+21)%21; titulo=""; ref=LEITURAS[i][0]; texto=LEITURAS[i][1];
+  }
+  const completo="Graça e Paz!\n"+(titulo?titulo+"\n\n":"")+texto+"\n"+ref+"\n\nFIQUE NA FÉ\nPr. Junio Salatiel\nbatistabaluarte.com.br";
+  $("#devocional-texto").innerHTML="<p class='versiculo' style='white-space:pre-line'>"+esc(completo)+"</p>";
+  $("#devocional-whats").href="https://wa.me/?text="+encodeURIComponent(completo);
+})();
+
+/* Pix e pedido por e-mail */
+$("#btn-copiar-pix").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText("48.100.905/0001-60"); $("#pix-ok").textContent="Chave Pix copiada!"; }
+  catch(e){ $("#pix-ok").textContent="Copie a chave: 48.100.905/0001-60"; }
+});
+$("#link-oracao-email").href="mailto:batistabaluarte@gmail.com?subject="+encodeURIComponent("Pedido de oração")+"&body="+encodeURIComponent("Graça e Paz!\n\nMeu nome é:\n\nMeu pedido de oração:\n");
+
+/* Comunidade compartilhada */
+const CFG = window.BALUARTE_CONFIG || {};
+let sb = null, eu = null, meuPerfil = null;
+if(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase){
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+}
+function avisoConfig(){
+  $("#login-erro").textContent = "A comunidade está sendo ligada. Tente novamente em breve.";
+}
+$("#aba-entrar").addEventListener("click",()=>{
+  $("#form-entrar").classList.remove("escondido"); $("#form-criar").classList.add("escondido");
+  $("#aba-entrar").classList.add("ativa"); $("#aba-criar").classList.remove("ativa");
+});
+$("#aba-criar").addEventListener("click",()=>{
+  $("#form-criar").classList.remove("escondido"); $("#form-entrar").classList.add("escondido");
+  $("#aba-criar").classList.add("ativa"); $("#aba-entrar").classList.remove("ativa");
+});
+document.querySelectorAll("[data-aba]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("[data-aba]").forEach(x=>x.classList.toggle("ativa",x===b));
+  ["mural","oracoes","aniversariantes"].forEach(n=>$("#aba-"+n).classList.toggle("escondido",n!==b.dataset.aba));
+}));
+
+function fotoParaTexto(arquivo){
+  return new Promise((resolve)=>{
+    if(!arquivo) return resolve(null);
+    const img=new Image(); const url=URL.createObjectURL(arquivo);
+    img.onload=()=>{
+      const lado=Math.min(img.width,img.height);
+      const c=document.createElement("canvas"); c.width=256; c.height=256;
+      c.getContext("2d").drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,256,256);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=()=>resolve(null); img.src=url;
+  });
+}
+
+$("#form-criar").addEventListener("submit",async(e)=>{
+  e.preventDefault(); if(!sb) return avisoConfig();
+  $("#criar-erro").textContent="";
+  const nome=$("#criar-nome").value.trim();
+  const nasc=$("#criar-aniversario").value;
+  const foto=await fotoParaTexto($("#criar-foto").files[0]);
+  const {data,error}=await sb.auth.signUp({email:$("#criar-email").value.trim(),password:$("#criar-senha").value});
+  if(error){ $("#criar-erro").textContent="Não foi possível criar a conta. Confira o e-mail e a senha e tente de novo."; return; }
+  if(!data.session){ $("#criar-erro").textContent="Conta criada. Confirme pelo e-mail recebido e depois entre."; return; }
+  const perfil={id:data.user.id,name:nome,congregation:$("#criar-congregacao").value,photo_url:foto,
+    birthday_month:nasc?Number(nasc.slice(5,7)):null,birthday_day:nasc?Number(nasc.slice(8,10)):null};
+  const {error:erroPerfil}=await sb.from("profiles").insert(perfil);
+  if(erroPerfil){ $("#criar-erro").textContent="Conta criada, mas o perfil não salvou. Entre novamente para concluir."; return; }
+  await carregarSessao();
+});
+$("#form-entrar").addEventListener("submit",async(e)=>{
+  e.preventDefault(); if(!sb) return avisoConfig();
+  $("#login-erro").textContent="";
+  const {error}=await sb.auth.signInWithPassword({email:$("#login-email").value.trim(),password:$("#login-senha").value});
+  if(error){ $("#login-erro").textContent="E-mail ou senha não conferem. Tente de novo."; return; }
+  await carregarSessao();
+});
+$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; mostrarMembro(); });
+
+async function carregarSessao(){
+  if(!sb) return;
+  const {data}=await sb.auth.getSession();
+  eu=data.session?data.session.user:null;
+  meuPerfil=null;
+  if(eu){
+    const {data:perfil}=await sb.from("profiles").select("*").eq("id",eu.id).maybeSingle();
+    meuPerfil=perfil;
+    if(!perfil){
+      const nome=(eu.email||"Membro").split("@")[0];
+      await sb.from("profiles").insert({id:eu.id,name:nome,congregation:"Visitante"});
+      const {data:novo}=await sb.from("profiles").select("*").eq("id",eu.id).maybeSingle();
+      meuPerfil=novo;
+    }
+  }
+  mostrarMembro();
+  if(eu){ carregarFeed(); carregarAniversariantes(); }
+  carregarConfiguracoes();
+}
+function mostrarMembro(){
+  $("#area-login").classList.toggle("escondido",!!eu);
+  $("#area-membro").classList.toggle("escondido",!eu);
+  $("#area-admin").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
+  if(eu&&meuPerfil){
+    $("#meu-nome").textContent=meuPerfil.name;
+    $("#minha-congregacao").textContent=meuPerfil.congregation||"";
+    $("#selo-admin").classList.toggle("escondido",!meuPerfil.is_admin);
+    $("#meu-avatar").innerHTML=meuPerfil.photo_url?"<img src='"+esc(meuPerfil.photo_url)+"' alt=''>":esc((meuPerfil.name||"B").charAt(0).toUpperCase());
+    $("#saudacao").textContent="Graça e Paz, "+(meuPerfil.name||"").split(" ")[0]+"!";
+  }
+}
+
+async function publicar(kind,texto){
+  const {error}=await sb.from("posts").insert({author_id:eu.id,kind,body:texto.trim()});
+  if(error) throw error;
+  await carregarFeed();
+}
+$("#form-post").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  try{ await publicar("mural",$("#post-texto").value); $("#post-texto").value=""; }
+  catch(err){ alert("Não foi possível publicar agora. Confira a internet e tente de novo."); }
+});
+$("#form-oracao").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  try{ await publicar("oracao",$("#oracao-texto").value); $("#oracao-texto").value=""; }
+  catch(err){ alert("Não foi possível publicar agora. Confira a internet e tente de novo."); }
+});
+
+function quando(iso){
+  const d=new Date(iso);
+  return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+function avatarHtml(p){
+  if(p&&p.photo_url) return "<div class='avatar'><img src='"+esc(p.photo_url)+"' alt=''></div>";
+  return "<div class='avatar'>"+esc(((p&&p.name)||"M").charAt(0).toUpperCase())+"</div>";
+}
+async function carregarFeed(){
+  if(!sb||!eu) return;
+  const [posts,perfis,likes,prayers,comments]=await Promise.all([
+    sb.from("posts").select("*").order("created_at",{ascending:false}).limit(100),
+    sb.from("profiles").select("id,name,congregation,photo_url"),
+    sb.from("likes").select("*"),
+    sb.from("prayers").select("*"),
+    sb.from("comments").select("*").order("created_at",{ascending:true})
+  ]);
+  const mapa={}; (perfis.data||[]).forEach(p=>mapa[p.id]=p);
+  const lista=posts.data||[];
+  const render=(kind)=>{
+    const itens=lista.filter(p=>p.kind===kind);
+    if(!itens.length) return "<p class='muted'>Ainda não há nada aqui. Seja o primeiro a compartilhar.</p>";
+    return itens.map(p=>{
+      const autor=mapa[p.author_id]||{name:"Membro"};
+      const curtidas=(likes.data||[]).filter(l=>l.post_id===p.id);
+      const orando=(prayers.data||[]).filter(l=>l.post_id===p.id);
+      const comentarios=(comments.data||[]).filter(c=>c.post_id===p.id);
+      const euCurti=curtidas.some(l=>l.user_id===eu.id);
+      const euOro=orando.some(l=>l.user_id===eu.id);
+      let acoes="";
+      if(kind==="mural") acoes+="<button type='button' class='"+(euCurti?"marcado":"")+"' data-curtir='"+p.id+"'>♥ Curtir ("+curtidas.length+")</button>";
+      if(kind==="oracao") acoes+="<button type='button' class='"+(euOro?"marcado":"")+"' data-orar='"+p.id+"'>Estou orando ("+orando.length+")</button>";
+      if(p.author_id===eu.id) acoes+="<button type='button' data-apagar='"+p.id+"'>Apagar</button>";
+      const listaComentarios=comentarios.map(c=>{
+        const ca=mapa[c.author_id]||{name:"Membro"};
+        return "<div class='comentario'><strong>"+esc(ca.name)+":</strong> "+esc(c.body)+"</div>";
+      }).join("");
+      return "<article class='post'><div class='cab'>"+avatarHtml(autor)+"<div><div class='nome'>"+esc(autor.name)+"</div><div class='quando'>"+esc(autor.congregation||"")+" · "+quando(p.created_at)+"</div></div></div>"
+        +"<p class='corpo'>"+esc(p.body)+"</p><div class='acoes'>"+acoes+"</div>"
+        +(kind==="mural"?"<div class='comentarios'>"+listaComentarios+"<form class='linha-comentario' data-comentar='"+p.id+"'><input maxlength='1000' placeholder='Escreva um comentário' required><button class='btn' type='submit'>Enviar</button></form></div>":"")
+        +"</article>";
+    }).join("");
+  };
+  $("#lista-mural").innerHTML=render("mural");
+  $("#lista-oracoes").innerHTML=render("oracao");
+  document.querySelectorAll("[data-curtir]").forEach(b=>b.addEventListener("click",async()=>{
+    const id=b.dataset.curtir;
+    const {data}=await sb.from("likes").select("*").eq("post_id",id).eq("user_id",eu.id).maybeSingle();
+    if(data) await sb.from("likes").delete().eq("post_id",id).eq("user_id",eu.id);
+    else await sb.from("likes").insert({post_id:id,user_id:eu.id});
+    carregarFeed();
+  }));
+  document.querySelectorAll("[data-orar]").forEach(b=>b.addEventListener("click",async()=>{
+    const id=b.dataset.orar;
+    const {data}=await sb.from("prayers").select("*").eq("post_id",id).eq("user_id",eu.id).maybeSingle();
+    if(data) await sb.from("prayers").delete().eq("post_id",id).eq("user_id",eu.id);
+    else await sb.from("prayers").insert({post_id:id,user_id:eu.id});
+    carregarFeed();
+  }));
+  document.querySelectorAll("[data-apagar]").forEach(b=>b.addEventListener("click",async()=>{
+    if(confirm("Apagar esta publicação?")){ await sb.from("posts").delete().eq("id",b.dataset.apagar); carregarFeed(); }
+  }));
+  document.querySelectorAll("[data-comentar]").forEach(f=>f.addEventListener("submit",async(e)=>{
+    e.preventDefault();
+    const texto=f.querySelector("input").value.trim(); if(!texto) return;
+    await sb.from("comments").insert({post_id:f.dataset.comentar,author_id:eu.id,body:texto});
+    carregarFeed();
+  }));
+}
+async function carregarAniversariantes(){
+  if(!sb||!eu) return;
+  const mes=new Date().getMonth()+1;
+  const nomeMes=new Date().toLocaleDateString("pt-BR",{month:"long"});
+  $("#titulo-aniversariantes").textContent="Aniversariantes de "+nomeMes;
+  const {data}=await sb.from("profiles").select("name,congregation,birthday_day,photo_url").eq("birthday_month",mes).order("birthday_day");
+  if(!data||!data.length){ $("#lista-aniversariantes").innerHTML="<p class='muted'>Nenhum aniversariante cadastrado neste mês ainda.</p>"; return; }
+  $("#lista-aniversariantes").innerHTML=data.map(p=>
+    "<div class='post'><div class='cab'>"+avatarHtml(p)+"<div><div class='nome'>"+esc(p.name)+"</div><div class='quando'>Dia "+p.birthday_day+" · "+esc(p.congregation||"")+"</div></div></div></div>"
+  ).join("");
+}
+async function carregarConfiguracoes(){
+  if(!sb) return;
+  const {data}=await sb.from("settings").select("*");
+  const cfg={}; (data||[]).forEach(r=>cfg[r.key]=r.value);
+  if(cfg.youtube_url) $("#link-youtube").href=cfg.youtube_url;
+  if(cfg.radio_url){
+    $("#radio-area").innerHTML="<p><span class='selo'>No ar</span> Ouça a Rádio Baluarte ao vivo:</p><audio controls preload='none' src='"+esc(cfg.radio_url)+"'></audio>";
+  }
+  if(meuPerfil&&meuPerfil.is_admin){
+    $("#admin-radio").value=cfg.radio_url||"";
+    $("#admin-youtube").value=cfg.youtube_url||"";
+  }
+}
+async function salvarConfig(chave,valor){
+  const {error}=await sb.from("settings").upsert({key:chave,value:valor.trim()});
+  $("#admin-ok").textContent=error?"Não foi possível salvar. Tente de novo.":"Salvo!";
+  if(!error) carregarConfiguracoes();
+}
+$("#btn-salvar-radio").addEventListener("click",()=>salvarConfig("radio_url",$("#admin-radio").value));
+$("#btn-salvar-youtube").addEventListener("click",()=>salvarConfig("youtube_url",$("#admin-youtube").value));
+carregarSessao();
+</script>
+</body>
+</html>

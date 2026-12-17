@@ -79,6 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 .ficha-item{display:block;width:100%;text-align:left;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--texto)}
 .ficha-item strong{color:var(--verde)}
 .escondido{display:none!important}
+.aviso-offline{background:linear-gradient(180deg,var(--dourado2),var(--dourado));color:#241a00;font-weight:600;text-align:center;padding:10px 16px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -87,6 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
   <h1>Batista Baluarte</h1>
   <p>Uma igreja, uma família, uma missão.</p>
 </header>
+<div id="aviso-offline" class="aviso-offline escondido" role="status" aria-live="polite">Você está sem internet. A comunidade volta quando a conexão voltar.</div>
 <main>
 
 <section class="tela ativa" id="tela-inicio">
@@ -924,6 +926,23 @@ $("#btn-exportar-fichas").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 carregarSessao();
+</script>
+<script>
+/* Copia leve no celular e aviso sem internet */
+(function(){
+  var aviso=document.getElementById("aviso-offline");
+  function atualizarAviso(){
+    if(aviso) aviso.classList.toggle("escondido", navigator.onLine);
+  }
+  window.addEventListener("online", atualizarAviso);
+  window.addEventListener("offline", atualizarAviso);
+  atualizarAviso();
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
 </script>
 </body>
 </html>

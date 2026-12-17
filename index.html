@@ -64,6 +64,13 @@ audio{width:100%;margin:10px 0}
 .selo{display:inline-block;background:#f3e5b8;color:#5c4700;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
 ul.simples{padding-left:18px;line-height:1.6}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4px}
+#area-membro .abas{display:grid;grid-template-columns:1fr 1fr}
+.progresso{height:10px;background:#eef3ee;border:1px solid var(--linha);border-radius:999px;overflow:hidden;margin:8px 0}
+.progresso span{display:block;height:100%;background:linear-gradient(90deg,var(--verde2),var(--dourado));border-radius:999px;transition:width .3s}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.grade2{grid-template-columns:1fr}}
+.ficha-item{display:block;width:100%;text-align:left;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--texto)}
+.ficha-item strong{color:var(--verde)}
 .escondido{display:none!important}
 </style>
 </head>
@@ -142,6 +149,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
           <span class="selo escondido" id="selo-admin">Conta administradora</span>
         </div>
       </div>
+      <p class="muted" id="resumo-ficha"></p>
+      <button class="btn dourado bloco" id="btn-minha-ficha" type="button">Minha ficha de membro</button>
       <button class="btn claro bloco" id="btn-sair" type="button">Sair da conta</button>
     </div>
 
@@ -149,6 +158,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
       <button type="button" data-aba="mural" class="ativa">Mural</button>
       <button type="button" data-aba="oracoes">Orações</button>
       <button type="button" data-aba="aniversariantes">Aniversariantes</button>
+      <button type="button" data-aba="ficha">Minha ficha</button>
     </div>
 
     <div id="aba-mural" class="card">
@@ -177,6 +187,13 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
     <div id="aba-aniversariantes" class="card escondido">
       <h2 id="titulo-aniversariantes">Aniversariantes do mês</h2>
       <div id="lista-aniversariantes"><p class="muted">Carregando...</p></div>
+    </div>
+
+    <div id="aba-ficha" class="card escondido">
+      <h2>Minha ficha de membro</h2>
+      <p class="muted">Preencha no seu ritmo. Só você e a administração da igreja veem a sua ficha. Os outros membros veem apenas seu nome, congregação e aniversário.</p>
+      <div id="status-ficha"></div>
+      <form id="form-ficha"></form>
     </div>
   </div>
 </section>
@@ -249,6 +266,29 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
     <input id="admin-youtube" type="url" placeholder="https://youtube.com/...">
     <button class="btn bloco" id="btn-salvar-youtube" type="button">Salvar YouTube</button>
     <p class="ok" id="admin-ok"></p>
+  </div>
+  <div class="card escondido" id="area-admin-fichas">
+    <h2>Fichas de membros</h2>
+    <p class="muted">Só a conta administradora vê esta área. Busque, abra a ficha completa, corrija o que precisar e exporte a lista.</p>
+    <label for="busca-ficha">Buscar por nome</label>
+    <input id="busca-ficha" type="search" placeholder="Digite o nome do membro">
+    <label for="filtro-congregacao">Congregação</label>
+    <select id="filtro-congregacao">
+      <option value="">Todas</option>
+      <option>Sede</option>
+      <option>Filial</option>
+      <option>Visitante</option>
+      <option value="sem-ficha">Sem ficha ainda</option>
+    </select>
+    <button class="btn dourado bloco" id="btn-exportar-fichas" type="button">Exportar lista em CSV</button>
+    <p class="muted" id="resumo-fichas-admin"></p>
+    <div id="lista-fichas-admin"><p class="muted">Carregando...</p></div>
+    <div id="editor-ficha-admin" class="escondido">
+      <h3 id="titulo-editor-ficha">Ficha do membro</h3>
+      <div id="status-ficha-admin"></div>
+      <form id="form-ficha-admin"></form>
+      <button class="btn claro bloco" id="btn-fechar-editor-ficha" type="button">Fechar ficha</button>
+    </div>
   </div>
 </section>
 </main>
@@ -365,7 +405,7 @@ $("#aba-criar").addEventListener("click",()=>{
 });
 document.querySelectorAll("[data-aba]").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("[data-aba]").forEach(x=>x.classList.toggle("ativa",x===b));
-  ["mural","oracoes","aniversariantes"].forEach(n=>$("#aba-"+n).classList.toggle("escondido",n!==b.dataset.aba));
+  ["mural","oracoes","aniversariantes","ficha"].forEach(n=>$("#aba-"+n).classList.toggle("escondido",n!==b.dataset.aba));
 }));
 
 function fotoParaTexto(arquivo){
@@ -404,7 +444,7 @@ $("#form-entrar").addEventListener("submit",async(e)=>{
   if(error){ $("#login-erro").textContent="E-mail ou senha não conferem. Tente de novo."; return; }
   await carregarSessao();
 });
-$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; mostrarMembro(); });
+$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; minhaFicha=null; fichasAdmin=[]; mostrarMembro(); });
 
 async function carregarSessao(){
   if(!sb) return;
@@ -422,13 +462,14 @@ async function carregarSessao(){
     }
   }
   mostrarMembro();
-  if(eu){ carregarFeed(); carregarAniversariantes(); }
+  if(eu){ carregarFeed(); carregarAniversariantes(); carregarMinhaFicha(); if(meuPerfil&&meuPerfil.is_admin) carregarFichasAdmin(); }
   carregarConfiguracoes();
 }
 function mostrarMembro(){
   $("#area-login").classList.toggle("escondido",!!eu);
   $("#area-membro").classList.toggle("escondido",!eu);
   $("#area-admin").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
+  $("#area-admin-fichas").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
   if(eu&&meuPerfil){
     $("#meu-nome").textContent=meuPerfil.name;
     $("#minha-congregacao").textContent=meuPerfil.congregation||"";
@@ -554,6 +595,267 @@ async function salvarConfig(chave,valor){
 }
 $("#btn-salvar-radio").addEventListener("click",()=>salvarConfig("radio_url",$("#admin-radio").value));
 $("#btn-salvar-youtube").addEventListener("click",()=>salvarConfig("youtube_url",$("#admin-youtube").value));
+/* Ficha de membro: cada membro ve e edita so a propria ficha.
+   A conta administradora ve todas. As regras de privacidade ficam no banco. */
+let minhaFicha = null;
+let fichasAdmin = [];
+let fichaAdminSelecionada = null;
+const CAMPOS_FICHA = [
+  {id:"full_name", label:"Nome completo", tipo:"text", obrigatorio:true, auto:"name"},
+  {id:"birth_date", label:"Data de nascimento", tipo:"date"},
+  {id:"phone", label:"Telefone / WhatsApp", tipo:"tel", auto:"tel", placeholder:"(31) 99999-9999"},
+  {id:"contact_email", label:"E-mail de contato", tipo:"email", auto:"email"},
+  {id:"address", label:"Endereço completo", tipo:"text", auto:"street-address", placeholder:"Rua, número e complemento"},
+  {id:"neighborhood", label:"Bairro", tipo:"text"},
+  {id:"city", label:"Cidade", tipo:"text", auto:"address-level2"},
+  {id:"congregation", label:"Congregação", tipo:"select", opcoes:["Sede","Filial","Visitante"], obrigatorio:true},
+  {id:"baptism_date", label:"Data do batismo", tipo:"date"},
+  {id:"baptism_place", label:"Onde foi batizado(a)", tipo:"text", placeholder:"Igreja e cidade"},
+  {id:"church_role", label:"Cargo ou função na igreja", tipo:"text", lista:"cargos", placeholder:"Ex.: membro, obreiro, diácono"},
+  {id:"ministry", label:"Ministério em que serve", tipo:"text", lista:"ministerios", placeholder:"Ex.: louvor, mídia, recepção"},
+  {id:"marital_status", label:"Estado civil", tipo:"select", opcoes:["","Solteiro(a)","Casado(a)","Viúvo(a)","Divorciado(a)","Outro"]},
+  {id:"spouse_name", label:"Nome do cônjuge, se tiver", tipo:"text"},
+  {id:"how_met", label:"Como conheceu a igreja", tipo:"select", opcoes:["","Convite de um amigo ou familiar","Passei em frente à igreja","Redes sociais","Evento da igreja","Já era de outra igreja","Outro"]}
+];
+function montarFormFicha(form, prefixo, textoBotao){
+  let html = "";
+  for(const c of CAMPOS_FICHA){
+    const id = prefixo + "-" + c.id;
+    html += "<label for='" + id + "'>" + esc(c.label) + (c.obrigatorio ? "" : " (opcional)") + "</label>";
+    if(c.tipo === "select"){
+      html += "<select id='" + id + "'>" + c.opcoes.map(o =>
+        "<option value='" + esc(o) + "'>" + esc(o || "Selecione") + "</option>").join("") + "</select>";
+    }else{
+      const limites = {phone:40, address:300, neighborhood:120, city:120,
+        baptism_place:200, church_role:120, ministry:120, spouse_name:200};
+      html += "<input id='" + id + "' type='" + c.tipo + "'"
+        + (c.auto ? " autocomplete='" + c.auto + "'" : "")
+        + (c.placeholder ? " placeholder='" + esc(c.placeholder) + "'" : "")
+        + (c.lista ? " list='" + prefixo + "-lista-" + c.lista + "'" : "")
+        + (c.tipo === "date" ? " max='" + new Date().toISOString().slice(0,10) + "'" : "")
+        + (c.obrigatorio ? " required" : "") + " maxlength='" + (limites[c.id] || 200) + "'>";
+    }
+  }
+  html += "<datalist id='" + prefixo + "-lista-cargos'>"
+    + ["Membro","Obreiro(a)","Diácono","Diaconisa","Presbítero","Pastor","Pastora","Líder de ministério","Visitante"]
+      .map(o => "<option value='" + esc(o) + "'>").join("") + "</datalist>";
+  html += "<datalist id='" + prefixo + "-lista-ministerios'>"
+    + ["Louvor","Mídia","Recepção","Infantil","Intercessão","Evangelismo","Jovens","Mulheres","Homens","Ação social"]
+      .map(o => "<option value='" + esc(o) + "'>").join("") + "</datalist>";
+  html += "<p class='ok' id='" + prefixo + "-msg'></p>";
+  html += "<button class='btn dourado bloco' type='submit'>" + esc(textoBotao) + "</button>";
+  form.innerHTML = html;
+}
+function preencherFormFicha(prefixo, dados){
+  for(const c of CAMPOS_FICHA){
+    const el = document.getElementById(prefixo + "-" + c.id);
+    if(el) el.value = dados && dados[c.id] ? dados[c.id] : "";
+  }
+  const msg = document.getElementById(prefixo + "-msg");
+  if(msg) msg.textContent = "";
+}
+function lerFormFicha(prefixo){
+  const dados = {};
+  for(const c of CAMPOS_FICHA){
+    const el = document.getElementById(prefixo + "-" + c.id);
+    const valor = el ? el.value.trim() : "";
+    dados[c.id] = valor || null;
+  }
+  dados.full_name = dados.full_name || "";
+  dados.congregation = dados.congregation || "Visitante";
+  return dados;
+}
+function completudeFicha(dados){
+  const campos = CAMPOS_FICHA.filter(c =>
+    c.id !== "spouse_name" || (dados && dados.marital_status === "Casado(a)"));
+  const feitos = campos.filter(c => dados && dados[c.id]).length;
+  return {feitos, total: campos.length,
+    pct: Math.round(feitos * 100 / campos.length),
+    completa: feitos === campos.length};
+}
+function statusFichaHtml(dados, existe){
+  const comp = completudeFicha(dados);
+  let texto;
+  if(!existe) texto = "Sua ficha ainda não foi preenchida. Complete quando puder, leva poucos minutos e ajuda a igreja a cuidar bem de você.";
+  else if(comp.completa) texto = "Ficha completa. Obrigado! Se algo mudar, é só atualizar aqui.";
+  else texto = "Ficha incompleta: " + comp.feitos + " de " + comp.total + " campos preenchidos. Complete o que puder, no seu ritmo.";
+  return "<p class='muted'>" + esc(texto) + "</p>"
+    + "<div class='progresso' aria-hidden='true'><span style='width:" + comp.pct + "%'></span></div>"
+    + "<p><span class='selo'>" + (comp.completa && existe ? "Ficha completa" : comp.pct + "% preenchida") + "</span></p>";
+}
+function dadosFichaBase(perfil, ficha, email){
+  const dados = {};
+  for(const c of CAMPOS_FICHA) dados[c.id] = ficha && ficha[c.id] ? ficha[c.id] : "";
+  if(!dados.full_name && perfil) dados.full_name = perfil.name || "";
+  if(!dados.congregation && perfil) dados.congregation = perfil.congregation || "Visitante";
+  if(!dados.contact_email && email) dados.contact_email = email;
+  return dados;
+}
+async function salvarFicha(memberId, dados){
+  const registro = Object.assign({member_id: memberId}, dados);
+  const {error} = await sb.from("member_records").upsert(registro);
+  if(error) return error;
+  const perfil = {name: dados.full_name, congregation: dados.congregation};
+  if(dados.birth_date){
+    perfil.birthday_month = Number(dados.birth_date.slice(5,7));
+    perfil.birthday_day = Number(dados.birth_date.slice(8,10));
+  }
+  const {error: erroPerfil} = await sb.from("profiles").update(perfil).eq("id", memberId);
+  return erroPerfil || null;
+}
+async function carregarMinhaFicha(){
+  if(!sb || !eu) return;
+  const {data, error} = await sb.from("member_records").select("*").eq("member_id", eu.id).maybeSingle();
+  minhaFicha = error ? null : data;
+  const dados = dadosFichaBase(meuPerfil, minhaFicha, eu.email);
+  preencherFormFicha("ficha", dados);
+  $("#status-ficha").innerHTML = error
+    ? "<p class='muted'>A ficha de membro está sendo liberada. Tente novamente em breve.</p>"
+    : statusFichaHtml(dados, !!minhaFicha);
+  const comp = completudeFicha(dados);
+  $("#resumo-ficha").textContent = minhaFicha && comp.completa
+    ? "Sua ficha de membro está completa."
+    : "Sua ficha de membro está " + comp.pct + "% preenchida. Complete quando puder.";
+}
+montarFormFicha($("#form-ficha"), "ficha", "Salvar minha ficha");
+montarFormFicha($("#form-ficha-admin"), "adm", "Salvar ficha do membro");
+$("#btn-minha-ficha").addEventListener("click", () => {
+  document.querySelector("[data-aba='ficha']").click();
+  irPara("comunidade");
+});
+$("#form-ficha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!sb || !eu) return;
+  const botao = e.target.querySelector("button[type=submit]");
+  botao.disabled = true;
+  const dados = lerFormFicha("ficha");
+  const erro = await salvarFicha(eu.id, dados);
+  botao.disabled = false;
+  if(erro){
+    $("#ficha-msg").textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
+    return;
+  }
+  minhaFicha = Object.assign({member_id: eu.id}, dados);
+  if(meuPerfil){ meuPerfil.name = dados.full_name; meuPerfil.congregation = dados.congregation; }
+  mostrarMembro();
+  $("#status-ficha").innerHTML = statusFichaHtml(dados, true);
+  $("#resumo-ficha").textContent = completudeFicha(dados).completa
+    ? "Sua ficha de membro está completa."
+    : "Sua ficha de membro está " + completudeFicha(dados).pct + "% preenchida. Complete quando puder.";
+  $("#ficha-msg").textContent = "Ficha salva! Obrigado por manter seus dados atualizados.";
+});
+
+/* Area do administrador: fichas de todos os membros */
+function semAcento(t){
+  return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+async function carregarFichasAdmin(){
+  if(!sb || !meuPerfil || !meuPerfil.is_admin) return;
+  const [perfis, fichas] = await Promise.all([
+    sb.from("profiles").select("id,name,congregation,birthday_month,birthday_day,is_admin,created_at").order("name"),
+    sb.from("member_records").select("*")
+  ]);
+  if(perfis.error || fichas.error){
+    $("#lista-fichas-admin").innerHTML = "<p class='muted'>As fichas estão sendo liberadas. Tente novamente em breve.</p>";
+    return;
+  }
+  const mapa = {};
+  (fichas.data || []).forEach(f => mapa[f.member_id] = f);
+  fichasAdmin = (perfis.data || []).map(p => ({perfil: p, ficha: mapa[p.id] || null}));
+  renderListaFichasAdmin();
+}
+function fichasFiltradasAdmin(){
+  const busca = semAcento($("#busca-ficha").value.trim());
+  const filtro = $("#filtro-congregacao").value;
+  return fichasAdmin.filter(item => {
+    const nome = (item.ficha && item.ficha.full_name) || item.perfil.name || "";
+    const congregacao = (item.ficha && item.ficha.congregation) || item.perfil.congregation || "";
+    if(busca && !semAcento(nome).includes(busca)) return false;
+    if(filtro === "sem-ficha") return !item.ficha;
+    if(filtro && congregacao !== filtro) return false;
+    return true;
+  });
+}
+function renderListaFichasAdmin(){
+  const itens = fichasFiltradasAdmin();
+  const comFicha = fichasAdmin.filter(i => i.ficha).length;
+  $("#resumo-fichas-admin").textContent = fichasAdmin.length + " membro(s) cadastrado(s), "
+    + comFicha + " com ficha preenchida. Mostrando " + itens.length + ".";
+  if(!itens.length){
+    $("#lista-fichas-admin").innerHTML = "<p class='muted'>Nenhum membro encontrado nessa busca.</p>";
+    return;
+  }
+  $("#lista-fichas-admin").innerHTML = itens.map(item => {
+    const dados = dadosFichaBase(item.perfil, item.ficha, "");
+    const comp = completudeFicha(dados);
+    const selo = !item.ficha ? "Sem ficha ainda" : comp.completa ? "Ficha completa" : "Ficha " + comp.pct + "%";
+    return "<button type='button' class='ficha-item' data-ficha-admin='" + item.perfil.id + "'>"
+      + "<strong>" + esc(dados.full_name || item.perfil.name) + "</strong><br>"
+      + "<span class='muted'>" + esc(dados.congregation || "") + " · "
+      + esc(dados.phone || "sem telefone") + "</span><br>"
+      + "<span class='selo'>" + esc(selo) + "</span></button>";
+  }).join("");
+  document.querySelectorAll("[data-ficha-admin]").forEach(b => b.addEventListener("click", () => {
+    abrirFichaAdmin(b.dataset.fichaAdmin);
+  }));
+}
+function abrirFichaAdmin(memberId){
+  const item = fichasAdmin.find(i => i.perfil.id === memberId);
+  if(!item) return;
+  fichaAdminSelecionada = item;
+  const dados = dadosFichaBase(item.perfil, item.ficha, "");
+  $("#titulo-editor-ficha").textContent = "Ficha de " + (dados.full_name || item.perfil.name);
+  $("#status-ficha-admin").innerHTML = statusFichaHtml(dados, !!item.ficha);
+  preencherFormFicha("adm", dados);
+  $("#editor-ficha-admin").classList.remove("escondido");
+  $("#editor-ficha-admin").scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#busca-ficha").addEventListener("input", renderListaFichasAdmin);
+$("#filtro-congregacao").addEventListener("change", renderListaFichasAdmin);
+$("#btn-fechar-editor-ficha").addEventListener("click", () => {
+  $("#editor-ficha-admin").classList.add("escondido");
+  fichaAdminSelecionada = null;
+});
+$("#form-ficha-admin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!sb || !fichaAdminSelecionada) return;
+  const botao = e.target.querySelector("button[type=submit]");
+  botao.disabled = true;
+  const dados = lerFormFicha("adm");
+  const erro = await salvarFicha(fichaAdminSelecionada.perfil.id, dados);
+  botao.disabled = false;
+  if(erro){
+    $("#adm-msg").textContent = "Não foi possível salvar agora. Confira a internet e tente de novo.";
+    return;
+  }
+  fichaAdminSelecionada.ficha = Object.assign({member_id: fichaAdminSelecionada.perfil.id}, dados);
+  fichaAdminSelecionada.perfil.name = dados.full_name;
+  fichaAdminSelecionada.perfil.congregation = dados.congregation;
+  $("#titulo-editor-ficha").textContent = "Ficha de " + dados.full_name;
+  $("#status-ficha-admin").innerHTML = statusFichaHtml(dados, true);
+  renderListaFichasAdmin();
+  $("#adm-msg").textContent = "Ficha salva!";
+});
+$("#btn-exportar-fichas").addEventListener("click", () => {
+  const itens = fichasFiltradasAdmin();
+  const cabecalho = ["Nome completo","Data de nascimento","Telefone / WhatsApp","E-mail de contato",
+    "Endereço","Bairro","Cidade","Congregação","Data do batismo","Onde foi batizado(a)",
+    "Cargo ou função","Ministério","Estado civil","Nome do cônjuge","Como conheceu a igreja","Ficha preenchida"];
+  const campo = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const dataBr = (iso) => iso ? iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4) : "";
+  const linhas = itens.map(item => {
+    const d = dadosFichaBase(item.perfil, item.ficha, "");
+    return [d.full_name, dataBr(d.birth_date), d.phone, d.contact_email, d.address, d.neighborhood,
+      d.city, d.congregation, dataBr(d.baptism_date), d.baptism_place, d.church_role, d.ministry,
+      d.marital_status, d.spouse_name, d.how_met, item.ficha ? "Sim" : "Não"].map(campo).join(";");
+  });
+  const csv = "\ufeff" + [cabecalho.map(campo).join(";")].concat(linhas).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "fichas-membros-baluarte.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 carregarSessao();
 </script>
 </body>

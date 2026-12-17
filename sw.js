@@ -1,18 +1,31 @@
 /* Aplicativo Batista Baluarte: copia leve guardada no celular.
-   Sem internet, as telas do aplicativo continuam abrindo.
-   A comunidade e os outros sites continuam pedindo internet.
+   Sem internet, as telas do aplicativo continuam abrindo e o episodio
+   da semana do PodCaminhar, depois de ouvido uma vez com internet,
+   tambem toca sem internet. A comunidade e os outros sites continuam
+   pedindo internet.
 
-   Para publicar uma versao nova, troque o numero no nome do cache abaixo
-   (por exemplo, de v1 para v2) e envie este arquivo junto do index.html.
-   Ao abrir o aplicativo com internet, o celular baixa a versao nova,
-   apaga a copia antiga e passa a usar a nova, sem a pessoa limpar nada. */
+   Para publicar uma versao nova, troque o numero no nome do cache do
+   aplicativo abaixo (por exemplo, de v2 para v3) e envie este arquivo
+   junto do index.html. Ao abrir o aplicativo com internet, o celular
+   baixa a versao nova, apaga a copia antiga e passa a usar a nova,
+   sem a pessoa limpar nada.
+
+   Troca semanal do PodCaminhar: ao publicar o episodio novo, troque
+   tambem o numero no nome do cache do podcast (por exemplo, de
+   semana1 para semana2), junto da troca do cache do aplicativo.
+   Na abertura seguinte com internet, o episodio antigo sai do celular
+   sozinho e o novo entra na primeira escuta. Guarde somente o
+   episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v1-2026-12-17";
+const CACHE = "baluarte-app-v2-2026-12-17";
+const CACHE_PODCAST = "baluarte-podcast-semana1-2026-12-17";
+const EPISODIO = "podcaminhar-semana.mp3";
 
 /* Somente os arquivos leves do proprio aplicativo.
-   O audio do PodCaminhar nao entra aqui: ele so baixa ao tocar.
-   Nenhum dado da comunidade entra aqui. */
+   O audio do PodCaminhar nao entra nesta lista: ele so e guardado
+   quando a pessoa toca para ouvir, para nao gastar dados de quem
+   nao vai ouvir. Nenhum dado da comunidade entra aqui. */
 const ARQUIVOS = [
   "./index.html",
   "./logo.png",
@@ -36,11 +49,45 @@ self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     caches.keys()
       .then((nomes) => Promise.all(
-        nomes.filter((nome) => nome !== CACHE).map((nome) => caches.delete(nome))
+        nomes
+          .filter((nome) => nome !== CACHE && nome !== CACHE_PODCAST)
+          .map((nome) => caches.delete(nome))
       ))
       .then(() => self.clients.claim())
   );
 });
+
+/* Serve um pedaco do audio guardado quando o tocador pede so uma
+   parte dele, como ao avancar ou voltar na barra do episodio.
+   Sem isso, alguns celulares recusam tocar o audio guardado. */
+function pedacoDoAudio(resposta, faixa) {
+  return resposta.arrayBuffer().then((dados) => {
+    const total = dados.byteLength;
+    const partes = /bytes=(\d*)-(\d*)/.exec(faixa || "");
+    let inicio = partes && partes[1] ? parseInt(partes[1], 10) : 0;
+    let fim = partes && partes[2] ? parseInt(partes[2], 10) : total - 1;
+    if (partes && !partes[1] && partes[2]) {
+      inicio = Math.max(total - parseInt(partes[2], 10), 0);
+      fim = total - 1;
+    }
+    if (inicio > fim || inicio >= total) {
+      return new Response(null, {
+        status: 416,
+        headers: { "Content-Range": "bytes */" + total }
+      });
+    }
+    fim = Math.min(fim, total - 1);
+    return new Response(dados.slice(inicio, fim + 1), {
+      status: 206,
+      headers: {
+        "Content-Type": resposta.headers.get("Content-Type") || "audio/mpeg",
+        "Content-Range": "bytes " + inicio + "-" + fim + "/" + total,
+        "Content-Length": String(fim - inicio + 1),
+        "Accept-Ranges": "bytes"
+      }
+    });
+  });
+}
 
 self.addEventListener("fetch", (evento) => {
   const pedido = evento.request;
@@ -52,10 +99,41 @@ self.addEventListener("fetch", (evento) => {
      Supabase, Waze, Maps, jogos, Jornal, radio, YouTube e demais. */
   if (url.origin !== self.location.origin) return;
 
-  /* Audio nunca entra na copia guardada. */
-  if (url.pathname.endsWith(".mp3")) return;
-
   const caminho = url.pathname;
+  const nome = caminho.split("/").pop();
+
+  /* Episodio da semana do PodCaminhar: se ja estiver guardado no
+     celular, toca da copia, com ou sem internet. Se ainda nao
+     estiver, baixa da rede e guarda para as proximas escutas.
+     Somente o episodio atual fica guardado. */
+  if (nome === EPISODIO) {
+    evento.respondWith(
+      caches.open(CACHE_PODCAST).then((cache) =>
+        cache.match("./" + EPISODIO).then((guardado) => {
+          if (guardado) {
+            const faixa = pedido.headers.get("range");
+            return faixa ? pedacoDoAudio(guardado, faixa) : guardado;
+          }
+          /* Baixa o episodio inteiro, sem pedaco, para guardar
+             completo mesmo quando o tocador pede so uma parte. */
+          return fetch(new Request(url.href, { credentials: "same-origin" }))
+            .then((resposta) => {
+              if (resposta && resposta.ok) {
+                const copia = resposta.clone();
+                cache.put("./" + EPISODIO, copia).catch(() => {});
+                const faixa = pedido.headers.get("range");
+                return faixa ? pedacoDoAudio(resposta, faixa) : resposta;
+              }
+              return resposta;
+            });
+        })
+      )
+    );
+    return;
+  }
+
+  /* Qualquer outro audio nunca entra na copia guardada. */
+  if (caminho.endsWith(".mp3")) return;
 
   /* Pagina do aplicativo: rede primeiro, para a versao nova chegar
      assim que houver internet. Sem internet, abre a copia guardada. */
@@ -76,7 +154,6 @@ self.addEventListener("fetch", (evento) => {
 
   /* Fotos, logo, icones e manifest: abre a copia guardada na hora e
      busca a versao nova por tras, para a proxima abertura. */
-  const nome = caminho.split("/").pop();
   const guardaveis = ["logo.png", "sede.jpg", "templo.jpg", "fachada.jpg",
     "icon-192.png", "icon-512.png", "manifest.webmanifest"];
   if (guardaveis.includes(nome)) {

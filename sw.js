@@ -1,14 +1,17 @@
 /* Aplicativo Batista Baluarte: copia leve guardada no celular.
-   Sem internet, as telas do aplicativo continuam abrindo e o episodio
-   da semana do PodCaminhar, depois de ouvido uma vez com internet,
-   tambem toca sem internet. A comunidade e os outros sites continuam
-   pedindo internet.
+   Sem internet, as telas do aplicativo continuam abrindo, o jogo
+   Palavra do Dia abre a partir do aplicativo e o episodio da semana
+   do PodCaminhar, depois de ouvido uma vez com internet, tambem toca
+   sem internet. A comunidade e os outros sites continuam pedindo
+   internet.
 
    Para publicar uma versao nova, troque o numero no nome do cache do
-   aplicativo abaixo (por exemplo, de v3 para v4) e envie este arquivo
+   aplicativo abaixo (por exemplo, de v4 para v5) e envie este arquivo
    junto do index.html. Ao abrir o aplicativo com internet, o celular
    baixa a versao nova, apaga a copia antiga e passa a usar a nova,
-   sem a pessoa limpar nada.
+   sem a pessoa limpar nada. Ao atualizar o jogo Palavra do Dia,
+   envie tambem o palavra-do-dia.html novo e troque o numero do
+   cache do aplicativo, para a copia guardada receber a versao nova.
 
    Troca semanal do PodCaminhar: ao publicar o episodio novo, troque
    tambem o numero no nome do cache do podcast (por exemplo, de
@@ -18,16 +21,18 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v3-2026-12-17";
+const CACHE = "baluarte-app-v4-2026-12-17";
 const CACHE_PODCAST = "baluarte-podcast-semana1-2026-12-17";
 const EPISODIO = "podcaminhar-semana.mp3";
 
-/* Somente os arquivos leves do proprio aplicativo.
-   O audio do PodCaminhar nao entra nesta lista: ele so e guardado
-   quando a pessoa toca para ouvir, para nao gastar dados de quem
-   nao vai ouvir. Nenhum dado da comunidade entra aqui. */
+/* Somente os arquivos leves do proprio aplicativo, incluindo a
+   pagina do jogo Palavra do Dia, que e um arquivo unico com a logo
+   embutida. O audio do PodCaminhar nao entra nesta lista: ele so e
+   guardado quando a pessoa toca para ouvir, para nao gastar dados
+   de quem nao vai ouvir. Nenhum dado da comunidade entra aqui. */
 const ARQUIVOS = [
   "./index.html",
+  "./palavra-do-dia.html",
   "./logo.png",
   "./sede.jpg",
   "./templo.jpg",
@@ -100,8 +105,10 @@ self.addEventListener("fetch", (evento) => {
 
   const url = new URL(pedido.url);
 
-  /* Outros sites sempre pela rede, nunca guardados:
-     Supabase, Waze, Maps, jogos, Jornal, radio, YouTube e demais. */
+  /* Outros sites sempre pela rede, nunca guardados: Supabase,
+     Waze, Maps, os outros jogos, Jornal, radio, YouTube e demais.
+     O Palavra do Dia fica neste mesmo endereco, por isso a copia
+     guardada consegue abrir o jogo sem internet. */
   if (url.origin !== self.location.origin) return;
 
   const caminho = url.pathname;
@@ -148,9 +155,30 @@ self.addEventListener("fetch", (evento) => {
   /* Qualquer outro audio nunca entra na copia guardada. */
   if (caminho.endsWith(".mp3")) return;
 
+  /* Jogo Palavra do Dia: rede primeiro, para a versao nova do jogo
+     chegar assim que houver internet. Sem internet, abre a copia
+     guardada. O progresso de quem entrou continua no aparelho e
+     sincroniza quando a internet voltar, como o jogo ja faz. */
+  if (nome === "palavra-do-dia.html") {
+    evento.respondWith(
+      fetch(pedido)
+        .then((resposta) => {
+          if (resposta && resposta.ok) {
+            const copia = resposta.clone();
+            caches.open(CACHE).then((cache) => cache.put("./palavra-do-dia.html", copia));
+          }
+          return resposta;
+        })
+        .catch(() => caches.match("./palavra-do-dia.html"))
+    );
+    return;
+  }
+
   /* Pagina do aplicativo: rede primeiro, para a versao nova chegar
-     assim que houver internet. Sem internet, abre a copia guardada. */
-  if (pedido.mode === "navigate" || caminho.endsWith("/") || caminho.endsWith("/index.html")) {
+     assim que houver internet. Sem internet, abre a copia guardada.
+     Somente a pagina inicial entra aqui, para a pagina do jogo
+     nunca sobrescrever a copia da pagina inicial. */
+  if (caminho.endsWith("/") || caminho.endsWith("/index.html")) {
     evento.respondWith(
       fetch(pedido)
         .then((resposta) => {

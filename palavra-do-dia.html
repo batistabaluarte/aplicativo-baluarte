@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06351f">
+<meta name="description" content="Palavra do Dia: descubra a palavra cristã da fase, avance de nível e compartilhe o resultado.">
+<title>Palavra do Dia | Batista Baluarte</title>
+<style>
+:root{
+  --verde:#06351f;--verde2:#0b4d2c;--dourado:#c9a227;--dourado2:#e8c766;
+  --creme:#fff8e7;--texto:#1d2a22;--muted:#5d6f64;--card:#ffffff;--linha:#e5ddc8;
+  --certo:#1b7a43;--quase:#d9a514;--ausente:#6f7a72;--tecla:#e9e2cf;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--creme);color:var(--texto);min-height:100vh}
+button{font:inherit}
+header{background:linear-gradient(160deg,var(--verde),var(--verde2));color:#fff;text-align:center;padding:20px 16px 18px;border-bottom:4px solid var(--dourado)}
+header img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--dourado2);background:#fff}
+header h1{font-family:Georgia,serif;margin:8px 0 2px;font-size:2rem;line-height:1.1}
+header p{margin:0;color:var(--dourado2);font-size:1rem}
+main{width:100%;max-width:560px;margin:0 auto;padding:16px 12px 28px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px 16px;box-shadow:0 2px 10px rgba(6,53,31,.07);margin-bottom:14px}
+.card h2{font-family:Georgia,serif;color:var(--verde);margin:0 0 8px;font-size:1.35rem}
+.card p{line-height:1.5;margin:7px 0}
+.muted{color:var(--muted)}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 18px;font-size:1.05rem;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;margin:10px 0}
+.btn.primario{background:var(--verde2);color:#fff}
+.btn.dourado{background:var(--dourado);color:#241a00}
+.btn.claro{background:#eef3ee;color:var(--verde);border:1px solid var(--linha)}
+.btn:active{transform:scale(.99)}
+.niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.nivel{border:2px solid var(--linha);border-radius:14px;padding:10px 6px;text-align:center;background:#fffdf4;cursor:pointer;color:var(--texto)}
+.nivel strong{display:block;color:var(--verde);font-size:.95rem}
+.nivel span{display:block;font-size:.82rem;color:var(--muted)}
+.nivel small{display:block;font-size:.76rem;color:var(--verde2);font-weight:700;margin-top:4px}
+.nivel.selecionado{border-color:var(--dourado);background:#fff3cf;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
+label{display:block;font-weight:700;color:var(--verde);margin:12px 0 4px}
+input{width:100%;padding:12px;border:1px solid #cbbf9d;border-radius:10px;font-size:1rem;background:#fff;color:var(--texto)}
+.conta{background:#eef6ef;border:1px solid #cfe3d2;border-radius:14px;padding:12px;margin:12px 0}
+.conta p{margin:4px 0}
+.aviso-sessao{background:#fff3cf;border:1px solid var(--dourado2);border-radius:14px;padding:12px;margin:12px 0}
+.btn.pequeno{padding:10px 14px;font-size:.95rem}
+.status{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.etiqueta{display:inline-block;background:var(--verde);color:#fff;border:2px solid var(--dourado);border-radius:999px;padding:6px 12px;font-weight:700}
+.progresso{height:10px;background:#eee4c8;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.progresso div{height:100%;background:linear-gradient(90deg,var(--verde2),var(--dourado));border-radius:999px;transition:width .35s ease}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:12px}
+.stats div{background:#fffdf4;border:1px solid var(--linha);border-radius:14px;padding:9px 4px}
+.stats strong{display:block;font-size:1.25rem;color:var(--verde)}
+.stats span{font-size:.8rem;color:var(--muted)}
+#tabuleiro{--cols:5;--fonte:1.65rem;width:min(100%,calc(var(--cols) * 58px));margin:16px auto 8px;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:5px}
+.casa{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid #cfc39f;border-radius:10px;background:#fff;font-weight:800;font-size:var(--fonte);text-transform:uppercase;color:var(--verde);min-width:0}
+.casa.preenchida{border-color:var(--verde2)}
+.casa.certa{background:var(--certo);border-color:var(--certo);color:#fff}
+.casa.quase{background:var(--quase);border-color:var(--quase);color:#241a00}
+.casa.ausente{background:var(--ausente);border-color:var(--ausente);color:#fff}
+.casa.revelar{animation:virar .45s ease both}
+@keyframes virar{0%{transform:rotateX(0)}50%{transform:rotateX(88deg)}100%{transform:rotateX(0)}}
+#mensagem{min-height:28px;text-align:center;font-weight:700;color:var(--verde);margin:8px 0}
+#mensagem.erro{color:#a4262c}
+.teclado{width:100%;max-width:520px;margin:8px auto 0}
+.linha-teclas{display:flex;gap:5px;justify-content:center;margin:5px 0}
+.tecla{flex:1 1 0;min-width:0;height:54px;border:0;border-radius:9px;background:var(--tecla);color:var(--verde);font-weight:800;font-size:1rem;cursor:pointer;padding:0 2px}
+.tecla.larga{flex:1.55 1 0;font-size:.82rem}
+.tecla.certa{background:var(--certo);color:#fff}
+.tecla.quase{background:var(--quase);color:#241a00}
+.tecla.ausente{background:var(--ausente);color:#fff}
+.resultado{border:2px solid var(--dourado);background:#fffdf4;text-align:center}
+.resultado .palavra-final{font-family:Georgia,serif;font-size:2rem;font-weight:700;color:var(--verde);letter-spacing:.08em;margin:6px 0}
+.resultado .frase{font-size:1.05rem}
+.assinatura{margin-top:14px;color:var(--verde);font-weight:700;line-height:1.45}
+.exemplo{display:flex;gap:5px;margin:8px 0}
+.exemplo .casa{width:42px;height:42px;font-size:1.25rem;flex:0 0 42px}
+dialog{border:0;border-radius:18px;padding:0;width:min(94vw,520px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(6,53,31,.55)}
+.modal{padding:20px}
+.modal h2{font-family:Georgia,serif;color:var(--verde);margin-top:0}
+.modal p,.modal li{line-height:1.5}
+footer{text-align:center;color:var(--muted);padding:6px 16px 28px;line-height:1.5}
+.oculto{display:none!important}
+@media (max-width:380px){
+  header h1{font-size:1.75rem}
+  .tecla{height:50px;font-size:.92rem}
+  .tecla.larga{font-size:.72rem}
+  .niveis{gap:5px}.nivel strong{font-size:.84rem}.nivel span{font-size:.74rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" src="data:image/png;base64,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" alt="Logo da Comunidade Batista Baluarte">
+  <h1>Palavra do Dia</h1>
+  <p>Descubra a palavra e avance de fase</p>
+</header>
+
+<main>
+  <section class="card" id="inicio">
+    <h2>Escolha o nível</h2>
+    <p>Descubra palavras da Bíblia, da vida cristã e da teologia básica. Acertou, a próxima fase abre na hora. Se não acertar, amanhã a mesma fase volta com outra palavra.</p>
+    <div class="niveis" role="radiogroup" aria-label="Escolha o nível do jogo">
+      <button class="nivel selecionado" type="button" role="radio" aria-checked="true" data-nivel="fundamental"><strong>Fundamental</strong><span>1 a 4 letras</span><small data-fase-salva="fundamental"></small></button>
+      <button class="nivel" type="button" role="radio" aria-checked="false" data-nivel="medio"><strong>Médio</strong><span>5 letras</span><small data-fase-salva="medio"></small></button>
+      <button class="nivel" type="button" role="radio" aria-checked="false" data-nivel="avancado"><strong>Avançado</strong><span>6 a 10 letras</span><small data-fase-salva="avancado"></small></button>
+    </div>
+
+    <div class="conta oculto" id="conta-ativa">
+      <p><strong id="conta-nome">Você entrou.</strong></p>
+      <p class="muted" id="conta-status">Suas fases ficam salvas neste aparelho e continuam mesmo sem internet.</p>
+      <button class="btn primario" id="botao-continuar" type="button">Continuar de onde parei</button>
+      <button class="btn claro pequeno" id="botao-sair" type="button">Sair da conta neste aparelho</button>
+    </div>
+
+    <div id="caminhos">
+      <button class="btn primario" id="botao-entrar" type="button">Entrar para salvar meu progresso</button>
+      <p class="muted">Use a mesma conta do aplicativo da igreja. Quem entra tem as fases salvas, continua de onde parou e pode avançar mesmo offline.</p>
+      <form id="form-login" class="oculto" autocomplete="on">
+        <label for="login-email">E-mail da conta do aplicativo</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required>
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn dourado" type="submit">Entrar e continuar</button>
+        <p class="muted" id="login-status" role="status" aria-live="polite"></p>
+      </form>
+      <button class="btn claro" id="botao-sem-entrar" type="button">Jogar sem entrar</button>
+      <p class="muted">Quem não entra joga e avança enquanto estiver aqui, mas nada fica salvo. Ao sair, o jogo volta ao início.</p>
+    </div>
+    <button class="btn claro" id="botao-como" type="button">Como jogar</button>
+  </section>
+
+  <section class="card oculto" id="jogo" aria-label="Jogo Palavra do Dia">
+    <div class="status">
+      <span class="etiqueta" id="etiqueta-fase">Nível Fundamental · Fase 1</span>
+      <strong id="info-tentativas">6 tentativas</strong>
+    </div>
+    <div class="progresso" aria-hidden="true"><div id="barra-progresso" style="width:2%"></div></div>
+    <p class="muted" id="info-progresso" style="margin-top:0"></p>
+
+    <div id="tabuleiro" role="grid" aria-label="Grade de tentativas"></div>
+    <p id="mensagem" role="status" aria-live="polite"></p>
+    <div class="teclado" id="teclado" aria-label="Teclado do jogo"></div>
+
+    <div class="stats" aria-label="Seu progresso">
+      <div><strong id="stat-vitorias">0</strong><span>vitórias</span></div>
+      <div><strong id="stat-fases">0</strong><span>fases vencidas</span></div>
+      <div><strong id="stat-sequencia">0</strong><span>dias seguidos</span></div>
+    </div>
+    <p class="aviso-sessao oculto" id="aviso-convidado">Você está jogando sem entrar. Ao sair, o jogo volta ao início.</p>
+    <button class="btn dourado oculto" id="botao-salvar-sessao" type="button">Entrar e salvar meu progresso</button>
+    <button class="btn claro" id="botao-trocar-nivel" type="button">Trocar de nível</button>
+  </section>
+
+  <section class="card resultado oculto" id="resultado" aria-live="polite">
+    <h2 id="resultado-titulo">Parabéns!</h2>
+    <p id="resultado-resumo"></p>
+    <div class="palavra-final" id="palavra-final"></div>
+    <p class="frase" id="frase-final"></p>
+    <a class="btn dourado" id="compartilhar" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+    <button class="btn claro" id="copiar" type="button">Copiar resultado</button>
+    <button class="btn primario oculto" id="proxima-fase" type="button">Ir para a próxima fase</button>
+    <p class="muted oculto" id="voltar-amanha">Amanhã esta fase volta com outra palavra. Volte para tentar de novo.</p>
+    <p class="assinatura">FIQUE NA FÉ<br>Pr. Junio Salatiel<br>batistabaluarte.com.br</p>
+  </section>
+</main>
+
+<footer>
+  Comunidade Batista Baluarte<br>
+  batistabaluarte.com.br
+</footer>
+
+<dialog id="modal-como">
+  <div class="modal">
+    <h2>Como jogar</h2>
+    <p>Escolha o nível: Fundamental, com 1 a 4 letras; Médio, com 5 letras; ou Avançado, com 6 a 10 letras. Dentro do nível escolhido, você avança de fase quando acerta a palavra.</p>
+    <p>Quem entra com a conta do aplicativo da igreja tem as fases salvas e continua de onde parou, mesmo offline. Quem joga sem entrar avança naquela sessão, mas ao sair o jogo volta ao início.</p>
+    <p>Digite uma palavra com o mesmo número de letras da fase e toque em <strong>ENVIAR</strong>. Vale qualquer sequência de letras como palpite. O desafio é descobrir a palavra cristã da fase.</p>
+    <div class="exemplo" aria-hidden="true">
+      <span class="casa certa">J</span><span class="casa quase">E</span><span class="casa ausente">S</span><span class="casa ausente">U</span><span class="casa ausente">S</span>
+    </div>
+    <ul>
+      <li><strong>Verde:</strong> letra certa no lugar certo.</li>
+      <li><strong>Amarelo:</strong> a letra existe, mas está em outro lugar.</li>
+      <li><strong>Cinza:</strong> a letra não faz parte da palavra.</li>
+    </ul>
+    <p>Tentativas: 6 nas palavras de até 5 letras, 7 nas de 6 e 7 letras, e 8 nas de 8 a 10 letras.</p>
+    <p>Acertou, a próxima fase abre na hora. Não acertou, a resposta aparece e amanhã a mesma fase volta com outra palavra. A palavra de cada fase é a mesma para todo mundo naquele dia.</p>
+    <button class="btn primario" id="fechar-como" type="button">Entendi, vamos jogar</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const DADOS = {
+fundamental: [
+["FÉ","Certeza das coisas que se esperam. Hebreus 11:1"],
+["LÓ","Sobrinho de Abraão, citado em Gênesis. Gênesis 12:5"],
+["PAZ","A paz de Deus guarda o coração. Filipenses 4:7"],
+["LUZ","Jesus disse: Eu sou a luz do mundo. João 8:12"],
+["PÃO","Jesus é o pão da vida. João 6:35"],
+["CÉU","Os céus declaram a glória de Deus. Salmos 19:1"],
+["REI","Jesus é o Rei dos reis. Apocalipse 19:16"],
+["PAI","Deus é nosso Pai celestial. Mateus 6:9"],
+["DOM","Dom de Deus para servir ao próximo. 1 Pedro 4:10"],
+["LEI","A lei do Senhor é perfeita. Salmos 19:7"],
+["VOZ","A voz do Senhor é poderosa. Salmos 29:4"],
+["NOÉ","Homem justo que construiu a arca. Gênesis 6:9"],
+["EVA","Primeira mulher, mãe de todos os viventes. Gênesis 3:20"],
+["DIA","Este é o dia que o Senhor fez. Salmos 118:24"],
+["SOL","O sol da justiça traz cura em suas asas. Malaquias 4:2"],
+["MAR","Deus abriu o mar para o seu povo passar. Êxodo 14:21"],
+["RIO","Rios de água viva fluem de quem crê. João 7:38"],
+["MEL","A Palavra de Deus é mais doce que o mel. Salmos 119:103"],
+["DEUS","No princípio, Deus criou os céus e a terra. Gênesis 1:1"],
+["AMOR","Deus é amor. 1 João 4:8"],
+["VIDA","Jesus veio para dar vida em abundância. João 10:10"],
+["ALMA","A alma que confia em Deus encontra descanso. Salmos 62:1"],
+["CRUZ","Na cruz, Jesus venceu o pecado. Colossenses 2:14"],
+["DAVI","Rei de Israel, homem segundo o coração de Deus. Atos 13:22"],
+["ADÃO","Primeiro homem criado por Deus. Gênesis 2:7"],
+["ABEL","Filho de Adão que ofereceu sacrifício a Deus. Gênesis 4:4"],
+["CAIM","Filho mais velho de Adão e Eva. Gênesis 4:1"],
+["SARA","Esposa de Abraão e mãe de Isaque. Gênesis 21:2"],
+["JACÓ","Patriarca que teve o nome mudado para Israel. Gênesis 32:28"],
+["JOSÉ","Filho de Jacó que governou no Egito. Gênesis 41:41"],
+["JUDÁ","Filho de Jacó, da tribo do rei Davi. Gênesis 49:10"],
+["LEVI","Filho de Jacó, ligado ao serviço no templo. Números 3:6"],
+["RUTE","Mulher fiel que acompanhou Noemi. Rute 1:16"],
+["BOAZ","Parente de Noemi que se casou com Rute. Rute 4:13"],
+["NAUM","Profeta que anunciou a queda de Nínive. Naum 1:1"],
+["AGEU","Profeta que animou a reconstrução do templo. Ageu 1:8"],
+["JOÃO","Apóstolo conhecido como discípulo amado. João 21:20"],
+["TOMÉ","Apóstolo que viu Jesus ressuscitado. João 20:27"],
+["TITO","Companheiro de Paulo e pastor em Creta. Tito 1:5"],
+["SIÃO","Monte ligado a Jerusalém e ao povo de Deus. Salmos 48:2"],
+["ÉDEN","Jardim onde Deus colocou Adão. Gênesis 2:8"],
+["ROMA","Cidade para onde Paulo escreveu uma carta. Romanos 1:7"],
+["HINO","Cântico de louvor a Deus. Efésios 5:19"],
+["ORAR","Falar com Deus em oração. Mateus 6:6"],
+["CEIA","Memorial do corpo e do sangue de Jesus. 1 Coríntios 11:24"],
+["GOZO","Alegria que vem do Espírito Santo. Gálatas 5:22"],
+["OURO","Um dos presentes levados ao menino Jesus. Mateus 2:11"],
+["LEÃO","Jesus é o Leão da tribo de Judá. Apocalipse 5:5"],
+["FOGO","Deus respondeu com fogo no monte Carmelo. 1 Reis 18:38"],
+["ÁGUA","Jesus oferece água viva. João 4:14"],
+["MANÁ","Alimento que Deus deu no deserto. Êxodo 16:15"],
+["ARCA","Embarcação construída por Noé. Gênesis 6:14"],
+["VALE","Ainda que eu ande pelo vale, não temerei. Salmos 23:4"],
+["REDE","Redes lançadas por pescadores chamados por Jesus. Mateus 4:20"],
+["MESA","Preparas uma mesa perante mim. Salmos 23:5"],
+["FIEL","Deus é fiel para cumprir suas promessas. Deuteronômio 7:9"]
+],
+medio: [
+["JESUS","Nome sobre todo nome. Filipenses 2:9"],
+["PEDRO","Apóstolo chamado para ser pescador de homens. Mateus 4:19"],
+["PAULO","Apóstolo que levou o evangelho a muitos povos. Atos 13:47"],
+["LUCAS","Autor de um evangelho e do livro de Atos. Lucas 1:3"],
+["TIAGO","Apóstolo e irmão de João. Mateus 4:21"],
+["JUDAS","Nome de um dos doze apóstolos. Mateus 10:4"],
+["SIMÃO","Nome de Pedro antes de seguir Jesus. Mateus 4:18"],
+["ANDRÉ","Irmão de Pedro e discípulo de Jesus. João 1:40"],
+["JONAS","Profeta enviado a Nínive. Jonas 1:2"],
+["ELIAS","Profeta que enfrentou os profetas de Baal. 1 Reis 18:36"],
+["SILAS","Companheiro de Paulo nas viagens missionárias. Atos 15:40"],
+["OBEDE","Filho de Rute e Boaz. Rute 4:17"],
+["RAABE","Mulher de Jericó que acolheu os espias. Josué 2:1"],
+["ESTER","Rainha que intercedeu pelo seu povo. Ester 4:16"],
+["MARIA","Mãe de Jesus. Lucas 1:31"],
+["MARTA","Irmã de Maria e Lázaro, amiga de Jesus. João 11:5"],
+["LÍDIA","Mulher que recebeu Paulo em Filipos. Atos 16:14"],
+["APOLO","Pregador eloquente nas Escrituras. Atos 18:24"],
+["RUBEM","Filho mais velho de Jacó. Gênesis 35:23"],
+["JOSUÉ","Líder que conduziu Israel à terra prometida. Josué 1:9"],
+["ACABE","Rei de Israel nos dias de Elias. 1 Reis 16:29"],
+["BELÉM","Cidade onde Jesus nasceu. Mateus 2:1"],
+["SINAI","Monte onde Moisés recebeu a lei. Êxodo 19:20"],
+["EGITO","Terra de onde Deus libertou Israel. Êxodo 20:2"],
+["CANAÃ","Terra prometida ao povo de Israel. Gênesis 12:5"],
+["BABEL","Cidade da torre construída pelos homens. Gênesis 11:9"],
+["TARSO","Cidade natal do apóstolo Paulo. Atos 22:3"],
+["ÉFESO","Cidade de uma igreja citada no Novo Testamento. Efésios 1:1"],
+["BETEL","Lugar onde Jacó sonhou com uma escada. Gênesis 28:19"],
+["MOABE","Terra de Rute, a moabita. Rute 1:4"],
+["SÍRIA","Região vizinha de Israel nos tempos bíblicos. 2 Reis 5:1"],
+["CRETA","Ilha onde Tito pastoreou igrejas. Tito 1:5"],
+["MALTA","Ilha onde Paulo chegou após um naufrágio. Atos 28:1"],
+["LUTAR","Lutar o bom combate da fé. 1 Timóteo 6:12"],
+["GRAÇA","Favor de Deus que não merecemos. Efésios 2:8"],
+["SANTO","Separado para Deus e dedicado a ele. 1 Pedro 1:16"],
+["CULTO","Reunião de adoração a Deus. Hebreus 10:25"],
+["JEJUM","Abstinência para buscar a Deus com consagração. Mateus 6:16"],
+["SALMO","Cântico e oração do livro de Salmos. Salmos 150:1"],
+["VERSO","Trecho curto de um texto bíblico. Salmos 119:105"],
+["CORAL","Grupo que canta louvores a Deus. 2 Crônicas 5:13"],
+["BISPO","Líder que cuida da igreja. 1 Timóteo 3:1"],
+["ALTAR","Lugar de oferta e adoração a Deus. Gênesis 8:20"],
+["HONRA","Respeito e glória devidos a Deus. Apocalipse 5:13"],
+["PODER","Força de Deus que age em nós. Efésios 3:20"],
+["FORÇA","O Senhor é a força do seu povo. Salmos 28:8"],
+["TEMOR","Respeito reverente diante de Deus. Provérbios 1:7"],
+["JUÍZO","Deus julga com justiça. Salmos 9:8"],
+["MORTE","Jesus venceu a morte na ressurreição. 1 Coríntios 15:55"],
+["NOITE","Deus guarda seu povo dia e noite. Salmos 121:6"],
+["MANHÃ","As misericórdias de Deus se renovam a cada manhã. Lamentações 3:23"],
+["VINHO","Usado na ceia em memória do sangue de Jesus. Lucas 22:20"],
+["FRUTO","O fruto do Espírito transforma o caráter. Gálatas 5:22"],
+["UNÇÃO","Capacitação e consagração pelo Espírito Santo. 1 João 2:27"],
+["POMBA","Sinal do Espírito Santo no batismo de Jesus. Mateus 3:16"],
+["VENTO","O Espírito sopra onde quer. João 3:8"],
+["TERRA","Deus criou os céus e a terra. Gênesis 1:1"],
+["PEDRA","Jesus é a pedra angular. Efésios 2:20"],
+["ROCHA","O Senhor é a minha rocha. Salmos 18:2"],
+["MONTE","Jesus orava e ensinava nos montes. Mateus 5:1"],
+["BARCO","Jesus ensinou e acalmou a tempestade num barco. Marcos 4:39"],
+["PEIXE","Jesus multiplicou pães e peixes. Mateus 14:19"],
+["TRIGO","Grão citado nas parábolas de Jesus. Mateus 13:30"],
+["VINHA","Jesus é a videira verdadeira. João 15:1"],
+["CEDRO","Árvore forte citada nos Salmos. Salmos 92:12"],
+["LÍRIO","Flor citada por Jesus ao falar do cuidado de Deus. Mateus 6:28"],
+["COROA","Coroa da vida prometida aos que perseveram. Tiago 1:12"],
+["CETRO","Símbolo de autoridade e governo. Hebreus 1:8"],
+["TRONO","Deus reina sobre o seu trono. Salmos 47:8"],
+["REINO","Buscai primeiro o reino de Deus. Mateus 6:33"],
+["ÔMEGA","Jesus é o Alfa e o Ômega. Apocalipse 22:13"],
+["HOMEM","Deus criou o homem à sua imagem. Gênesis 1:27"],
+["JOVEM","Ninguém despreze a tua mocidade. 1 Timóteo 4:12"],
+["IDOSO","A velhice pode frutificar na presença de Deus. Salmos 92:14"],
+["CASAL","Deus uniu o homem e a mulher no casamento. Mateus 19:6"],
+["NOIVO","Jesus é o noivo da igreja. Mateus 25:1"],
+["NOIVA","A igreja é a noiva de Cristo. Apocalipse 21:2"],
+["FILHO","Jesus é o Filho de Deus. João 3:16"],
+["FILHA","Filha de Sião, alegra-te no Senhor. Zacarias 9:9"],
+["IRMÃO","Amai-vos uns aos outros como irmãos. Romanos 12:10"],
+["AMIGO","Jesus chama seus discípulos de amigos. João 15:15"],
+["JUSTO","O justo viverá pela fé. Romanos 1:17"],
+["ÍMPIO","Quem não teme a Deus e vive longe dele. Salmos 1:6"],
+["VERBO","No princípio era o Verbo. João 1:1"],
+["CHORO","Deus enxugará toda lágrima. Apocalipse 21:4"],
+["FESTA","Festas bíblicas celebravam os feitos de Deus. Levítico 23:2"],
+["TEMPO","Há tempo para todo propósito. Eclesiastes 3:1"],
+["GRUPO","Pessoas reunidas para estudar, orar e servir. Atos 2:46"],
+["DIABO","Adversário que tenta afastar o homem de Deus. 1 Pedro 5:8"],
+["LANÇA","Arma antiga citada nas batalhas bíblicas. 1 Samuel 17:7"],
+["MANTO","Manto do profeta Elias. 2 Reis 2:13"],
+["CINTO","Cinto da verdade na armadura de Deus. Efésios 6:14"],
+["FOLHA","Folhas para cura das nações. Apocalipse 22:2"],
+["VIGIA","Vigiai e orai. Mateus 26:41"],
+["CANTA","Cantai ao Senhor um cântico novo. Salmos 96:1"],
+["PREGA","Anuncia a Palavra de Deus. 2 Timóteo 4:2"],
+["SERVE","Jesus veio para servir. Marcos 10:45"],
+["BUSCA","Buscai ao Senhor enquanto se pode achar. Isaías 55:6"],
+["ADORA","Adora a Deus em espírito e em verdade. João 4:24"],
+["MIRRA","Presente levado ao menino Jesus. Mateus 2:11"],
+["PRATA","Metal precioso citado na Bíblia. Provérbios 16:16"],
+["FERRO","O ferro com ferro se afia. Provérbios 27:17"],
+["LINHO","Tecido usado em vestes sacerdotais. Êxodo 28:39"],
+["NARDO","Perfume precioso derramado sobre Jesus. Marcos 14:3"],
+["ALOÉS","Planta aromática citada na Bíblia. João 19:39"],
+["MIRIÃ","Irmã de Moisés que cantou após o mar se abrir. Êxodo 15:20"],
+["NOEMI","Sogra de Rute. Rute 1:2"],
+["HOFNI","Filho do sacerdote Eli. 1 Samuel 1:3"],
+["JOANA","Mulher que seguia e servia a Jesus. Lucas 8:3"],
+["DEMAS","Companheiro citado por Paulo. Colossenses 4:14"],
+["GÁLIO","Autoridade romana em Corinto. Atos 18:12"],
+["FESTO","Governador diante de quem Paulo compareceu. Atos 25:1"],
+["FÉLIX","Governador que ouviu Paulo. Atos 24:24"],
+["EMAÚS","Aldeia do encontro com Jesus ressuscitado. Lucas 24:13"],
+["AZOTO","Cidade dos filisteus citada em Atos. Atos 8:40"],
+["ECROM","Cidade filisteia citada no Antigo Testamento. 1 Samuel 5:10"],
+["JASPE","Pedra preciosa citada na nova Jerusalém. Apocalipse 21:19"],
+["ÉBANO","Madeira valiosa citada em Ezequiel. Ezequiel 27:15"],
+["UNGIR","Consagrar com óleo para um serviço a Deus. Êxodo 30:30"],
+["LOUVA","Exalta a Deus com cânticos e gratidão. Salmos 150:6"],
+["ZELAR","Cuidar com dedicação da obra de Deus. 1 Coríntios 4:2"],
+["POMAR","Lugar de árvores frutíferas. Cântico dos Cânticos 4:13"],
+["HORTA","Jardim de plantas e alimentos. Deuteronômio 11:10"],
+["FONTE","Deus é a fonte de água viva. Jeremias 2:13"],
+["JEOVÁ","Nome de Deus revelado a Israel. Êxodo 6:3"],
+["CULPA","Jesus levou sobre si a nossa culpa. Isaías 53:5"],
+["TÁBUA","Tábuas da lei dadas a Moisés. Êxodo 31:18"],
+["ÁGAPE","Amor sacrificial e generoso. 1 Coríntios 13:4"]
+],
+avancado: [
+["MOISÉS","Líder que conduziu Israel para fora do Egito. Êxodo 3:10"],
+["ABRAÃO","Pai da fé e das promessas de Deus. Gênesis 12:2"],
+["ISAQUE","Filho da promessa de Abraão e Sara. Gênesis 21:3"],
+["REBECA","Esposa de Isaque e mãe de Jacó. Gênesis 24:67"],
+["RAQUEL","Esposa amada de Jacó. Gênesis 29:18"],
+["GIDEÃO","Juiz usado por Deus com um pequeno exército. Juízes 7:7"],
+["SANSÃO","Juiz de grande força em Israel. Juízes 13:24"],
+["SAMUEL","Profeta que ungiu Davi como rei. 1 Samuel 16:13"],
+["ELISEU","Profeta que sucedeu Elias. 2 Reis 2:15"],
+["ISAÍAS","Profeta que anunciou o Messias. Isaías 53:5"],
+["DANIEL","Jovem fiel na Babilônia. Daniel 6:22"],
+["MATEUS","Apóstolo e autor de um evangelho. Mateus 9:9"],
+["MARCOS","Autor de um evangelho sobre Jesus. Marcos 1:1"],
+["FILIPE","Apóstolo que apresentou Natanael a Jesus. João 1:45"],
+["ZAQUEU","Homem que subiu numa árvore para ver Jesus. Lucas 19:4"],
+["JERICÓ","Cidade cujos muros caíram diante de Israel. Josué 6:20"],
+["IGREJA","Corpo de Cristo reunido para adorar e servir. 1 Coríntios 12:27"],
+["LOUVOR","Tudo o que tem fôlego louve ao Senhor. Salmos 150:6"],
+["ORAÇÃO","Orai sem cessar. 1 Tessalonicenses 5:17"],
+["TEMPLO","Casa de oração para todos os povos. Isaías 56:7"],
+["PASTOR","Jesus é o bom pastor. João 10:11"],
+["DÍZIMO","Parte separada para a obra de Deus. Malaquias 3:10"],
+["OFERTA","Entrega voluntária para Deus e sua obra. 2 Coríntios 9:7"],
+["MISSÃO","Chamado para anunciar o evangelho. Mateus 28:19"],
+["PECADO","Transgressão que afasta o homem de Deus. Romanos 3:23"],
+["PERDÃO","Em Cristo há perdão dos pecados. Efésios 1:7"],
+["GLÓRIA","A glória pertence somente a Deus. Salmos 115:1"],
+["BÍBLIA","Palavra de Deus inspirada e útil para ensinar. 2 Timóteo 3:16"],
+["SERMÃO","Mensagem pregada a partir da Palavra. Atos 2:14"],
+["CRISTO","Jesus, o Ungido e Salvador. Mateus 16:16"],
+["NEEMIAS","Reconstruiu os muros de Jerusalém. Neemias 6:15"],
+["ESTEVÃO","Primeiro mártir cristão citado em Atos. Atos 7:59"],
+["BARNABÉ","Companheiro de Paulo, chamado filho da consolação. Atos 4:36"],
+["TIMÓTEO","Jovem pastor orientado por Paulo. 1 Timóteo 4:12"],
+["HEBREUS","Carta sobre a superioridade de Cristo. Hebreus 1:1"],
+["SAMARIA","Região onde Jesus falou com uma mulher no poço. João 4:7"],
+["BETÂNIA","Aldeia de Maria, Marta e Lázaro. João 11:1"],
+["FILIPOS","Cidade de uma igreja amada por Paulo. Filipenses 1:3"],
+["CRIAÇÃO","Deus criou todas as coisas. Colossenses 1:16"],
+["FAMÍLIA","Dom de Deus para cuidado e amor. Josué 24:15"],
+["CRIANÇA","Jesus acolheu as crianças. Marcos 10:14"],
+["PRÓXIMO","Amarás o teu próximo como a ti mesmo. Mateus 22:39"],
+["INIMIGO","Jesus ensinou a amar os inimigos. Mateus 5:44"],
+["PECADOR","Cristo morreu por nós, sendo nós pecadores. Romanos 5:8"],
+["FARISEU","Grupo religioso dos tempos de Jesus. Mateus 23:2"],
+["ALEGRIA","A alegria do Senhor é a nossa força. Neemias 8:10"],
+["PIEDADE","Vida de reverência e devoção a Deus. 1 Timóteo 4:8"],
+["SERVIÇO","Servir a Deus servindo pessoas. Gálatas 5:13"],
+["TALENTO","Capacidade dada por Deus para frutificar. Mateus 25:15"],
+["CHAMADO","Convite de Deus para uma missão. Romanos 8:28"],
+["VOCAÇÃO","Chamado de Deus para servir. Efésios 4:1"],
+["UNIDADE","Um só corpo e um só Espírito. Efésios 4:4"],
+["LEITURA","Leitura pública da Palavra de Deus. 1 Timóteo 4:13"],
+["PALAVRA","A Palavra de Deus é viva e eficaz. Hebreus 4:12"],
+["PROFETA","Pessoa que anuncia a mensagem de Deus. Amós 3:7"],
+["VERDADE","Jesus é o caminho, a verdade e a vida. João 14:6"],
+["JUSTIÇA","Buscai primeiro o reino e a justiça de Deus. Mateus 6:33"],
+["CORAGEM","Sê forte e corajoso. Josué 1:9"],
+["DESERTO","Lugar de prova, cuidado e direção de Deus. Deuteronômio 8:2"],
+["ALIANÇA","Pacto de Deus com o seu povo. Jeremias 31:33"],
+["BATISMO","Testemunho público de fé em Jesus. Mateus 28:19"],
+["GALILEIA","Região onde Jesus começou seu ministério. Mateus 4:23"],
+["CESAREIA","Cidade citada nas viagens de Paulo. Atos 23:23"],
+["CORDEIRO","Jesus, o Cordeiro de Deus. João 1:29"],
+["OLIVEIRA","Árvore ligada ao monte onde Jesus orou. Lucas 22:39"],
+["FIGUEIRA","Árvore citada por Jesus numa parábola. Lucas 13:6"],
+["PALMEIRA","O justo florescerá como a palmeira. Salmos 92:12"],
+["NATUREZA","A criação revela a glória de Deus. Salmos 19:1"],
+["ADORAÇÃO","Adorar a Deus em espírito e em verdade. João 4:24"],
+["GRATIDÃO","Em tudo dai graças. 1 Tessalonicenses 5:18"],
+["COMUNHÃO","Vida compartilhada entre os irmãos. Atos 2:42"],
+["ENCONTRO","Reunião para buscar a Deus e aprender. Hebreus 10:25"],
+["CAMPANHA","Período de oração e busca intensa. Termo comum na vida da igreja."],
+["PROMESSA","Deus é fiel para cumprir o que prometeu. Hebreus 10:23"],
+["MALDIÇÃO","Cristo nos resgatou da maldição da lei. Gálatas 3:13"],
+["CONSELHO","Na multidão de conselhos há segurança. Provérbios 11:14"],
+["APÓSTOLO","Enviado de Jesus para anunciar o evangelho. Lucas 6:13"],
+["TEOLOGIA","Estudo das verdades sobre Deus e a fé cristã."],
+["DOUTRINA","Ensino fiel da Palavra de Deus. Tito 2:1"],
+["SALVAÇÃO","Pela graça sois salvos, por meio da fé. Efésios 2:8"],
+["TRINDADE","Deus Pai, Filho e Espírito Santo. Mateus 28:19"],
+["REDENÇÃO","Resgate realizado por Jesus na cruz. Efésios 1:7"],
+["MEDIAÇÃO","Cristo é o mediador entre Deus e os homens. 1 Timóteo 2:5"],
+["MANSIDÃO","Fruto do Espírito e força sob controle. Gálatas 5:23"],
+["CARIDADE","Amor generoso que se doa ao próximo. 1 Coríntios 13:4"],
+["CAPACETE","Capacete da salvação na armadura de Deus. Efésios 6:17"],
+["SANDÁLIA","Calçado para anunciar o evangelho da paz. Efésios 6:15"],
+["PLANÍCIE","Terra baixa citada nas narrativas bíblicas. Gênesis 13:10"],
+["CISTERNA","Reservatório de água em tempos antigos. Jeremias 2:13"],
+["JERUSALÉM","Cidade santa e centro da história bíblica. Salmos 122:2"],
+["BABILÔNIA","Império onde Judá viveu em exílio. Daniel 1:1"],
+["LAODICEIA","Uma das igrejas do Apocalipse. Apocalipse 3:14"],
+["ANTIOQUIA","Cidade onde os discípulos foram chamados cristãos. Atos 11:26"],
+["CAFARNAUM","Cidade onde Jesus ensinou e curou muitos. Mateus 4:13"],
+["ESCRITURA","Toda Escritura é inspirada por Deus. 2 Timóteo 3:16"],
+["MEDITAÇÃO","Meditar na Palavra dia e noite. Josué 1:8"],
+["EXORTAÇÃO","Palavra que anima e corrige com amor. Hebreus 10:25"],
+["ESPERANÇA","Esperança viva pela ressurreição de Jesus. 1 Pedro 1:3"],
+["PACIÊNCIA","Fruto do Espírito para esperar sem desistir. Gálatas 5:22"],
+["HUMILDADE","Deus dá graça aos humildes. Tiago 4:6"],
+["DISCÍPULO","Seguidor que aprende com Jesus. Lucas 14:27"],
+["SACERDOTE","Quem servia no templo e oferecia sacrifícios. Hebreus 5:1"],
+["SANTIDADE","Sede santos, porque Deus é santo. 1 Pedro 1:16"],
+["EVANGELHO","Boa notícia da salvação em Jesus Cristo. Marcos 1:1"],
+["SUBMISSÃO","Entrega voluntária à vontade de Deus. Tiago 4:7"],
+["SEMINÁRIO","Escola de preparo para o ministério. Termo da vida cristã."],
+["REVELAÇÃO","Deus revela seus mistérios e sua vontade. Amós 3:7"],
+["CONVERSÃO","Mudança de direção para seguir a Cristo. Atos 3:19"],
+["COMPAIXÃO","Jesus se compadecia das multidões. Mateus 9:36"],
+["SOBERANIA","Deus reina sobre todas as coisas. Salmos 103:19"],
+["SANTUÁRIO","Lugar santo de adoração a Deus. Êxodo 25:8"],
+["MAJESTADE","Grandeza e glória do Rei dos reis. Salmos 93:1"],
+["FILADÉLFIA","Uma das igrejas do Apocalipse. Apocalipse 3:7"],
+["OBEDIÊNCIA","Obedecer a Deus é melhor que sacrificar. 1 Samuel 15:22"],
+["MINISTÉRIO","Serviço prestado a Deus e às pessoas. 2 Coríntios 5:18"],
+["FIDELIDADE","Deus é fiel em todas as suas promessas. Lamentações 3:23"],
+["DEVOCIONAL","Tempo diário de oração e leitura da Bíblia. Salmos 5:3"],
+["EDIFICAÇÃO","Crescimento espiritual da igreja. Efésios 4:12"],
+["DISCIPLINA","Correção e treinamento para uma vida santa. Hebreus 12:11"],
+["CONSOLADOR","Espírito Santo que consola e ensina. João 14:26"],
+["ETERNIDADE","Vida sem fim na presença de Deus. João 17:3"],
+["ADVERSÁRIO","O diabo anda ao redor buscando a quem possa tragar. 1 Pedro 5:8"],
+["ASSEMBLEIA","Reunião solene do povo de Deus. Joel 2:15"],
+["ENCARNAÇÃO","O Verbo se fez carne e habitou entre nós. João 1:14"],
+["AUTORIDADE","Jesus ensinou com autoridade. Mateus 7:29"],
+["SACRIFÍCIO","Jesus se entregou como sacrifício por nós. Efésios 5:2"],
+["BARTOLOMEU","Um dos doze apóstolos de Jesus. Mateus 10:3"],
+["CONDENAÇÃO","Nenhuma condenação há para os que estão em Cristo. Romanos 8:1"]
+]
+};
+
+const NIVEIS = {
+  fundamental: { nome: "Fundamental", totalJornada: 12, padrao: [2,3,3,4,4,4,3,4,4,4,4,4] },
+  medio: { nome: "Médio", totalJornada: 20, padrao: [5] },
+  avancado: { nome: "Avançado", totalJornada: 20, padrao: [6,6,7,7,8,8,9,9,10,10,6,7,8,9,10,7,8,9,10,10] }
+};
+
+function normalizeWord(texto) {
+  return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "");
+}
+
+const PALAVRAS = {};
+for (const nivel of Object.keys(DADOS)) {
+  PALAVRAS[nivel] = DADOS[nivel].map(([display, frase]) => ({ display, frase, chave: normalizeWord(display) }));
+}
+
+function lengthForPhase(nivel, fase) {
+  const padrao = NIVEIS[nivel].padrao;
+  return padrao[(Math.max(1, fase) - 1) % padrao.length];
+}
+
+function attemptsForLength(tamanho) {
+  if (tamanho <= 5) return 6;
+  if (tamanho <= 7) return 7;
+  return 8;
+}
+
+function hashText(texto) {
+  let hash = 2166136261;
+  for (let i = 0; i < texto.length; i++) {
+    hash ^= texto.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function poolFor(nivel, tamanho) {
+  return PALAVRAS[nivel].filter((item) => item.chave.length === tamanho);
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function dayNumber(data) {
+  const [ano, mes, dia] = data.split("-").map(Number);
+  return Math.floor(Date.UTC(ano, mes - 1, dia) / 86400000);
+}
+
+function previousDateKey(data) {
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const d = new Date(ano, mes - 1, dia - 1);
+  return dateKey(d);
+}
+
+function dateKey(data) {
+  const d = data instanceof Date ? data : new Date(data);
+  const ano = d.getFullYear();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return ano + "-" + mes + "-" + dia;
+}
+
+function wordForChallenge(nivel, fase, data) {
+  const tamanho = lengthForPhase(nivel, fase);
+  const pool = poolFor(nivel, tamanho);
+  if (!pool.length) throw new Error("Sem palavras para o nível e tamanho pedidos.");
+  if (pool.length === 1) return pool[0];
+  const passoDia = [37,31,29,23,19,13,11,7,5,3].find((passo) => gcd(passo, pool.length) === 1) || 1;
+  let passoFase = 17;
+  if (passoFase % pool.length === 0) passoFase = 7;
+  if (passoFase % pool.length === 0) passoFase = 3;
+  const bruto = dayNumber(data) * passoDia + fase * passoFase + (hashText(nivel) % pool.length);
+  const indice = ((bruto % pool.length) + pool.length) % pool.length;
+  return pool[indice];
+}
+
+function evaluateGuess(segredo, palpite) {
+  const alvo = normalizeWord(segredo).split("");
+  const tentativa = normalizeWord(palpite).split("");
+  const resultado = Array(alvo.length).fill("ausente");
+  const restantes = {};
+  for (let i = 0; i < alvo.length; i++) {
+    if (tentativa[i] === alvo[i]) resultado[i] = "certa";
+    else restantes[alvo[i]] = (restantes[alvo[i]] || 0) + 1;
+  }
+  for (let i = 0; i < alvo.length; i++) {
+    if (resultado[i] === "certa") continue;
+    const letra = tentativa[i];
+    if (restantes[letra] > 0) {
+      resultado[i] = "quase";
+      restantes[letra]--;
+    }
+  }
+  return resultado;
+}
+
+function createLevelProgress() {
+  return { phase: 1, completed: 0, wins: 0, played: 0, challenge: null };
+}
+
+function createProgress(userId) {
+  return {
+    version: 1,
+    userId: userId || null,
+    levels: {
+      fundamental: createLevelProgress(),
+      medio: createLevelProgress(),
+      avancado: createLevelProgress()
+    },
+    stats: { totalWins: 0, totalPlayed: 0, currentStreak: 0, bestStreak: 0, lastPlayedDate: null },
+    updatedAt: new Date().toISOString(),
+    syncPending: Boolean(userId),
+    lastSyncedAt: null
+  };
+}
+
+function ensureProgress(progresso, userId) {
+  const base = createProgress(userId || (progresso && progresso.userId) || null);
+  if (!progresso || typeof progresso !== "object") return base;
+  base.userId = userId || progresso.userId || null;
+  for (const nivel of Object.keys(NIVEIS)) {
+    const salvo = progresso.levels && progresso.levels[nivel];
+    if (salvo) base.levels[nivel] = Object.assign(createLevelProgress(), salvo);
+  }
+  if (progresso.stats) base.stats = Object.assign(base.stats, progresso.stats);
+  base.updatedAt = progresso.updatedAt || base.updatedAt;
+  base.syncPending = Boolean(progresso.syncPending);
+  base.lastSyncedAt = progresso.lastSyncedAt || null;
+  return base;
+}
+
+function prepareChallenge(progresso, nivel, data) {
+  const estado = progresso.levels[nivel];
+  const hoje = data || dateKey(new Date());
+  if (!estado.challenge || estado.challenge.date !== hoje) {
+    estado.challenge = { date: hoje, phase: estado.phase, guesses: [], status: "playing" };
+  }
+  return estado.challenge;
+}
+
+function updateStreak(progresso, data) {
+  const stats = progresso.stats;
+  if (stats.lastPlayedDate === data) return;
+  const ontem = previousDateKey(data);
+  stats.currentStreak = stats.lastPlayedDate === ontem ? stats.currentStreak + 1 : 1;
+  stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak);
+  stats.lastPlayedDate = data;
+}
+
+function applyGuess(progresso, nivel, palpiteBruto, data) {
+  const hoje = data || dateKey(new Date());
+  const estado = progresso.levels[nivel];
+  const desafio = prepareChallenge(progresso, nivel, hoje);
+  const palavra = wordForChallenge(nivel, desafio.phase, desafio.date);
+  const palpite = normalizeWord(palpiteBruto);
+  if (desafio.status !== "playing") return { ok: false, reason: "finished", palavra, desafio };
+  if (palpite.length !== palavra.chave.length) return { ok: false, reason: "length", palavra, desafio };
+  const avaliacao = evaluateGuess(palavra.chave, palpite);
+  desafio.guesses.push(palpite);
+  let venceu = false;
+  if (palpite === palavra.chave) {
+    venceu = true;
+    desafio.status = "won";
+    estado.completed += 1;
+    estado.wins += 1;
+    estado.played += 1;
+    progresso.stats.totalWins += 1;
+    progresso.stats.totalPlayed += 1;
+    updateStreak(progresso, hoje);
+    estado.phase = desafio.phase + 1;
+  } else if (desafio.guesses.length >= attemptsForLength(palavra.chave.length)) {
+    desafio.status = "lost";
+    estado.played += 1;
+    progresso.stats.totalPlayed += 1;
+    updateStreak(progresso, hoje);
+  }
+  progresso.updatedAt = new Date().toISOString();
+  if (progresso.userId) progresso.syncPending = true;
+  return { ok: true, venceu, avaliacao, palavra, desafio };
+}
+
+function chooseChallenge(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  if (a.date !== b.date) return a.date > b.date ? a : b;
+  if (a.phase !== b.phase) return a.phase > b.phase ? a : b;
+  const terminalA = a.status !== "playing";
+  const terminalB = b.status !== "playing";
+  if (terminalA !== terminalB) return terminalA ? a : b;
+  return (a.guesses || []).length >= (b.guesses || []).length ? a : b;
+}
+
+function mergeProgress(baseBruto, incomingBruto) {
+  const base = ensureProgress(baseBruto, baseBruto && baseBruto.userId);
+  const incoming = ensureProgress(incomingBruto, base.userId);
+  const resultado = createProgress(base.userId);
+  for (const nivel of Object.keys(NIVEIS)) {
+    const a = base.levels[nivel];
+    const b = incoming.levels[nivel];
+    resultado.levels[nivel] = {
+      phase: Math.max(a.phase, b.phase),
+      completed: Math.max(a.completed, b.completed),
+      wins: Math.max(a.wins, b.wins),
+      played: Math.max(a.played, b.played),
+      challenge: chooseChallenge(a.challenge, b.challenge)
+    };
+  }
+  resultado.stats = {
+    totalWins: Math.max(base.stats.totalWins, incoming.stats.totalWins),
+    totalPlayed: Math.max(base.stats.totalPlayed, incoming.stats.totalPlayed),
+    currentStreak: Math.max(base.stats.currentStreak, incoming.stats.currentStreak),
+    bestStreak: Math.max(base.stats.bestStreak, incoming.stats.bestStreak),
+    lastPlayedDate: [base.stats.lastPlayedDate, incoming.stats.lastPlayedDate].filter(Boolean).sort().pop() || null
+  };
+  resultado.updatedAt = new Date().toISOString();
+  resultado.syncPending = Boolean(resultado.userId);
+  resultado.lastSyncedAt = base.lastSyncedAt || incoming.lastSyncedAt || null;
+  return resultado;
+}
+
+function shareText(nivel, desafio) {
+  const palavra = wordForChallenge(nivel, desafio.phase, desafio.date);
+  const tentativas = attemptsForLength(palavra.chave.length);
+  const venceu = desafio.status === "won";
+  const linhas = desafio.guesses.map((palpite) =>
+    evaluateGuess(palavra.chave, palpite).map((status) => status === "certa" ? "🟩" : status === "quase" ? "🟨" : "⬛").join("")
+  );
+  return [
+    "Palavra do Dia · Nível " + NIVEIS[nivel].nome + " · Fase " + desafio.phase,
+    venceu ? "Acertei em " + desafio.guesses.length + "/" + tentativas : "Não acertei hoje · " + desafio.guesses.length + "/" + tentativas,
+    linhas.join("\n"),
+    "batistabaluarte.com.br"
+  ].join("\n");
+}
+
+const SESSION_KEY = "palavraDia:sessao:v1";
+function progressKey(userId) { return "palavraDia:progresso:v1:" + userId; }
+
+function saveProgressToStorage(storage, progresso) {
+  if (!storage || !progresso || !progresso.userId) return false;
+  storage.setItem(progressKey(progresso.userId), JSON.stringify(progresso));
+  return true;
+}
+
+function loadProgressFromStorage(storage, userId) {
+  if (!storage || !userId) return createProgress(userId);
+  try {
+    const bruto = storage.getItem(progressKey(userId));
+    return ensureProgress(bruto ? JSON.parse(bruto) : null, userId);
+  } catch (_) {
+    return createProgress(userId);
+  }
+}
+
+function browserStorage() {
+  try { return window.localStorage; } catch (_) { return null; }
+}
+
+/*
+  Conta do aplicativo da igreja, no mesmo projeto Supabase.
+  A chave abaixo é a chave pública do aplicativo. Ela não dá acesso ao
+  progresso de ninguém: o banco precisa da tabela e das regras em
+  sincronizacao-progresso.sql, com cada pessoa lendo e gravando só o
+  próprio progresso. Enquanto a tabela não existir, o jogo salva no
+  aparelho e mantém a sincronização pendente, sem perder fases.
+*/
+const SUPABASE_CONFIG = (typeof window !== "undefined" && window.BALUARTE_SUPABASE) || {
+  url: "https://ytqyhltjguowhqthdhcf.supabase.co",
+  anonKey: "sb_publishable_aa75QdG1SfRsLDwmcd3tSw_HzoitAKa"
+};
+
+function loadSession(storage) {
+  if (!storage) return null;
+  try {
+    const sessao = JSON.parse(storage.getItem(SESSION_KEY) || "null");
+    return sessao && sessao.user && sessao.user.id ? sessao : null;
+  } catch (_) { return null; }
+}
+
+function saveSession(storage, sessao) {
+  if (!storage) return;
+  if (sessao) storage.setItem(SESSION_KEY, JSON.stringify(sessao));
+  else storage.removeItem(SESSION_KEY);
+}
+
+async function supabaseFetch(caminho, opcoes, sessao) {
+  const headers = Object.assign({
+    apikey: SUPABASE_CONFIG.anonKey,
+    "Content-Type": "application/json"
+  }, (opcoes && opcoes.headers) || {});
+  if (sessao && sessao.access_token) headers.Authorization = "Bearer " + sessao.access_token;
+  return fetch(SUPABASE_CONFIG.url + caminho, Object.assign({}, opcoes || {}, { headers }));
+}
+
+async function loginWithAppAccount(email, senha) {
+  const resposta = await supabaseFetch("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    body: JSON.stringify({ email: String(email || "").trim(), password: String(senha || "") })
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok || !dados.user || !dados.access_token) {
+    throw new Error("Não foi possível entrar. Confira o e-mail e a senha da conta do aplicativo.");
+  }
+  return {
+    user: { id: dados.user.id, email: dados.user.email || String(email || "").trim() },
+    access_token: dados.access_token,
+    refresh_token: dados.refresh_token || null,
+    expires_at: dados.expires_at || Math.floor(Date.now() / 1000) + (dados.expires_in || 3600)
+  };
+}
+
+async function refreshSession(sessao) {
+  if (!sessao || !sessao.refresh_token) return sessao;
+  const agora = Math.floor(Date.now() / 1000);
+  if (sessao.expires_at && sessao.expires_at - agora > 120) return sessao;
+  const resposta = await supabaseFetch("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    body: JSON.stringify({ refresh_token: sessao.refresh_token })
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok || !dados.access_token) return sessao;
+  return {
+    user: { id: (dados.user && dados.user.id) || sessao.user.id, email: (dados.user && dados.user.email) || sessao.user.email },
+    access_token: dados.access_token,
+    refresh_token: dados.refresh_token || sessao.refresh_token,
+    expires_at: dados.expires_at || Math.floor(Date.now() / 1000) + (dados.expires_in || 3600)
+  };
+}
+
+async function syncProgress(progresso, sessao, storage) {
+  if (!progresso || !progresso.userId || !sessao || !sessao.user || sessao.user.id !== progresso.userId) {
+    return { ok: false, pendente: true, progresso, sessao };
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    progresso.syncPending = true;
+    saveProgressToStorage(storage, progresso);
+    return { ok: false, pendente: true, progresso, sessao };
+  }
+  try {
+    sessao = await refreshSession(sessao);
+    saveSession(storage, sessao);
+    const leitura = await supabaseFetch(
+      "/rest/v1/palavra_do_dia_progresso?select=progresso,atualizado_em&user_id=eq." + encodeURIComponent(progresso.userId),
+      { method: "GET" },
+      sessao
+    );
+    if (leitura.ok) {
+      const linhas = await leitura.json().catch(() => []);
+      if (Array.isArray(linhas) && linhas[0] && linhas[0].progresso) {
+        progresso = mergeProgress(progresso, linhas[0].progresso);
+      }
+    }
+    const gravacao = await supabaseFetch("/rest/v1/palavra_do_dia_progresso?on_conflict=user_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        user_id: progresso.userId,
+        progresso,
+        atualizado_em: new Date().toISOString()
+      })
+    }, sessao);
+    if (!gravacao.ok) throw new Error("sincronizacao pendente");
+    progresso.syncPending = false;
+    progresso.lastSyncedAt = new Date().toISOString();
+    saveProgressToStorage(storage, progresso);
+    return { ok: true, pendente: false, progresso, sessao };
+  } catch (_) {
+    progresso.syncPending = true;
+    saveProgressToStorage(storage, progresso);
+    return { ok: false, pendente: true, progresso, sessao };
+  }
+}
+
+const PalavraDoDiaAPI = {
+  DADOS, PALAVRAS, NIVEIS, normalizeWord, lengthForPhase, attemptsForLength,
+  evaluateGuess, wordForChallenge, createProgress, ensureProgress,
+  prepareChallenge, applyGuess, mergeProgress, shareText, dateKey,
+  saveProgressToStorage, loadProgressFromStorage, loadSession, saveSession,
+  loginWithAppAccount, syncProgress
+};
+if (typeof globalThis !== "undefined") globalThis.PalavraDoDia = PalavraDoDiaAPI;
+
+if (typeof document !== "undefined") {
+  const $ = (seletor) => document.querySelector(seletor);
+  const $$ = (seletor) => Array.from(document.querySelectorAll(seletor));
+  const storage = browserStorage();
+  let sessao = loadSession(storage);
+  let modo = sessao ? "conta" : "convidado";
+  let progresso = sessao ? loadProgressFromStorage(storage, sessao.user.id) : createProgress(null);
+  let nivelSelecionado = "fundamental";
+  let palpiteAtual = "";
+  let ultimaLinhaRevelada = -1;
+
+  function salvarLocal() {
+    if (modo === "conta") saveProgressToStorage(storage, progresso);
+  }
+
+  function sincronizarEmSegundoPlano() {
+    if (modo !== "conta" || !sessao) return;
+    syncProgress(progresso, sessao, storage).then((resultado) => {
+      progresso = resultado.progresso;
+      sessao = resultado.sessao;
+      atualizarConta();
+      atualizarNiveis();
+      if (!$("#jogo").classList.contains("oculto")) render();
+    }).catch(() => {});
+  }
+
+  function atualizarNiveis() {
+    $$("[data-nivel]").forEach((botao) => {
+      const nivel = botao.dataset.nivel;
+      const selecionado = nivel === nivelSelecionado;
+      botao.classList.toggle("selecionado", selecionado);
+      botao.setAttribute("aria-checked", selecionado ? "true" : "false");
+      const rotulo = botao.querySelector("[data-fase-salva]");
+      if (rotulo) {
+        rotulo.textContent = modo === "conta"
+          ? "Fase " + progresso.levels[nivel].phase + " salva"
+          : "";
+      }
+    });
+  }
+
+  function atualizarConta() {
+    const ativa = modo === "conta" && sessao;
+    $("#conta-ativa").classList.toggle("oculto", !ativa);
+    $("#caminhos").classList.toggle("oculto", ativa);
+    if (ativa) {
+      $("#conta-nome").textContent = "Você entrou" + (sessao.user.email ? " como " + sessao.user.email + "." : ".");
+      $("#conta-status").textContent = progresso.syncPending
+        ? "Suas fases estão salvas neste aparelho. A sincronização com a conta acontece quando houver internet."
+        : "Suas fases estão salvas e sincronizadas com a sua conta. Você continua mesmo offline.";
+    }
+    atualizarNiveis();
+  }
+
+  function mostrarInicio(abrirLogin) {
+    $("#inicio").classList.remove("oculto");
+    $("#jogo").classList.add("oculto");
+    $("#resultado").classList.add("oculto");
+    if (abrirLogin && modo !== "conta") $("#form-login").classList.remove("oculto");
+    atualizarConta();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function estadoAtual() { return progresso.levels[nivelSelecionado]; }
+  function desafioAtual() { return prepareChallenge(progresso, nivelSelecionado, dateKey(new Date())); }
+  function palavraAtual() {
+    const desafio = desafioAtual();
+    return wordForChallenge(nivelSelecionado, desafio.phase, desafio.date);
+  }
+
+  function statusTeclas(desafio, palavra) {
+    const prioridade = { ausente: 1, quase: 2, certa: 3 };
+    const mapa = {};
+    desafio.guesses.forEach((palpite) => {
+      const avaliacao = evaluateGuess(palavra.chave, palpite);
+      palpite.split("").forEach((letra, i) => {
+        if (!mapa[letra] || prioridade[avaliacao[i]] > prioridade[mapa[letra]]) mapa[letra] = avaliacao[i];
+      });
+    });
+    return mapa;
+  }
+
+  function renderTeclado(desafio, palavra) {
+    const mapa = statusTeclas(desafio, palavra);
+    const linhas = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+    const teclado = $("#teclado");
+    teclado.innerHTML = "";
+    linhas.forEach((linha, indice) => {
+      const div = document.createElement("div");
+      div.className = "linha-teclas";
+      if (indice === 2) div.appendChild(criarTecla("ENVIAR", "larga", enviarPalpite));
+      linha.split("").forEach((letra) => {
+        const tecla = criarTecla(letra, mapa[letra] || "", () => digitar(letra));
+        div.appendChild(tecla);
+      });
+      if (indice === 2) div.appendChild(criarTecla("APAGAR", "larga", apagar));
+      teclado.appendChild(div);
+    });
+  }
+
+  function criarTecla(texto, classe, acao) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "tecla " + classe;
+    botao.textContent = texto;
+    botao.setAttribute("aria-label", texto);
+    botao.addEventListener("click", acao);
+    return botao;
+  }
+
+  function render(mensagem, erro) {
+    const desafio = desafioAtual();
+    const palavra = palavraAtual();
+    const tamanho = palavra.chave.length;
+    const tentativas = attemptsForLength(tamanho);
+    const nivel = NIVEIS[nivelSelecionado];
+    $("#inicio").classList.add("oculto");
+    $("#jogo").classList.remove("oculto");
+    $("#etiqueta-fase").textContent = "Nível " + nivel.nome + " · Fase " + desafio.phase;
+    $("#info-tentativas").textContent = tentativas + " tentativas · " + tamanho + (tamanho === 1 ? " letra" : " letras");
+    const pct = Math.min(desafio.phase, nivel.totalJornada) / nivel.totalJornada * 100;
+    $("#barra-progresso").style.width = pct + "%";
+    $("#info-progresso").textContent = desafio.phase <= nivel.totalJornada
+      ? "Fase " + desafio.phase + " de " + nivel.totalJornada + " da primeira jornada neste nível."
+      : "Jornada contínua neste nível. Você já venceu " + estadoAtual().completed + " fases aqui.";
+
+    const tabuleiro = $("#tabuleiro");
+    tabuleiro.style.setProperty("--cols", tamanho);
+    tabuleiro.style.setProperty("--fonte", tamanho <= 4 ? "1.8rem" : tamanho === 5 ? "1.65rem" : tamanho === 6 ? "1.45rem" : tamanho === 7 ? "1.3rem" : tamanho === 8 ? "1.15rem" : tamanho === 9 ? "1.05rem" : ".95rem");
+    tabuleiro.innerHTML = "";
+    for (let linha = 0; linha < tentativas; linha++) {
+      const palpite = desafio.guesses[linha] || (linha === desafio.guesses.length && desafio.status === "playing" ? palpiteAtual : "");
+      const avaliacao = desafio.guesses[linha] ? evaluateGuess(palavra.chave, desafio.guesses[linha]) : null;
+      for (let coluna = 0; coluna < tamanho; coluna++) {
+        const casa = document.createElement("div");
+        casa.className = "casa";
+        casa.setAttribute("role", "gridcell");
+        const letra = palpite[coluna] || "";
+        casa.textContent = letra;
+        if (letra) casa.classList.add("preenchida");
+        if (avaliacao) {
+          casa.classList.add(avaliacao[coluna]);
+          if (linha === ultimaLinhaRevelada) {
+            casa.classList.add("revelar");
+            casa.style.animationDelay = (coluna * 70) + "ms";
+          }
+        }
+        tabuleiro.appendChild(casa);
+      }
+    }
+
+    const msg = $("#mensagem");
+    msg.textContent = mensagem || (desafio.status === "playing" ? "Digite a palavra da fase." : "");
+    msg.classList.toggle("erro", Boolean(erro));
+    renderTeclado(desafio, palavra);
+    $("#stat-vitorias").textContent = progresso.stats.totalWins;
+    $("#stat-fases").textContent = Object.values(progresso.levels).reduce((soma, item) => soma + item.completed, 0);
+    $("#stat-sequencia").textContent = progresso.stats.currentStreak;
+    $("#aviso-convidado").classList.toggle("oculto", modo === "conta");
+    $("#botao-salvar-sessao").classList.toggle("oculto", modo === "conta");
+    renderResultado(desafio, palavra, tentativas);
+    atualizarNiveis();
+  }
+
+  function renderResultado(desafio, palavra, tentativas) {
+    const terminou = desafio.status !== "playing";
+    $("#resultado").classList.toggle("oculto", !terminou);
+    if (!terminou) return;
+    const venceu = desafio.status === "won";
+    $("#resultado-titulo").textContent = venceu ? "Parabéns! Você acertou." : "A palavra era esta.";
+    $("#resultado-resumo").textContent = venceu
+      ? "Você acertou em " + desafio.guesses.length + " de " + tentativas + " tentativas. A próxima fase já está aberta."
+      : "Você usou as " + tentativas + " tentativas. Amanhã esta fase volta com outra palavra.";
+    $("#palavra-final").textContent = palavra.display;
+    $("#frase-final").textContent = palavra.frase;
+    const texto = shareText(nivelSelecionado, desafio);
+    $("#compartilhar").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+    $("#compartilhar").dataset.texto = texto;
+    $("#copiar").dataset.texto = texto;
+    $("#proxima-fase").classList.toggle("oculto", !venceu);
+    $("#voltar-amanha").classList.toggle("oculto", venceu);
+  }
+
+  function iniciarJogo() {
+    palpiteAtual = "";
+    ultimaLinhaRevelada = -1;
+    desafioAtual();
+    salvarLocal();
+    render();
+    $("#jogo").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function digitar(letra) {
+    const desafio = desafioAtual();
+    const palavra = palavraAtual();
+    if (desafio.status !== "playing") return;
+    if (palpiteAtual.length >= palavra.chave.length) return;
+    palpiteAtual += letra;
+    render();
+  }
+
+  function apagar() {
+    palpiteAtual = palpiteAtual.slice(0, -1);
+    render();
+  }
+
+  function enviarPalpite() {
+    const desafio = desafioAtual();
+    const palavra = palavraAtual();
+    if (desafio.status !== "playing") return;
+    if (palpiteAtual.length !== palavra.chave.length) {
+      render("A palavra desta fase tem " + palavra.chave.length + " letras.", true);
+      return;
+    }
+    const linha = desafio.guesses.length;
+    const resultado = applyGuess(progresso, nivelSelecionado, palpiteAtual, dateKey(new Date()));
+    palpiteAtual = "";
+    ultimaLinhaRevelada = linha;
+    salvarLocal();
+    sincronizarEmSegundoPlano();
+    if (resultado.venceu) render("Muito bem! Fase vencida.");
+    else if (desafio.status === "lost") render("Não foi desta vez. Veja a palavra abaixo.");
+    else render("Continue. Faltam " + (attemptsForLength(palavra.chave.length) - desafio.guesses.length) + " tentativas.");
+  }
+
+  $$("[data-nivel]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      nivelSelecionado = botao.dataset.nivel;
+      atualizarNiveis();
+    });
+  });
+
+  $("#botao-entrar").addEventListener("click", () => {
+    $("#form-login").classList.toggle("oculto");
+    const email = $("#login-email");
+    if (!$("#form-login").classList.contains("oculto")) email.focus();
+  });
+
+  $("#form-login").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const status = $("#login-status");
+    status.textContent = "Entrando...";
+    try {
+      const progressoConvidado = modo === "convidado" ? progresso : null;
+      sessao = await loginWithAppAccount($("#login-email").value, $("#login-senha").value);
+      saveSession(storage, sessao);
+      let salvo = loadProgressFromStorage(storage, sessao.user.id);
+      if (progressoConvidado && (progressoConvidado.stats.totalPlayed > 0 || Object.values(progressoConvidado.levels).some((item) => item.phase > 1 || (item.challenge && item.challenge.guesses.length)))) {
+        salvo = mergeProgress(salvo, progressoConvidado);
+      }
+      progresso = salvo;
+      modo = "conta";
+      salvarLocal();
+      status.textContent = "";
+      $("#login-senha").value = "";
+      atualizarConta();
+      sincronizarEmSegundoPlano();
+      iniciarJogo();
+    } catch (erro) {
+      status.textContent = navigator.onLine === false
+        ? "Sem internet para entrar agora. Você pode jogar sem entrar, ou tentar de novo quando a conexão voltar."
+        : erro.message;
+    }
+  });
+
+  $("#botao-sem-entrar").addEventListener("click", () => {
+    if (modo === "conta") {
+      sessao = null;
+      saveSession(storage, null);
+      modo = "convidado";
+      progresso = createProgress(null);
+    }
+    iniciarJogo();
+  });
+
+  $("#botao-continuar").addEventListener("click", iniciarJogo);
+  $("#botao-sair").addEventListener("click", () => {
+    sessao = null;
+    saveSession(storage, null);
+    modo = "convidado";
+    progresso = createProgress(null);
+    mostrarInicio(false);
+  });
+  $("#botao-trocar-nivel").addEventListener("click", () => mostrarInicio(false));
+  $("#botao-salvar-sessao").addEventListener("click", () => mostrarInicio(true));
+  $("#proxima-fase").addEventListener("click", () => {
+    palpiteAtual = "";
+    ultimaLinhaRevelada = -1;
+    const estado = estadoAtual();
+    estado.challenge = { date: dateKey(new Date()), phase: estado.phase, guesses: [], status: "playing" };
+    salvarLocal();
+    sincronizarEmSegundoPlano();
+    render("Nova fase. Boa sorte!");
+  });
+  $("#copiar").addEventListener("click", async () => {
+    const texto = $("#copiar").dataset.texto || "";
+    try {
+      await navigator.clipboard.writeText(texto);
+      $("#copiar").textContent = "Resultado copiado";
+      setTimeout(() => { $("#copiar").textContent = "Copiar resultado"; }, 1800);
+    } catch (_) {
+      render("Não foi possível copiar agora. Use o botão do WhatsApp.", true);
+    }
+  });
+
+  const modal = $("#modal-como");
+  $("#botao-como").addEventListener("click", () => {
+    if (typeof modal.showModal === "function") modal.showModal();
+    else modal.setAttribute("open", "");
+  });
+  $("#fechar-como").addEventListener("click", () => modal.close());
+
+  document.addEventListener("keydown", (evento) => {
+    if ($("#jogo").classList.contains("oculto")) return;
+    const alvo = evento.target;
+    if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA")) return;
+    if (modal.open) return;
+    if (evento.key === "Enter") { evento.preventDefault(); enviarPalpite(); }
+    else if (evento.key === "Backspace") { evento.preventDefault(); apagar(); }
+    else if (/^[a-zA-ZçÇáéíóúâêôãõàèìòùäëïöü]$/.test(evento.key)) digitar(normalizeWord(evento.key));
+  });
+
+  window.addEventListener("online", sincronizarEmSegundoPlano);
+  atualizarConta();
+  if (modo === "conta") sincronizarEmSegundoPlano();
+}
+</script>
+</body>
+</html>

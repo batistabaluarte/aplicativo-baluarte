@@ -253,7 +253,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
     <div id="radio-area"><p class="muted">Em breve no ar. A transmissão ao vivo entra aqui assim que o endereço da rádio for configurado.</p></div>
     <h3>PodCaminhar</h3>
     <p><strong>Episódio da semana:</strong> Jejum dos Vencedores, um coração puro. Com Marina e Bruno.</p>
-    <audio id="podcaminhar-audio" controls preload="none" src="podcaminhar-semana.mp3"></audio>
+    <audio id="podcaminhar-audio" controls preload="none" crossorigin="anonymous" src="podcaminhar-semana.mp3"></audio>
     <button class="btn claro bloco" id="btn-podcast-offline" type="button">Guardar no celular para ouvir sem internet</button>
     <p class="muted" id="podcast-offline-aviso">Ao ouvir com internet, o episódio fica guardado no celular para tocar sem internet depois.</p>
     <a class="btn bloco" id="link-youtube" target="_blank" rel="noopener" href="https://youtube.com/playlist?list=PLZ3iMfsF4f8A-Yo5P7VgdmZjTTzJOPVxk">Episódios anteriores no YouTube</a>
@@ -954,6 +954,7 @@ carregarSessao();
   if(!audio || !botao || !aviso) return;
   var EPISODIO="podcaminhar-semana.mp3";
   var guardado=false;
+  var enderecoGuardado=null;
 
   function mostrarGuardado(){
     guardado=true;
@@ -964,12 +965,32 @@ carregarSessao();
     aviso.textContent="Sem internet por aqui. Conecte uma vez e ouça o episódio: ele fica guardado no celular para tocar sem internet depois.";
   }
 
+  /* Toca direto do arquivo guardado no celular. Assim o play nao
+     depende de pedido parcial ao servidor nem a copia guardada, e
+     avancar e voltar na barra funciona sem internet. So troca o
+     endereco do tocador se ele ainda nao comecou a tocar, para nao
+     interromper quem ja esta ouvindo. */
+  function usarArquivoGuardado(arquivo){
+    if(!arquivo || !arquivo.size) return false;
+    if(audio.paused && !audio.currentTime){
+      if(enderecoGuardado) URL.revokeObjectURL(enderecoGuardado);
+      enderecoGuardado=URL.createObjectURL(arquivo);
+      audio.src=enderecoGuardado;
+    }
+    mostrarGuardado();
+    return true;
+  }
+
   /* Confere se o episodio ja esta na copia guardada, em qualquer
-     versao do cache, sem baixar nada. */
+     versao do cache, sem baixar nada. O selo so aparece depois de
+     ler o arquivo guardado de verdade. */
   function conferirGuardado(){
     if(!("caches" in window)) return;
     caches.match(EPISODIO).then(function(resposta){
-      if(resposta) mostrarGuardado();
+      if(!resposta) return null;
+      return resposta.blob();
+    }).then(function(arquivo){
+      if(arquivo) usarArquivoGuardado(arquivo);
     }).catch(function(){});
   }
 
@@ -982,8 +1003,8 @@ carregarSessao();
     fetch(EPISODIO).then(function(resposta){
       if(!resposta || !resposta.ok) throw new Error("sem episodio");
       return resposta.blob();
-    }).then(function(){
-      mostrarGuardado();
+    }).then(function(arquivo){
+      if(!usarArquivoGuardado(arquivo)) throw new Error("episodio vazio");
     }).catch(function(){
       botao.disabled=false;
       botao.textContent="Guardar no celular para ouvir sem internet";

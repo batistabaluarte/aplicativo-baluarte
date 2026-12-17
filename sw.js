@@ -5,7 +5,7 @@
    pedindo internet.
 
    Para publicar uma versao nova, troque o numero no nome do cache do
-   aplicativo abaixo (por exemplo, de v2 para v3) e envie este arquivo
+   aplicativo abaixo (por exemplo, de v3 para v4) e envie este arquivo
    junto do index.html. Ao abrir o aplicativo com internet, o celular
    baixa a versao nova, apaga a copia antiga e passa a usar a nova,
    sem a pessoa limpar nada.
@@ -18,7 +18,7 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v2-2026-12-17";
+const CACHE = "baluarte-app-v3-2026-12-17";
 const CACHE_PODCAST = "baluarte-podcast-semana1-2026-12-17";
 const EPISODIO = "podcaminhar-semana.mp3";
 
@@ -57,35 +57,40 @@ self.addEventListener("activate", (evento) => {
   );
 });
 
-/* Serve um pedaco do audio guardado quando o tocador pede so uma
-   parte dele, como ao avancar ou voltar na barra do episodio.
-   Sem isso, alguns celulares recusam tocar o audio guardado. */
-function pedacoDoAudio(resposta, faixa) {
-  return resposta.arrayBuffer().then((dados) => {
-    const total = dados.byteLength;
-    const partes = /bytes=(\d*)-(\d*)/.exec(faixa || "");
-    let inicio = partes && partes[1] ? parseInt(partes[1], 10) : 0;
-    let fim = partes && partes[2] ? parseInt(partes[2], 10) : total - 1;
-    if (partes && !partes[1] && partes[2]) {
-      inicio = Math.max(total - parseInt(partes[2], 10), 0);
-      fim = total - 1;
-    }
-    if (inicio > fim || inicio >= total) {
-      return new Response(null, {
-        status: 416,
-        headers: { "Content-Range": "bytes */" + total }
-      });
-    }
-    fim = Math.min(fim, total - 1);
-    return new Response(dados.slice(inicio, fim + 1), {
-      status: 206,
-      headers: {
-        "Content-Type": resposta.headers.get("Content-Type") || "audio/mpeg",
-        "Content-Range": "bytes " + inicio + "-" + fim + "/" + total,
-        "Content-Length": String(fim - inicio + 1),
-        "Accept-Ranges": "bytes"
-      }
+/* Resposta limpa do episodio, so com os cabecalhos que o tocador
+   precisa. Cabecalhos velhos da rede, como codificacao ou tamanho
+   de outro corpo, fazem o celular recusar o audio guardado. */
+function respostaDoAudio(arquivo, faixa) {
+  const total = arquivo.size;
+  const cabecalhos = {
+    "Content-Type": "audio/mpeg",
+    "Accept-Ranges": "bytes"
+  };
+  if (!faixa) {
+    cabecalhos["Content-Length"] = String(total);
+    return new Response(arquivo, { status: 200, headers: cabecalhos });
+  }
+  const partes = /bytes=(\d*)-(\d*)/.exec(faixa);
+  let inicio = partes && partes[1] ? parseInt(partes[1], 10) : 0;
+  let fim = partes && partes[2] ? parseInt(partes[2], 10) : total - 1;
+  if (partes && !partes[1] && partes[2]) {
+    inicio = Math.max(total - parseInt(partes[2], 10), 0);
+    fim = total - 1;
+  }
+  if (!partes || inicio > fim || inicio >= total) {
+    return new Response(null, {
+      status: 416,
+      statusText: "Range Not Satisfiable",
+      headers: { "Content-Range": "bytes */" + total }
     });
+  }
+  fim = Math.min(fim, total - 1);
+  cabecalhos["Content-Range"] = "bytes " + inicio + "-" + fim + "/" + total;
+  cabecalhos["Content-Length"] = String(fim - inicio + 1);
+  return new Response(arquivo.slice(inicio, fim + 1, "audio/mpeg"), {
+    status: 206,
+    statusText: "Partial Content",
+    headers: cabecalhos
   });
 }
 
@@ -107,27 +112,35 @@ self.addEventListener("fetch", (evento) => {
      estiver, baixa da rede e guarda para as proximas escutas.
      Somente o episodio atual fica guardado. */
   if (nome === EPISODIO) {
+    const faixa = pedido.headers.get("range");
     evento.respondWith(
-      caches.open(CACHE_PODCAST).then((cache) =>
-        cache.match("./" + EPISODIO).then((guardado) => {
-          if (guardado) {
-            const faixa = pedido.headers.get("range");
-            return faixa ? pedacoDoAudio(guardado, faixa) : guardado;
-          }
-          /* Baixa o episodio inteiro, sem pedaco, para guardar
-             completo mesmo quando o tocador pede so uma parte. */
-          return fetch(new Request(url.href, { credentials: "same-origin" }))
+      caches.open(CACHE_PODCAST).then((cache) => {
+        /* Baixa o episodio inteiro, sem pedaco, para guardar
+           completo mesmo quando o tocador pede so uma parte.
+           Guarda a copia limpa e espera terminar de guardar,
+           para o celular nao encerrar no meio da gravacao. */
+        const baixar = () =>
+          fetch(new Request(url.href, { credentials: "same-origin" }))
             .then((resposta) => {
-              if (resposta && resposta.ok) {
-                const copia = resposta.clone();
-                cache.put("./" + EPISODIO, copia).catch(() => {});
-                const faixa = pedido.headers.get("range");
-                return faixa ? pedacoDoAudio(resposta, faixa) : resposta;
-              }
-              return resposta;
+              if (!resposta || !resposta.ok) return resposta;
+              return resposta.blob().then((arquivo) => {
+                const guardar = cache.put(
+                  "./" + EPISODIO,
+                  respostaDoAudio(arquivo, null)
+                ).catch(() => {});
+                evento.waitUntil(guardar);
+                return respostaDoAudio(arquivo, faixa);
+              });
             });
-        })
-      )
+        return cache.match("./" + EPISODIO).then((guardado) => {
+          if (!guardado) return baixar();
+          return guardado.blob().then((arquivo) =>
+            arquivo && arquivo.size
+              ? respostaDoAudio(arquivo, faixa)
+              : baixar()
+          );
+        });
+      })
     );
     return;
   }

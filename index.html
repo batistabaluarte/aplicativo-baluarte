@@ -333,7 +333,7 @@ function irPara(nome){
 }
 document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();irPara(el.dataset.ir);}));
 
-/* Próximo culto */
+/* Próximo culto ou evento em destaque */
 (function(){
   const cultos=[
     {dia:0,h:9,m:0,onde:"Filial, domingo às 09h"},
@@ -341,28 +341,55 @@ document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e
     {dia:2,h:20,m:0,onde:"Filial, terça-feira às 20h"},
     {dia:4,h:20,m:0,onde:"Sede, quinta-feira às 20h"}
   ];
+  /* Eventos: entram em destaque na véspera e no dia, até o horário começar.
+     Para um evento novo, acrescente uma linha igual a estas. */
+  const eventos=[
+    {nome:"Cantata de Natal",ano:2026,mes:12,dia:19,h:19,m:30,onde:"Filial"},
+    {nome:"Culto da Virada",ano:2026,mes:12,dia:31,h:22,m:0,onde:"Sede"}
+  ];
   const agora=new Date(); let melhor=null;
   for(let d=0;d<8;d++) for(const c of cultos){
     const t=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+d,c.h,c.m);
     if(t.getDay()===c.dia && t>agora && (!melhor||t<melhor.t)) melhor={t,onde:c.onde};
   }
-  if(melhor){
-    const hoje=new Date(); const amanha=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+1);
-    const quando = melhor.t.toDateString()===hoje.toDateString() ? "hoje" :
-      melhor.t.toDateString()===amanha.toDateString() ? "amanhã" :
-      melhor.t.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-    $("#proximo-culto").textContent = quando.charAt(0).toUpperCase()+quando.slice(1) + ", " + melhor.onde;
-    const foto=$("#foto-inicio");
-    const endereco = melhor.onde.startsWith("Filial")
+  const hoje=new Date(); const amanha=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+1);
+  const quandoDe=t=> t.toDateString()===hoje.toDateString() ? "hoje" :
+    t.toDateString()===amanha.toDateString() ? "amanhã" :
+    t.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const horaDe=t=> String(t.getHours()).padStart(2,"0")+"h"+(t.getMinutes()?String(t.getMinutes()).padStart(2,"0"):"");
+
+  /* Evento de hoje ou amanhã, ainda por começar, ganha o destaque. */
+  let evento=null;
+  for(const e of eventos){
+    const t=new Date(e.ano,e.mes-1,e.dia,e.h,e.m);
+    const vespera=new Date(e.ano,e.mes-1,e.dia-1);
+    if(t>agora && agora>=vespera && (!evento||t<evento.t)) evento={t,nome:e.nome,onde:e.onde};
+  }
+
+  const rotulo=document.querySelector(".destaque-culto .rotulo");
+  const foto=$("#foto-inicio"), waze=$("#rota-waze"), maps=$("#rota-maps");
+  const mostrar=(congregacao)=>{
+    const endereco = congregacao==="Filial"
       ? "Rua São Jacinto, 115, Paulo VI, Belo Horizonte, MG"
       : "Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte, MG";
     if(foto){
-      if(melhor.onde.startsWith("Filial")){ foto.src="templo.jpg"; foto.alt="Interior da Filial da Comunidade Batista Baluarte"; }
-      else { foto.src="sede.jpg"; foto.alt="Interior da Sede da Comunidade Batista Baluarte"; }
+      foto.src = congregacao==="Filial" ? "templo.jpg" : "sede.jpg";
+      foto.alt = "Interior da "+congregacao+" da Comunidade Batista Baluarte";
     }
-    const waze=$("#rota-waze"), maps=$("#rota-maps");
     if(waze) waze.href="https://waze.com/ul?q="+encodeURIComponent(endereco)+"&navigate=yes";
     if(maps) maps.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(endereco);
+  };
+
+  if(evento){
+    const quando=quandoDe(evento.t);
+    if(rotulo) rotulo.textContent = quando==="hoje" ? "Evento de hoje" : "Evento amanhã";
+    $("#proximo-culto").textContent = evento.nome + ", " + quando + " na " + evento.onde + " às " + horaDe(evento.t);
+    mostrar(evento.onde);
+  } else if(melhor){
+    const quando=quandoDe(melhor.t);
+    if(rotulo) rotulo.textContent = "Próximo culto";
+    $("#proximo-culto").textContent = quando.charAt(0).toUpperCase()+quando.slice(1) + ", " + melhor.onde;
+    mostrar(melhor.onde.startsWith("Filial") ? "Filial" : "Sede");
   }
 })();
 

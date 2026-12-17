@@ -62,6 +62,7 @@ nav.inferior .icone{display:block;font-size:1.25rem;line-height:1.2}
 .assinatura{white-space:pre-line;font-weight:700;color:var(--verde)}
 audio{width:100%;margin:10px 0}
 .selo{display:inline-block;background:#f3e5b8;color:#5c4700;border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.etiqueta-pastor{display:inline-block;background:linear-gradient(180deg,var(--dourado2),var(--dourado));color:#241a00;border:1px solid var(--dourado);border-radius:999px;padding:2px 8px;margin-left:6px;font-size:.72rem;font-weight:800;line-height:1.35;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
 ul.simples{padding-left:18px;line-height:1.6}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4px}
 #area-membro .abas{display:grid;grid-template-columns:1fr 1fr}
@@ -191,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 
     <div id="aba-ficha" class="card escondido">
       <h2>Minha ficha de membro</h2>
-      <p class="muted">Preencha no seu ritmo. Só você e a administração da igreja veem a sua ficha. Os outros membros veem apenas seu nome, congregação e aniversário.</p>
+      <p class="muted">Preencha no seu ritmo. Só você e a administração da igreja veem a sua ficha. Os outros membros veem apenas seu nome, congregação e aniversário e, somente se o seu cargo for de pastor ou pastora, uma etiqueta dourada com esse cargo nas suas postagens.</p>
       <div id="status-ficha"></div>
       <form id="form-ficha"></form>
     </div>
@@ -499,19 +500,31 @@ function quando(iso){
   const d=new Date(iso);
   return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
+/* Etiqueta só para pastores: o cargo precisa começar com pastor ou pastora.
+   O banco guarda no perfil público somente essa etiqueta, nunca a ficha. */
+function etiquetaPastor(cargo){
+  const limpo=String(cargo||"").trim();
+  const normalizado=limpo.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  return /^pastora?($|[\s-])/.test(normalizado) ? limpo : "";
+}
+function etiquetaPastorHtml(perfil){
+  const etiqueta=etiquetaPastor(perfil&&perfil.role_badge);
+  return etiqueta ? " <span class='etiqueta-pastor'>"+esc(etiqueta)+"</span>" : "";
+}
 function avatarHtml(p){
   if(p&&p.photo_url) return "<div class='avatar'><img src='"+esc(p.photo_url)+"' alt=''></div>";
   return "<div class='avatar'>"+esc(((p&&p.name)||"M").charAt(0).toUpperCase())+"</div>";
 }
 async function carregarFeed(){
   if(!sb||!eu) return;
-  const [posts,perfis,likes,prayers,comments]=await Promise.all([
+  const [posts,likes,prayers,comments]=await Promise.all([
     sb.from("posts").select("*").order("created_at",{ascending:false}).limit(100),
-    sb.from("profiles").select("id,name,congregation,photo_url"),
     sb.from("likes").select("*"),
     sb.from("prayers").select("*"),
     sb.from("comments").select("*").order("created_at",{ascending:true})
   ]);
+  let perfis=await sb.from("profiles").select("id,name,congregation,photo_url,role_badge");
+  if(perfis.error) perfis=await sb.from("profiles").select("id,name,congregation,photo_url");
   const mapa={}; (perfis.data||[]).forEach(p=>mapa[p.id]=p);
   const lista=posts.data||[];
   const render=(kind)=>{
@@ -530,9 +543,9 @@ async function carregarFeed(){
       if(p.author_id===eu.id) acoes+="<button type='button' data-apagar='"+p.id+"'>Apagar</button>";
       const listaComentarios=comentarios.map(c=>{
         const ca=mapa[c.author_id]||{name:"Membro"};
-        return "<div class='comentario'><strong>"+esc(ca.name)+":</strong> "+esc(c.body)+"</div>";
+        return "<div class='comentario'><strong>"+esc(ca.name)+"</strong>"+etiquetaPastorHtml(ca)+": "+esc(c.body)+"</div>";
       }).join("");
-      return "<article class='post'><div class='cab'>"+avatarHtml(autor)+"<div><div class='nome'>"+esc(autor.name)+"</div><div class='quando'>"+esc(autor.congregation||"")+" · "+quando(p.created_at)+"</div></div></div>"
+      return "<article class='post'><div class='cab'>"+avatarHtml(autor)+"<div><div class='nome'>"+esc(autor.name)+etiquetaPastorHtml(autor)+"</div><div class='quando'>"+esc(autor.congregation||"")+" · "+quando(p.created_at)+"</div></div></div>"
         +"<p class='corpo'>"+esc(p.body)+"</p><div class='acoes'>"+acoes+"</div>"
         +(kind==="mural"?"<div class='comentarios'>"+listaComentarios+"<form class='linha-comentario' data-comentar='"+p.id+"'><input maxlength='1000' placeholder='Escreva um comentário' required><button class='btn' type='submit'>Enviar</button></form></div>":"")
         +"</article>";
@@ -736,7 +749,7 @@ $("#form-ficha").addEventListener("submit", async (e) => {
     return;
   }
   minhaFicha = Object.assign({member_id: eu.id}, dados);
-  if(meuPerfil){ meuPerfil.name = dados.full_name; meuPerfil.congregation = dados.congregation; }
+  if(meuPerfil){ meuPerfil.name = dados.full_name; meuPerfil.congregation = dados.congregation; meuPerfil.role_badge = etiquetaPastor(dados.church_role) || null; }
   mostrarMembro();
   $("#status-ficha").innerHTML = statusFichaHtml(dados, true);
   $("#resumo-ficha").textContent = completudeFicha(dados).completa
@@ -831,6 +844,7 @@ $("#form-ficha-admin").addEventListener("submit", async (e) => {
   fichaAdminSelecionada.ficha = Object.assign({member_id: fichaAdminSelecionada.perfil.id}, dados);
   fichaAdminSelecionada.perfil.name = dados.full_name;
   fichaAdminSelecionada.perfil.congregation = dados.congregation;
+  fichaAdminSelecionada.perfil.role_badge = etiquetaPastor(dados.church_role) || null;
   $("#titulo-editor-ficha").textContent = "Ficha de " + dados.full_name;
   $("#status-ficha-admin").innerHTML = statusFichaHtml(dados, true);
   renderListaFichasAdmin();

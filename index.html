@@ -24,6 +24,12 @@ section.tela{display:none}section.tela.ativa{display:block}
 .card h3{color:var(--verde);margin:14px 0 6px}
 .card p{line-height:1.5;margin:6px 0}
 .muted{color:var(--muted);font-size:.92rem}
+.destaque-culto{background:linear-gradient(160deg,var(--verde),var(--verde2));color:#fff;border:2px solid var(--dourado);border-radius:14px;padding:14px;margin:10px 0;text-align:center}
+.destaque-culto .rotulo{color:var(--dourado2);font-weight:700;letter-spacing:.08em;font-size:.85rem;text-transform:uppercase}
+.destaque-culto .detalhe{font-size:1.15rem;font-weight:700;line-height:1.4;margin:4px 0 2px}
+.destaque-culto .esperamos{color:#f3e9c8;font-size:.95rem}
+.rota-botoes{display:flex;gap:10px;margin:10px 0 2px}
+.rota-botoes a{flex:1}
 .hero{width:100%;border-radius:12px;display:block}
 .btn{display:inline-block;background:var(--verde2);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
 .btn.dourado{background:var(--dourado);color:#241a00}
@@ -86,8 +92,16 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 <section class="tela ativa" id="tela-inicio">
   <div class="card">
     <h2 id="saudacao">Graça e Paz!</h2>
-    <p id="proximo-culto" class="muted">Carregando o próximo culto...</p>
-    <img class="hero" src="sede.jpg" alt="Interior da Sede da Comunidade Batista Baluarte">
+    <div class="destaque-culto">
+      <div class="rotulo">Próximo culto</div>
+      <div class="detalhe" id="proximo-culto">Carregando...</div>
+      <div class="esperamos">Esperamos você!</div>
+    </div>
+    <img id="foto-inicio" class="hero" src="sede.jpg" alt="Interior da Sede da Comunidade Batista Baluarte">
+    <div class="rota-botoes">
+      <a id="rota-waze" class="btn dourado" target="_blank" rel="noopener" href="https://waze.com/ul?q=Rua%20Nossa%20Senhora%20da%20Consola%C3%A7%C3%A3o%2C%20173%2C%20Ouro%20Minas%2C%20Belo%20Horizonte%2C%20MG&navigate=yes">Abrir no Waze</a>
+      <a id="rota-maps" class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Rua%20Nossa%20Senhora%20da%20Consola%C3%A7%C3%A3o%2C%20173%2C%20Ouro%20Minas%2C%20Belo%20Horizonte%2C%20MG">Abrir no Maps</a>
+    </div>
   </div>
   <div class="atalhos">
     <a href="#" data-ir="comunidade">Comunidade</a>
@@ -337,7 +351,18 @@ document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e
     const quando = melhor.t.toDateString()===hoje.toDateString() ? "hoje" :
       melhor.t.toDateString()===amanha.toDateString() ? "amanhã" :
       melhor.t.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-    $("#proximo-culto").textContent = "Próximo culto: " + quando + ", " + melhor.onde + ". Esperamos você!";
+    $("#proximo-culto").textContent = quando.charAt(0).toUpperCase()+quando.slice(1) + ", " + melhor.onde;
+    const foto=$("#foto-inicio");
+    const endereco = melhor.onde.startsWith("Filial")
+      ? "Rua São Jacinto, 115, Paulo VI, Belo Horizonte, MG"
+      : "Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte, MG";
+    if(foto){
+      if(melhor.onde.startsWith("Filial")){ foto.src="templo.jpg"; foto.alt="Interior da Filial da Comunidade Batista Baluarte"; }
+      else { foto.src="sede.jpg"; foto.alt="Interior da Sede da Comunidade Batista Baluarte"; }
+    }
+    const waze=$("#rota-waze"), maps=$("#rota-maps");
+    if(waze) waze.href="https://waze.com/ul?q="+encodeURIComponent(endereco)+"&navigate=yes";
+    if(maps) maps.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(endereco);
   }
 })();
 

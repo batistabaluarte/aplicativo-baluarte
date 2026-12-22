@@ -1,6 +1,7 @@
 /* Aplicativo Batista Baluarte: copia leve guardada no celular.
-   Sem internet, as telas do aplicativo continuam abrindo, o jogo
-   Palavra do Dia abre a partir do aplicativo e o episodio da semana
+   Sem internet, as telas do aplicativo continuam abrindo, os jogos
+   Palavra do Dia e Chama do Espírito abrem a partir do aplicativo
+   e o episodio da semana
    do PodCaminhar, depois de ouvido uma vez com internet, tambem toca
    sem internet. A comunidade e os outros sites continuam pedindo
    internet.
@@ -9,8 +10,8 @@
    aplicativo abaixo (por exemplo, de v4 para v5) e envie este arquivo
    junto do index.html. Ao abrir o aplicativo com internet, o celular
    baixa a versao nova, apaga a copia antiga e passa a usar a nova,
-   sem a pessoa limpar nada. Ao atualizar o jogo Palavra do Dia,
-   envie tambem o palavra-do-dia.html novo e troque o numero do
+   sem a pessoa limpar nada. Ao atualizar um dos jogos,
+   envie tambem o arquivo novo do jogo e troque o numero do
    cache do aplicativo, para a copia guardada receber a versao nova.
 
    Troca semanal do PodCaminhar: ao publicar o episodio novo, troque
@@ -21,18 +22,20 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v4-2026-12-17";
+const CACHE = "baluarte-app-v5-2026-12-22";
 const CACHE_PODCAST = "baluarte-podcast-semana1-2026-12-17";
 const EPISODIO = "podcaminhar-semana.mp3";
 
-/* Somente os arquivos leves do proprio aplicativo, incluindo a
-   pagina do jogo Palavra do Dia, que e um arquivo unico com a logo
-   embutida. O audio do PodCaminhar nao entra nesta lista: ele so e
+/* Somente os arquivos leves do proprio aplicativo, incluindo as
+   paginas dos jogos Palavra do Dia e Chama do Espírito, arquivos
+   unicos com a logo embutida. O audio do PodCaminhar nao entra nesta lista: ele so e
    guardado quando a pessoa toca para ouvir, para nao gastar dados
    de quem nao vai ouvir. Nenhum dado da comunidade entra aqui. */
 const ARQUIVOS = [
   "./index.html",
   "./palavra-do-dia.html",
+  "./chama-do-espirito.html",
+  "./chama-icone-192.png",
   "./logo.png",
   "./sede.jpg",
   "./templo.jpg",
@@ -155,21 +158,20 @@ self.addEventListener("fetch", (evento) => {
   /* Qualquer outro audio nunca entra na copia guardada. */
   if (caminho.endsWith(".mp3")) return;
 
-  /* Jogo Palavra do Dia: rede primeiro, para a versao nova do jogo
+  /* Jogos Palavra do Dia e Chama do Espírito: rede primeiro, para a versao nova do jogo
      chegar assim que houver internet. Sem internet, abre a copia
-     guardada. O progresso de quem entrou continua no aparelho e
-     sincroniza quando a internet voltar, como o jogo ja faz. */
-  if (nome === "palavra-do-dia.html") {
+     guardada. O progresso continua salvo no aparelho, como cada jogo ja faz. */
+  if (nome === "palavra-do-dia.html" || nome === "chama-do-espirito.html") {
     evento.respondWith(
       fetch(pedido)
         .then((resposta) => {
           if (resposta && resposta.ok) {
             const copia = resposta.clone();
-            caches.open(CACHE).then((cache) => cache.put("./palavra-do-dia.html", copia));
+            caches.open(CACHE).then((cache) => cache.put("./" + nome, copia));
           }
           return resposta;
         })
-        .catch(() => caches.match("./palavra-do-dia.html"))
+        .catch(() => caches.match("./" + nome))
     );
     return;
   }
@@ -196,7 +198,7 @@ self.addEventListener("fetch", (evento) => {
   /* Fotos, logo, icones e manifest: abre a copia guardada na hora e
      busca a versao nova por tras, para a proxima abertura. */
   const guardaveis = ["logo.png", "sede.jpg", "templo.jpg", "fachada.jpg",
-    "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+    "icon-192.png", "icon-512.png", "chama-icone-192.png", "manifest.webmanifest"];
   if (guardaveis.includes(nome)) {
     evento.respondWith(
       caches.match("./" + nome).then((guardada) => {

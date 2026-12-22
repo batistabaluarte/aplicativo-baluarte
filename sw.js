@@ -22,7 +22,7 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v5-2026-12-22";
+const CACHE = "baluarte-app-v6-2026-12-22";
 const CACHE_PODCAST = "baluarte-podcast-semana1-2026-12-17";
 const EPISODIO = "podcaminhar-semana.mp3";
 
@@ -218,4 +218,43 @@ self.addEventListener("fetch", (evento) => {
 
   /* Qualquer outro arquivo do proprio site, como o config.js,
      vai sempre pela rede, para nunca ficar desatualizado. */
+});
+
+/* Notificacoes da igreja: chegam mesmo com o aplicativo fechado,
+   para quem ativou em Avisos > Notificacoes. Ao tocar, abre o
+   aplicativo direto na tela de avisos. */
+self.addEventListener("push", (evento) => {
+  let dados = {};
+  try { dados = evento.data ? evento.data.json() : {}; } catch (e) {
+    dados = { title: "Batista Baluarte", body: evento.data ? evento.data.text() : "" };
+  }
+  const titulo = dados.title || "Batista Baluarte";
+  evento.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: dados.body || "",
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      tag: dados.tag || "baluarte-aviso",
+      data: { url: dados.url || "./index.html#avisos" }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  const destino = new URL(
+    (evento.notification.data && evento.notification.data.url) || "./index.html#avisos",
+    self.location.href
+  ).href;
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((janelas) => {
+      for (const janela of janelas) {
+        if (janela.url.startsWith(self.location.origin) && "focus" in janela) {
+          if ("navigate" in janela) janela.navigate(destino).catch(() => {});
+          return janela.focus();
+        }
+      }
+      return self.clients.openWindow(destino);
+    })
+  );
 });

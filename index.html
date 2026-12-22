@@ -61,7 +61,7 @@ textarea{min-height:90px;resize:vertical}
 .linha-comentario{display:flex;gap:8px;margin-top:10px}
 .linha-comentario input{flex:1}
 nav.inferior{position:fixed;left:0;right:0;bottom:0;background:var(--verde);display:flex;z-index:20;border-top:3px solid var(--dourado);padding-bottom:env(safe-area-inset-bottom)}
-nav.inferior button{flex:1;background:none;border:0;color:#dce9de;padding:10px 2px 12px;font-size:.8rem;font-weight:600;cursor:pointer}
+nav.inferior button{flex:1;background:none;border:0;color:#dce9de;padding:10px 1px 12px;font-size:.72rem;font-weight:600;cursor:pointer}
 nav.inferior button.ativa{color:var(--dourado2)}
 nav.inferior .icone{display:block;font-size:1.25rem;line-height:1.2}
 .versiculo{font-family:Georgia,serif;font-size:1.12rem;line-height:1.6;color:var(--verde)}
@@ -79,6 +79,26 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 .ficha-item{display:block;width:100%;text-align:left;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--texto)}
 .ficha-item strong{color:var(--verde)}
 .escondido{display:none!important}
+.busca{max-width:640px;margin:14px auto 0;text-align:left;position:relative}
+.busca input{border-radius:999px;border:2px solid var(--dourado2);padding:12px 16px;font-size:1rem}
+.busca-resultados{background:#fff;border:1px solid var(--linha);border-radius:14px;margin-top:8px;overflow:hidden;box-shadow:0 8px 24px rgba(6,53,31,.18)}
+.busca-resultados button{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--linha);padding:12px 14px;cursor:pointer;color:var(--texto);font-size:1rem}
+.busca-resultados button:first-child{border-top:0}
+.busca-resultados strong{color:var(--verde)}
+.busca-resultados .muted{display:block;font-size:.85rem}
+.aviso-item{border-top:1px solid var(--linha);padding:14px 0}
+.aviso-item:first-of-type{border-top:0}
+.aviso-item h3{margin:0 0 4px;font-family:Georgia,serif}
+.aviso-item .corpo{white-space:pre-wrap;line-height:1.55;margin:8px 0}
+.notif-item{border-top:1px solid var(--linha);padding:12px 0}
+.notif-item:first-of-type{border-top:0}
+.notif-item.nova{background:#fbf3d9;border-radius:12px;padding:12px;margin:8px 0;border-top:0}
+.selo-nova{background:var(--dourado);color:#241a00;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:800}
+nav.inferior button{position:relative}
+nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);background:#a4262c;color:#fff;border-radius:999px;min-width:20px;height:20px;line-height:20px;font-size:.72rem;font-weight:800;padding:0 5px}
+.membro-admin{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0}
+.membro-admin .btn{padding:8px 14px;font-size:.9rem;white-space:nowrap}
+.destaque-busca{outline:3px solid var(--dourado);outline-offset:3px;transition:outline-color .4s}
 .aviso-offline{background:linear-gradient(180deg,var(--dourado2),var(--dourado));color:#241a00;font-weight:600;text-align:center;padding:10px 16px;line-height:1.45}
 </style>
 </head>
@@ -87,6 +107,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
   <img class="logo" src="logo.png" alt="Logo da Comunidade Batista Baluarte">
   <h1>Batista Baluarte</h1>
   <p>Uma igreja, uma família, uma missão.</p>
+  <div class="busca">
+    <label for="busca-app" class="escondido">Buscar no aplicativo</label>
+    <input id="busca-app" type="search" placeholder="🔎 Buscar no aplicativo: culto, jogo, Pix, aviso..." autocomplete="off">
+    <div id="busca-resultados" class="busca-resultados escondido" role="listbox" aria-label="Resultados da busca"></div>
+  </div>
 </header>
 <div id="aviso-offline" class="aviso-offline escondido" role="status" aria-live="polite">Você está sem internet. A comunidade volta quando a conexão voltar.</div>
 <main>
@@ -106,10 +131,16 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
     </div>
   </div>
   <div class="atalhos">
+    <a href="#" data-ir="avisos">📣 Avisos</a>
     <a href="#" data-ir="comunidade">Comunidade</a>
     <a href="#" data-ir="devocional">Devocional do dia</a>
     <a href="#" data-ir="cultos">Cultos e endereços</a>
     <a href="#" data-ir="mais">Rádio e mais</a>
+  </div>
+  <div class="card escondido" id="card-ultimo-aviso" style="margin-top:14px">
+    <h2>📣 Último aviso</h2>
+    <div id="ultimo-aviso"></div>
+    <button class="btn bloco" type="button" data-ir="avisos">Ver todos os avisos</button>
   </div>
   <div class="card" style="margin-top:14px">
     <h2>Eventos</h2>
@@ -119,6 +150,47 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
   <div class="card">
     <h2>Instale na tela inicial</h2>
     <p>No celular, abra o menu do navegador e toque em <strong>Adicionar à tela inicial</strong>. O aplicativo ganha ícone próprio, como um aplicativo instalado.</p>
+  </div>
+</section>
+
+<section class="tela" id="tela-avisos">
+  <div class="card">
+    <h2>📣 Avisos da igreja</h2>
+    <p class="muted">Comunicados oficiais da Comunidade Batista Baluarte. Diferente do mural: aqui só a administração publica.</p>
+    <div id="lista-avisos"><p class="muted">Carregando avisos...</p></div>
+  </div>
+  <div class="card escondido" id="area-publicar-aviso">
+    <h2 id="titulo-form-aviso">Publicar aviso</h2>
+    <p class="muted">Só administradores veem esta área. O aviso aparece para todos, inclusive quem ainda não tem conta.</p>
+    <form id="form-aviso">
+      <label for="aviso-titulo">Título do aviso</label>
+      <input id="aviso-titulo" maxlength="140" required placeholder="Ex.: Culto especial neste domingo">
+      <label for="aviso-texto">Texto do aviso</label>
+      <textarea id="aviso-texto" maxlength="4000" required></textarea>
+      <p class="ok" id="aviso-msg"></p>
+      <button class="btn dourado bloco" type="submit" id="btn-publicar-aviso">Publicar aviso</button>
+      <button class="btn claro bloco escondido" type="button" id="btn-cancelar-edicao-aviso">Cancelar edição</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>🔔 Notificações</h2>
+    <p class="muted" id="status-notificacoes">Ative para receber os recados da igreja neste aparelho, mesmo com o aplicativo fechado.</p>
+    <button class="btn dourado bloco" type="button" id="btn-ativar-notificacoes">Ativar notificações neste aparelho</button>
+    <button class="btn claro bloco escondido" type="button" id="btn-desativar-notificacoes">Desativar notificações neste aparelho</button>
+    <h3>Recados recebidos</h3>
+    <div id="lista-notificacoes"><p class="muted">Carregando...</p></div>
+  </div>
+  <div class="card escondido" id="area-enviar-notificacao">
+    <h2>Enviar notificação para todos</h2>
+    <p class="muted">Só administradores veem esta área. A mensagem chega no celular de quem ativou as notificações e fica guardada aqui para quem abrir o aplicativo depois.</p>
+    <form id="form-notificacao">
+      <label for="notif-titulo">Título</label>
+      <input id="notif-titulo" maxlength="140" required placeholder="Ex.: Hoje tem culto às 20h">
+      <label for="notif-texto">Mensagem</label>
+      <textarea id="notif-texto" maxlength="2000" required></textarea>
+      <p class="ok" id="notif-msg"></p>
+      <button class="btn dourado bloco" type="submit">Enviar para todos</button>
+    </form>
   </div>
 </section>
 
@@ -289,6 +361,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
     <button class="btn bloco" id="btn-salvar-youtube" type="button">Salvar YouTube</button>
     <p class="ok" id="admin-ok"></p>
   </div>
+  <div class="card escondido" id="area-admin-membros">
+    <h2>Administradores</h2>
+    <p class="muted">Só o administrador principal vê esta área. Quem for promovido a administrador pode publicar avisos e enviar notificações, mas não promove outras pessoas.</p>
+    <div id="lista-membros-admin"><p class="muted">Carregando membros...</p></div>
+    <p class="ok" id="admin-membros-msg"></p>
+  </div>
   <div class="card escondido" id="area-admin-fichas">
     <h2>Fichas de membros</h2>
     <p class="muted">Só a conta administradora vê esta área. Busque, abra a ficha completa, corrija o que precisar e exporte a lista.</p>
@@ -318,6 +396,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 
 <nav class="inferior" aria-label="Navegação do aplicativo">
   <button type="button" data-ir="inicio" class="ativa"><span class="icone">⌂</span>Início</button>
+  <button type="button" data-ir="avisos"><span class="icone">📣</span>Avisos<span class="contador escondido" id="contador-notificacoes">0</span></button>
   <button type="button" data-ir="comunidade"><span class="icone">♥</span>Comunidade</button>
   <button type="button" data-ir="devocional"><span class="icone">✦</span>Devocional</button>
   <button type="button" data-ir="cultos"><span class="icone">⛪</span>Cultos</button>
@@ -336,6 +415,11 @@ function irPara(nome){
   document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
   document.querySelectorAll("nav.inferior button").forEach(b=>b.classList.toggle("ativa", b.dataset.ir===nome));
   window.scrollTo({top:0});
+  if(nome==="avisos" && typeof carregarAvisos==="function"){
+    carregarAvisos();
+    carregarNotificacoes().then(()=>marcarNotificacoesVistas());
+    atualizarBotaoNotificacoes();
+  }
 }
 document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();irPara(el.dataset.ir);}));
 
@@ -522,7 +606,10 @@ async function carregarSessao(){
     }
   }
   mostrarMembro();
-  if(eu){ carregarFeed(); carregarAniversariantes(); carregarMinhaFicha(); if(meuPerfil&&meuPerfil.is_admin) carregarFichasAdmin(); }
+  carregarAvisos();
+  carregarNotificacoes();
+  atualizarBotaoNotificacoes();
+  if(eu){ carregarFeed(); carregarAniversariantes(); carregarMinhaFicha(); if(meuPerfil&&meuPerfil.is_admin) carregarFichasAdmin(); if(souSuperAdmin()) carregarMembrosAdmin(); }
   carregarConfiguracoes();
 }
 function mostrarMembro(){
@@ -530,6 +617,10 @@ function mostrarMembro(){
   $("#area-membro").classList.toggle("escondido",!eu);
   $("#area-admin").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
   $("#area-admin-fichas").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
+  $("#area-publicar-aviso").classList.toggle("escondido",!souAdmin());
+  $("#area-enviar-notificacao").classList.toggle("escondido",!souAdmin());
+  $("#area-admin-membros").classList.toggle("escondido",!souSuperAdmin());
+  if(typeof renderAvisos==="function" && avisosCache.length) renderAvisos();
   if(eu&&meuPerfil){
     $("#meu-nome").textContent=meuPerfil.name;
     $("#minha-congregacao").textContent=meuPerfil.congregation||"";
@@ -652,6 +743,7 @@ async function carregarConfiguracoes(){
   const {data}=await sb.from("settings").select("*");
   const cfg={}; (data||[]).forEach(r=>cfg[r.key]=r.value);
   if(cfg.youtube_url) $("#link-youtube").href=cfg.youtube_url;
+  if(cfg.vapid_public_key) chavePublicaPush=cfg.vapid_public_key;
   if(cfg.radio_url){
     $("#radio-area").innerHTML="<p><span class='selo'>No ar</span> Ouça a Rádio Baluarte ao vivo:</p><audio controls preload='none' src='"+esc(cfg.radio_url)+"'></audio>";
   }
@@ -929,6 +1021,441 @@ $("#btn-exportar-fichas").addEventListener("click", () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+/* Avisos, notificacoes e administradores.
+   Avisos e notificacoes sao lidos por todos, inclusive visitantes.
+   Publicar, editar, excluir e enviar: somente administradores, e o
+   banco confere isso de novo nas regras (migracao-avisos-notificacoes.sql).
+   Promover administrador: somente o administrador principal. */
+let avisosCache = [];
+let notificacoesCache = [];
+let avisoEditando = null;
+let chavePublicaPush = "";
+const CHAVE_VISTAS = "baluarte-notificacoes-vistas-ate";
+
+function souAdmin(){ return !!(meuPerfil && meuPerfil.is_admin); }
+function souSuperAdmin(){
+  if(!meuPerfil) return false;
+  if("is_super_admin" in meuPerfil) return !!meuPerfil.is_super_admin;
+  return !!meuPerfil.is_admin; /* banco ainda sem a migracao: o admin atual e o principal */
+}
+function dataHora(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"})
+    + " às " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+}
+
+async function carregarAvisos(){
+  const lista = $("#lista-avisos");
+  if(!sb){ lista.innerHTML = "<p class='muted'>Os avisos estão sendo ligados. Tente novamente em breve.</p>"; return; }
+  const {data, error} = await sb.from("announcements")
+    .select("id,title,body,author_id,author_name,created_at,updated_at")
+    .order("created_at", {ascending:false}).limit(50);
+  if(error){
+    lista.innerHTML = "<p class='muted'>Os avisos estão sendo liberados. Tente novamente em breve.</p>";
+    return;
+  }
+  avisosCache = data || [];
+  renderAvisos();
+}
+function renderAvisos(){
+  const lista = $("#lista-avisos");
+  if(!avisosCache.length){
+    lista.innerHTML = "<p class='muted'>Nenhum aviso publicado ainda.</p>";
+  }else{
+    lista.innerHTML = avisosCache.map(a =>
+      "<article class='aviso-item'><h3>" + esc(a.title) + "</h3>"
+      + "<div class='quando muted'>" + esc(a.author_name || "Administração") + " · " + dataHora(a.created_at)
+      + (a.updated_at && a.updated_at !== a.created_at ? " · editado" : "") + "</div>"
+      + "<p class='corpo'>" + esc(a.body) + "</p>"
+      + (souAdmin()
+          ? "<div class='acoes'><button type='button' data-editar-aviso='" + a.id + "'>Editar</button>"
+            + "<button type='button' data-excluir-aviso='" + a.id + "'>Excluir</button></div>"
+          : "")
+      + "</article>").join("");
+    document.querySelectorAll("[data-editar-aviso]").forEach(b =>
+      b.addEventListener("click", () => editarAviso(b.dataset.editarAviso)));
+    document.querySelectorAll("[data-excluir-aviso]").forEach(b =>
+      b.addEventListener("click", () => excluirAviso(b.dataset.excluirAviso)));
+  }
+  const ultimo = avisosCache[0];
+  $("#card-ultimo-aviso").classList.toggle("escondido", !ultimo);
+  if(ultimo){
+    $("#ultimo-aviso").innerHTML = "<p><strong>" + esc(ultimo.title) + "</strong></p>"
+      + "<p class='muted'>" + dataHora(ultimo.created_at) + "</p>"
+      + "<p>" + esc(ultimo.body.length > 220 ? ultimo.body.slice(0, 220) + "…" : ultimo.body) + "</p>";
+  }
+}
+function editarAviso(id){
+  const a = avisosCache.find(x => x.id === id);
+  if(!a) return;
+  avisoEditando = a;
+  $("#aviso-titulo").value = a.title;
+  $("#aviso-texto").value = a.body;
+  $("#titulo-form-aviso").textContent = "Editar aviso";
+  $("#btn-publicar-aviso").textContent = "Salvar aviso";
+  $("#btn-cancelar-edicao-aviso").classList.remove("escondido");
+  $("#area-publicar-aviso").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function limparFormAviso(){
+  avisoEditando = null;
+  $("#form-aviso").reset();
+  $("#titulo-form-aviso").textContent = "Publicar aviso";
+  $("#btn-publicar-aviso").textContent = "Publicar aviso";
+  $("#btn-cancelar-edicao-aviso").classList.add("escondido");
+}
+$("#btn-cancelar-edicao-aviso").addEventListener("click", limparFormAviso);
+$("#form-aviso").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!sb || !souAdmin()) return;
+  const titulo = $("#aviso-titulo").value.trim();
+  const texto = $("#aviso-texto").value.trim();
+  if(!titulo || !texto) return;
+  const botao = $("#btn-publicar-aviso");
+  botao.disabled = true;
+  let erro;
+  if(avisoEditando){
+    ({error: erro} = await sb.from("announcements")
+      .update({title: titulo, body: texto}).eq("id", avisoEditando.id));
+  }else{
+    ({error: erro} = await sb.from("announcements").insert({
+      title: titulo, body: texto, author_id: eu.id,
+      author_name: meuPerfil.name || "Administração"
+    }));
+  }
+  botao.disabled = false;
+  if(erro){
+    $("#aviso-msg").textContent = "Não foi possível salvar o aviso. Confira a internet e tente de novo.";
+    return;
+  }
+  $("#aviso-msg").textContent = avisoEditando ? "Aviso atualizado!" : "Aviso publicado para todos!";
+  limparFormAviso();
+  await carregarAvisos();
+});
+async function excluirAviso(id){
+  if(!confirm("Excluir este aviso para todos?")) return;
+  const {error} = await sb.from("announcements").delete().eq("id", id);
+  if(error){ alert("Não foi possível excluir agora. Tente de novo."); return; }
+  if(avisoEditando && avisoEditando.id === id) limparFormAviso();
+  await carregarAvisos();
+}
+
+async function carregarNotificacoes(){
+  const lista = $("#lista-notificacoes");
+  if(!sb){ lista.innerHTML = "<p class='muted'>As notificações estão sendo ligadas.</p>"; return; }
+  const {data, error} = await sb.from("notifications")
+    .select("id,title,body,author_name,created_at")
+    .order("created_at", {ascending:false}).limit(50);
+  if(error){
+    lista.innerHTML = "<p class='muted'>As notificações estão sendo liberadas. Tente novamente em breve.</p>";
+    return;
+  }
+  notificacoesCache = data || [];
+  renderNotificacoes();
+}
+function vistasAte(){
+  try{ return localStorage.getItem(CHAVE_VISTAS) || ""; }catch(e){ return ""; }
+}
+function naoVistas(){
+  const ate = vistasAte();
+  return notificacoesCache.filter(n => !ate || n.created_at > ate).length;
+}
+function atualizarContadorNotificacoes(){
+  const n = naoVistas();
+  const selo = $("#contador-notificacoes");
+  selo.textContent = n > 9 ? "9+" : String(n);
+  selo.classList.toggle("escondido", n === 0);
+}
+function marcarNotificacoesVistas(){
+  if(notificacoesCache.length){
+    try{ localStorage.setItem(CHAVE_VISTAS, notificacoesCache[0].created_at); }catch(e){}
+  }
+  atualizarContadorNotificacoes();
+  renderNotificacoes();
+}
+function renderNotificacoes(){
+  const lista = $("#lista-notificacoes");
+  const ate = vistasAte();
+  if(!notificacoesCache.length){
+    lista.innerHTML = "<p class='muted'>Nenhum recado ainda. Quando a igreja enviar, ele aparece aqui.</p>";
+  }else{
+    lista.innerHTML = notificacoesCache.map(n => {
+      const nova = !ate || n.created_at > ate;
+      return "<article class='notif-item" + (nova ? " nova" : "") + "'>"
+        + "<p style='margin:0'><strong>" + esc(n.title) + "</strong>"
+        + (nova ? " <span class='selo-nova'>novo</span>" : "") + "</p>"
+        + "<div class='muted'>" + esc(n.author_name || "Administração") + " · " + dataHora(n.created_at) + "</div>"
+        + "<p style='white-space:pre-wrap;line-height:1.55;margin:6px 0 0'>" + esc(n.body) + "</p></article>";
+    }).join("");
+  }
+  atualizarContadorNotificacoes();
+}
+$("#form-notificacao").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!sb || !souAdmin()) return;
+  const titulo = $("#notif-titulo").value.trim();
+  const texto = $("#notif-texto").value.trim();
+  if(!titulo || !texto) return;
+  const botao = e.target.querySelector("button[type=submit]");
+  botao.disabled = true;
+  $("#notif-msg").textContent = "Enviando...";
+  const {data, error} = await sb.from("notifications").insert({
+    title: titulo, body: texto, author_id: eu.id,
+    author_name: meuPerfil.name || "Administração"
+  }).select("id").single();
+  if(error){
+    botao.disabled = false;
+    $("#notif-msg").textContent = "Não foi possível enviar agora. Confira a internet e tente de novo.";
+    return;
+  }
+  /* Entrega no celular de quem ativou: funcao do servidor. Se ela ainda
+     nao estiver ligada, a mensagem ja esta na caixa do aplicativo. */
+  let entrega = "";
+  try{
+    const {data: resultado, error: erroPush} = await sb.functions.invoke(
+      "enviar-notificacao", {body: {notification_id: data.id}});
+    if(!erroPush && resultado && typeof resultado.entregues === "number"){
+      entrega = " Chegou em " + resultado.entregues + " aparelho(s) com notificações ativadas.";
+    }
+  }catch(err){ /* caixa do aplicativo continua valendo */ }
+  botao.disabled = false;
+  $("#form-notificacao").reset();
+  $("#notif-msg").textContent = "Notificação enviada para todos!" + entrega
+    + " Quem abrir o aplicativo também vê o recado aqui.";
+  await carregarNotificacoes();
+  marcarNotificacoesVistas();
+});
+
+/* Ativar notificacoes neste aparelho (push) */
+function chaveParaBytes(base64url){
+  const resto = "=".repeat((4 - base64url.length % 4) % 4);
+  const base64 = (base64url + resto).replace(/-/g, "+").replace(/_/g, "/");
+  const bruto = atob(base64);
+  const bytes = new Uint8Array(bruto.length);
+  for(let i = 0; i < bruto.length; i++) bytes[i] = bruto.charCodeAt(i);
+  return bytes;
+}
+async function assinaturaAtual(){
+  if(!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+  try{
+    const registro = await navigator.serviceWorker.ready;
+    return await registro.pushManager.getSubscription();
+  }catch(e){ return null; }
+}
+async function atualizarBotaoNotificacoes(){
+  const status = $("#status-notificacoes");
+  const ativar = $("#btn-ativar-notificacoes");
+  const desativar = $("#btn-desativar-notificacoes");
+  if(!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator)){
+    status.textContent = "Este aparelho não aceita notificações pelo aplicativo. Os recados continuam aparecendo aqui na caixa de notificações.";
+    ativar.classList.add("escondido");
+    desativar.classList.add("escondido");
+    return;
+  }
+  if(Notification.permission === "denied"){
+    status.textContent = "As notificações estão bloqueadas nas configurações deste aparelho. Libere nas configurações do navegador para receber os recados; aqui na caixa eles continuam aparecendo.";
+    ativar.classList.add("escondido");
+    desativar.classList.add("escondido");
+    return;
+  }
+  const assinatura = await assinaturaAtual();
+  if(assinatura && Notification.permission === "granted"){
+    status.innerHTML = "<span class='selo'>Notificações ativadas</span> Os recados da igreja chegam neste aparelho, mesmo com o aplicativo fechado.";
+    ativar.classList.add("escondido");
+    desativar.classList.remove("escondido");
+  }else{
+    status.textContent = "Ative para receber os recados da igreja neste aparelho, mesmo com o aplicativo fechado.";
+    ativar.classList.remove("escondido");
+    desativar.classList.add("escondido");
+  }
+}
+$("#btn-ativar-notificacoes").addEventListener("click", async () => {
+  const status = $("#status-notificacoes");
+  if(!sb){ status.textContent = "As notificações estão sendo ligadas. Tente novamente em breve."; return; }
+  try{
+    const permissao = await Notification.requestPermission();
+    if(permissao !== "granted"){ await atualizarBotaoNotificacoes(); return; }
+    if(!chavePublicaPush){
+      const {data} = await sb.from("settings").select("value").eq("key", "vapid_public_key").maybeSingle();
+      chavePublicaPush = data ? data.value : "";
+    }
+    if(!chavePublicaPush){
+      status.textContent = "Permissão concedida! O envio para o aparelho está sendo ligado pela igreja; por enquanto os recados aparecem aqui na caixa de notificações.";
+      return;
+    }
+    const registro = await navigator.serviceWorker.ready;
+    let assinatura = await registro.pushManager.getSubscription();
+    if(!assinatura){
+      assinatura = await registro.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: chaveParaBytes(chavePublicaPush)
+      });
+    }
+    const dados = assinatura.toJSON();
+    const {error} = await sb.rpc("registrar_assinatura_push", {
+      p_endpoint: dados.endpoint,
+      p_p256dh: dados.keys.p256dh,
+      p_auth: dados.keys.auth,
+      p_user_agent: navigator.userAgent
+    });
+    if(error) throw error;
+    await atualizarBotaoNotificacoes();
+  }catch(e){
+    status.textContent = "Não foi possível ativar agora. Confira a internet e tente de novo; os recados continuam aqui na caixa.";
+  }
+});
+$("#btn-desativar-notificacoes").addEventListener("click", async () => {
+  try{
+    const assinatura = await assinaturaAtual();
+    if(assinatura){
+      if(sb) await sb.rpc("remover_assinatura_push", {p_endpoint: assinatura.endpoint});
+      await assinatura.unsubscribe();
+    }
+  }catch(e){}
+  await atualizarBotaoNotificacoes();
+});
+
+/* Promover e rebaixar administradores: somente o principal */
+async function carregarMembrosAdmin(){
+  const lista = $("#lista-membros-admin");
+  if(!sb || !souSuperAdmin()) return;
+  let consulta = await sb.from("profiles")
+    .select("id,name,congregation,is_admin,is_super_admin").order("name");
+  if(consulta.error){
+    consulta = await sb.from("profiles")
+      .select("id,name,congregation,is_admin").order("name");
+  }
+  if(consulta.error){
+    lista.innerHTML = "<p class='muted'>A lista de membros está sendo liberada. Tente novamente em breve.</p>";
+    return;
+  }
+  const membros = consulta.data || [];
+  if(!membros.length){
+    lista.innerHTML = "<p class='muted'>Nenhum membro cadastrado ainda.</p>";
+    return;
+  }
+  lista.innerHTML = membros.map(m => {
+    const principal = !!m.is_super_admin;
+    const papel = principal ? "Administrador principal"
+      : m.is_admin ? "Administrador" : "Membro";
+    const botao = principal || m.id === eu.id ? ""
+      : m.is_admin
+        ? "<button type='button' class='btn claro' data-rebaixar='" + m.id + "'>Rebaixar</button>"
+        : "<button type='button' class='btn dourado' data-promover='" + m.id + "'>Promover a administrador</button>";
+    return "<div class='membro-admin'><div><strong>" + esc(m.name) + "</strong><br>"
+      + "<span class='muted'>" + esc(m.congregation || "") + " · " + papel + "</span></div>"
+      + botao + "</div>";
+  }).join("");
+  document.querySelectorAll("[data-promover]").forEach(b =>
+    b.addEventListener("click", () => mudarPapelAdmin(b.dataset.promover, true)));
+  document.querySelectorAll("[data-rebaixar]").forEach(b =>
+    b.addEventListener("click", () => mudarPapelAdmin(b.dataset.rebaixar, false)));
+}
+async function mudarPapelAdmin(memberId, promover){
+  const pergunta = promover
+    ? "Promover esta pessoa a administrador? Ela poderá publicar avisos e enviar notificações para todos."
+    : "Rebaixar esta pessoa? Ela deixa de publicar avisos e enviar notificações.";
+  if(!confirm(pergunta)) return;
+  const {error} = await sb.rpc("promover_admin", {p_member: memberId, p_promover: promover});
+  $("#admin-membros-msg").textContent = error
+    ? "Não foi possível mudar agora. Confira a internet e tente de novo."
+    : promover ? "Administrador promovido!" : "Administrador rebaixado.";
+  if(!error) await carregarMembrosAdmin();
+}
+
+/* Buscador do aplicativo: encontra areas e conteudos, funciona offline */
+const INDICE_BUSCA = [
+  {titulo:"Avisos da igreja", desc:"Comunicados oficiais da administração", tela:"avisos", termos:"aviso avisos comunicado comunicados noticia noticias recado mural oficial"},
+  {titulo:"Notificações", desc:"Recados recebidos e ativar no aparelho", tela:"avisos", alvo:"status-notificacoes", termos:"notificacao notificacoes recado recados alerta alertas ativar push mensagem"},
+  {titulo:"Comunidade e mural", desc:"Mensagens e testemunhos dos membros", tela:"comunidade", termos:"comunidade mural mensagem mensagens testemunho membros familia"},
+  {titulo:"Pedidos de oração", desc:"Publique ou envie pedido particular", tela:"comunidade", aba:"oracoes", termos:"oracao oracoes pedido pedidos intercessao particular"},
+  {titulo:"Aniversariantes do mês", desc:"Quem faz aniversário neste mês", tela:"comunidade", aba:"aniversariantes", termos:"aniversario aniversariantes parabens mes"},
+  {titulo:"Minha ficha de membro", desc:"Seus dados na igreja", tela:"comunidade", aba:"ficha", termos:"ficha membro cadastro dados endereco telefone atualizar"},
+  {titulo:"Devocional do dia", desc:"Palavra e versículo de hoje", tela:"devocional", termos:"devocional palavra versiculo biblia leitura jejum consagracao"},
+  {titulo:"Cultos e endereços", desc:"Sede e Filial, dias e horários", tela:"cultos", termos:"culto cultos horario horarios endereco enderecos sede filial domingo quinta terca como chegar mapa waze"},
+  {titulo:"Dízimos e ofertas", desc:"Chave Pix da igreja", tela:"cultos", alvo:"pix-chave", termos:"dizimo dizimos oferta ofertas pix contribuir contribuicao doar doacao"},
+  {titulo:"Rádio Baluarte", desc:"Transmissão ao vivo da igreja", tela:"mais", termos:"radio ao vivo transmissao ouvir"},
+  {titulo:"PodCaminhar", desc:"Podcast da semana, com Marina e Bruno", tela:"mais", alvo:"podcaminhar-audio", termos:"podcaminhar podcast audio episodio marina bruno ouvir offline"},
+  {titulo:"Centro Cultural Salá", desc:"Projeto missionário da igreja", tela:"mais", termos:"centro cultural sala projeto projetos missao missoes missionario social"},
+  {titulo:"Jogos", desc:"Quiz, Corrida, Palavra do Dia e Chama do Espírito", tela:"mais", termos:"jogo jogos jogar diversao criancas"},
+  {titulo:"Quiz Bíblico", desc:"Jogo de perguntas da Bíblia", link:"https://storied-cendol-f6182a.netlify.app/", termos:"quiz biblico perguntas jogo ranking pontos"},
+  {titulo:"Corrida dos Heróis da Fé", desc:"Jogo de tabuleiro bíblico", link:"https://batistabaluarte.github.io/corrida-herois-da-fe/", termos:"corrida herois fe tabuleiro dado jogo online amigos"},
+  {titulo:"Palavra do Dia", desc:"Descubra a palavra do meio cristão", link:"palavra-do-dia.html", termos:"palavra dia letras jogo vocabulario"},
+  {titulo:"Chama do Espírito", desc:"Uma chama por linha, bloco, coluna e cor", link:"chama-do-espirito.html", termos:"chama espirito fogo jogo logica moedas efeitos"},
+  {titulo:"Jornal do Reino", desc:"Jornal mensal cristão", link:"https://jornaldoreino.com.br", termos:"jornal reino noticia noticias materia edicao"},
+  {titulo:"Site da igreja", desc:"batistabaluarte.com.br", link:"https://batistabaluarte.com.br", termos:"site igreja pagina internet missoes cesta"},
+  {titulo:"Conheça o Pr. Junio Salatiel", desc:"Biografia do pastor presidente", link:"https://batistabaluarte.com.br/juniosalatiel", termos:"pastor junio salatiel biografia presidente fundador livros obras"},
+  {titulo:"Instagram da igreja", desc:"@batistabaluartesede", link:"https://www.instagram.com/batistabaluartesede/", termos:"instagram rede social foto video sede"},
+  {titulo:"Instalar na tela inicial", desc:"Ícone próprio no celular", tela:"inicio", termos:"instalar aplicativo tela inicial icone baixar app celular"},
+  {titulo:"Publicar aviso", desc:"Área do administrador", tela:"avisos", alvo:"area-publicar-aviso", admin:true, termos:"publicar aviso novo comunicado administracao"},
+  {titulo:"Enviar notificação para todos", desc:"Área do administrador", tela:"avisos", alvo:"area-enviar-notificacao", admin:true, termos:"enviar notificacao todos mensagem push administracao"},
+  {titulo:"Administradores", desc:"Promover e rebaixar administradores", tela:"mais", alvo:"area-admin-membros", superAdmin:true, termos:"administrador administradores promover rebaixar adm permissao"},
+  {titulo:"Fichas de membros", desc:"Área do administrador", tela:"mais", alvo:"area-admin-fichas", admin:true, termos:"fichas membros lista exportar csv administracao"}
+];
+function buscarNoApp(texto){
+  const termos = semAcento(texto).split(/\s+/).filter(Boolean);
+  if(!termos.length) return [];
+  return INDICE_BUSCA
+    .filter(item => (!item.admin || souAdmin()) && (!item.superAdmin || souSuperAdmin()))
+    .map(item => {
+      const titulo = semAcento(item.titulo);
+      const tudo = titulo + " " + semAcento(item.desc) + " " + item.termos;
+      let pontos = 0;
+      for(const t of termos){
+        if(titulo.startsWith(t)) pontos += 4;
+        else if(titulo.includes(t)) pontos += 3;
+        else if(tudo.includes(t)) pontos += 1;
+        else return null;
+      }
+      return {item, pontos};
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.pontos - a.pontos)
+    .slice(0, 8)
+    .map(r => r.item);
+}
+function irParaResultadoBusca(item){
+  $("#busca-resultados").classList.add("escondido");
+  $("#busca-app").value = "";
+  if(item.link){ window.open(item.link, "_blank", "noopener"); return; }
+  irPara(item.tela);
+  if(item.aba){
+    const botao = document.querySelector("[data-aba='" + item.aba + "']");
+    if(botao) botao.click();
+  }
+  if(item.alvo){
+    setTimeout(() => {
+      const el = document.getElementById(item.alvo);
+      if(!el) return;
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      el.classList.add("destaque-busca");
+      setTimeout(() => el.classList.remove("destaque-busca"), 1800);
+    }, 80);
+  }
+}
+$("#busca-app").addEventListener("input", (e) => {
+  const caixa = $("#busca-resultados");
+  const resultados = buscarNoApp(e.target.value);
+  if(!e.target.value.trim() || !resultados.length){
+    caixa.classList.toggle("escondido", !e.target.value.trim());
+    caixa.innerHTML = e.target.value.trim()
+      ? "<button type='button' disabled>Nada encontrado. Tente: culto, jogo, Pix, aviso...</button>" : "";
+    return;
+  }
+  caixa.innerHTML = resultados.map((item, i) =>
+    "<button type='button' role='option' data-busca='" + i + "'><strong>" + esc(item.titulo)
+    + "</strong><span class='muted'>" + esc(item.desc) + "</span></button>").join("");
+  caixa.classList.remove("escondido");
+  caixa.querySelectorAll("[data-busca]").forEach(b =>
+    b.addEventListener("click", () => irParaResultadoBusca(resultados[Number(b.dataset.busca)])));
+});
+document.addEventListener("click", (e) => {
+  if(!e.target.closest(".busca")) $("#busca-resultados").classList.add("escondido");
+});
+
+/* Abrir direto nos avisos quando a notificacao e tocada */
+if(location.hash === "#avisos") irPara("avisos");
+
 carregarSessao();
 </script>
 <script>

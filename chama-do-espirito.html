@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Chama do Espírito · Batista Baluarte</title>
-<meta name="description" content="Quebra-cabeça de lógica da Comunidade Batista Baluarte: acenda 1 chama por linha, coluna e cor, sem deixar as chamas se encostarem. Conclua um nível e o próximo é maior.">
+<meta name="description" content="Quebra-cabeça de lógica da Comunidade Batista Baluarte: acenda 1 chama por linha, coluna e cor, sem deixar as chamas se encostarem. Fácil é o tabuleiro menor, Difícil é o maior.">
 <meta name="theme-color" content="#0d3b2e">
 <link rel="icon" href="chama-icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="chama-icone-192.png">
@@ -169,11 +169,8 @@
   .casa::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
   .casa.destacada{filter:brightness(1.16) saturate(1.12)}
-  /* Cor que ja tem chama: todas as casas dela, mesmo longe, ficam proibidas */
-  .casa.cor-proibida{filter:brightness(.78) saturate(.7)}
-  .casa.cor-proibida::after{content:'✕';position:absolute;inset:0;display:flex;
-    align-items:center;justify-content:center;font-size:15px;font-weight:bold;
-    color:rgba(58,36,23,.5);pointer-events:none}
+  /* Sem X automatico (Junio, 23/12): quem marca os X e o jogador.
+     Ao tocar, so um destaque leve mostra as casas da mesma cor. */
   .casa.mesma-cor{outline:3px dashed rgba(58,36,23,.7);outline-offset:-3px;z-index:1}
   .escada-info{font-size:13.5px;text-align:center;opacity:.92;margin:12px 4px 0;line-height:1.5}
   .nome-linha{display:flex;gap:8px;align-items:center;margin-top:11px}
@@ -343,15 +340,15 @@
   <div class="niveis-inicio">
     <button class="nivel-btn facil" data-nivel-inicio="facil">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Fácil</b><small id="info-facil">Começa no nível 1 · 5×5</small></span><span class="seta">›</span></button>
+      <span><b>Fácil · tabuleiro menor</b><small id="info-facil">Começa 5×5 · vai até 6×6</small></span><span class="seta">›</span></button>
     <button class="nivel-btn medio" data-nivel-inicio="medio">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Médio</b><small id="info-medio">Começa no nível 3 · 7×7</small></span><span class="seta">›</span></button>
+      <span><b>Médio · tabuleiro intermediário</b><small id="info-medio">Começa 7×7 · vai até 8×8</small></span><span class="seta">›</span></button>
     <button class="nivel-btn dificil" data-nivel-inicio="dificil">
       <span class="icone-nivel"><svg class="chama " viewBox="0 0 64 82" aria-hidden="true"><path fill="url(#gradChama)" d="M32 3c3 13 20 21 20 41 0 17-9 30-20 30S12 61 12 44c0-9 4-15 8-21 1 6 4 9 7 11C25 24 27 12 32 3z"/><path fill="url(#gradChamaDentro)" d="M32 34c2 8 11 12 11 24 0 10-5 16-11 16s-11-6-11-16c0-6 3-10 5-14 1 4 3 6 5 7-1-6 0-12 1-17z"/><ellipse cx="32" cy="66" rx="5.5" ry="7" fill="#fffbe8" opacity=".92"/></svg></span>
-      <span><b>Difícil</b><small id="info-dificil">Começa no nível 5 · 9×9</small></span><span class="seta">›</span></button>
+      <span><b>Difícil · tabuleiro maior</b><small id="info-dificil">Começa 9×9 · vai até 10×10</small></span><span class="seta">›</span></button>
   </div>
-  <p class="escada-info">🪜 <b>Concluiu um nível, o próximo é maior:</b> o tabuleiro e o número de cores crescem (5×5 até 10×10) e as cores ficam cada vez mais <b>espalhadas</b> pelo tabuleiro. Fácil, Médio e Difícil são só o ponto de partida da escada.</p>
+  <p class="escada-info">🪜 <b>Fácil é o tabuleiro menor, Difícil é o maior.</b> Dentro de cada dificuldade o tabuleiro cresce um passo: Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. As cores ficam em <b>blocos agrupados</b>, para enxergar bem cada cor.</p>
   <div class="inicio-acoes">
     <button id="btn-continuar" class="continuar">▶ Continuar</button>
     <button id="btn-loja-inicio">🛍️ Loja de efeitos</button>
@@ -437,7 +434,7 @@
     <ul>
       <li>🔥 <b>1 chama por linha</b></li>
       <li>🔥 <b>1 chama por coluna</b></li>
-      <li>🔥 <b>1 chama por cor</b>: as casas da mesma cor ficam <b>espalhadas</b> pelo tabuleiro, não ficam todas juntas. Mesmo longe uma da outra, se aquela cor já tem uma chama, <b>nenhuma outra casa daquela cor</b> pode ter chama. Ao acender, as casas proibidas daquela cor ficam marcadas.</li>
+      <li>🔥 <b>1 chama por cor</b>: as casas de cada cor ficam em <b>blocos agrupados</b>. Se uma cor já tem uma chama, <b>nenhuma outra casa daquela cor</b> pode ter chama. O jogo <b>não marca X por você</b>: os X são seus, para você pensar e marcar.</li>
       <li>Nenhuma chama pode <b>encostar</b> na outra, nem na diagonal.</li>
     </ul>
     <div class="exemplo" aria-hidden="true">
@@ -449,7 +446,7 @@
     <ul>
       <li><b>Um toque</b> numa casa vazia marca <b>✕</b>. <b>Dois toques rápidos</b> na mesma casa acendem a <b>🔥</b> (vale também numa casa que já tem ✕). <b>Um toque onde já tem ✕</b> limpa a casa, e um toque numa chama acesa apaga a chama. Arraste para marcar vários ✕.</li>
       <li>Você tem <b>5 vidas</b> ❤️. Cada partida usa <b>1 vida</b>, que tem <b>3 tentativas</b> 🔥: acender no lugar errado apaga uma tentativa. Gastou as 3, a <b>partida encerra</b>, o tempo para e você perde aquela vida. Cada vida gasta <b>recarrega em 40 minutos</b>, uma de cada vez. Você tem <b>1 dica</b> por fase.</li>
-      <li>🪜 <b>Concluiu um nível, o próximo é maior:</b> o tabuleiro e as cores crescem de 5×5 até 10×10, com as cores cada vez mais espalhadas. No fim de cada nível você vê sua <b>posição no ranking</b> daquele nível e os <b>3 primeiros colocados</b> 🏆 (menor tempo primeiro; vale o seu melhor resultado).</li>
+      <li>🪜 <b>Fácil é o tabuleiro menor e Difícil é o maior:</b> Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. No fim de cada nível você vê sua <b>posição no ranking</b> daquele tamanho de tabuleiro e os <b>3 primeiros colocados</b> 🏆 (menor tempo primeiro; vale o seu melhor resultado).</li>
       <li>Vencer um nível marca o <b>dia como cumprido</b> 🔥. Cada <b>chama que sobrar</b> vira <b>1 moeda</b> 🪙: venceu com as 3 chamas, ganha 3 moedas; perdeu 1, ganha 2.</li>
       <li>A cada <b>7 dias jogados</b> você ganha um <b>bônus</b> 🎁 com moedas e um efeito.</li>
       <li>Na <b>lojinha de efeitos</b> 🛍️, troque moedas por chamas especiais, temas e ajudas, antes da próxima partida. Sem dinheiro real.</li>
@@ -500,23 +497,55 @@ function gerarSolucao(n,r){
   bt(0); return sol;
 }
 function gerarRegioes(n,sol,r){
+  /* Blocos agrupados e reconheciveis (correcao de Junio, 23/12): cada cor
+     cresce a partir da casa da solucao preenchendo primeiro os cantos e
+     encaixes, em vez de espalhar bracos finos pelo tabuleiro. */
   const reg=Array.from({length:n},()=>Array(n).fill(-1));
   sol.forEach((c,linha)=>reg[linha][c]=linha);
-  const fronteira=sol.map((c,linha)=>[linha,c]);
   let faltam=n*n-n;
   while(faltam>0){
-    let moveu=false;
-    for(let t=0;t<300&&!moveu;t++){
-      const [fl,fc]=fronteira[Math.floor(r()*fronteira.length)];
-      for(const [dl,dc] of [[1,0],[-1,0],[0,1],[0,-1]].sort(()=>r()-.5)){
-        const nl=fl+dl,nc=fc+dc;
-        if(nl<0||nc<0||nl>=n||nc>=n||reg[nl][nc]!==-1)continue;
-        reg[nl][nc]=reg[fl][fc]; fronteira.push([nl,nc]); faltam--; moveu=true; break;
+    const opcoes=[];
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(reg[i][j]===-1){
+      const contagem={};
+      for(const [dl,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const x=i+dl,y=j+dc;
+        if(x>=0&&y>=0&&x<n&&y<n&&reg[x][y]!==-1)
+          contagem[reg[x][y]]=(contagem[reg[x][y]]||0)+1;
       }
+      for(const cor in contagem)
+        opcoes.push({i,j,cor:+cor,nota:contagem[cor]*2+r()*1.6});
     }
-    if(!moveu)break;
+    if(!opcoes.length)break;
+    opcoes.sort((a,b)=>b.nota-a.nota);
+    const op=opcoes[Math.floor(Math.pow(r(),2)*Math.min(opcoes.length,12))];
+    reg[op.i][op.j]=op.cor; faltam--;
   }
   return reg;
+}
+function agrupamentoCores(n,reg){
+  /* Mede o quanto as cores estao agrupadas: casas isoladas (sem vizinha da
+     mesma cor) e pedacos separados por cor. Menor e mais agrupado. */
+  let isoladas=0,pedacos=0; const vistos=new Set();
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const temVizinha=[[1,0],[-1,0],[0,1],[0,-1]].some(([dl,dc])=>{
+      const x=i+dl,y=j+dc;
+      return x>=0&&y>=0&&x<n&&y<n&&reg[x][y]===reg[i][j];
+    });
+    if(!temVizinha)isoladas++;
+    const chave=i+','+j;
+    if(vistos.has(chave))continue;
+    pedacos++; const cor=reg[i][j],fila=[[i,j]]; vistos.add(chave);
+    while(fila.length){
+      const [a,b]=fila.pop();
+      for(const [dl,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const x=a+dl,y=b+dc,k=x+','+y;
+        if(x>=0&&y>=0&&x<n&&y<n&&reg[x][y]===cor&&!vistos.has(k)){
+          vistos.add(k); fila.push([x,y]);
+        }
+      }
+    }
+  }
+  return{isoladas:isoladas/(n*n),pedacosPorCor:pedacos/n};
 }
 function listarSolucoes(n,reg,limite){
   const achadas=[],sol=new Array(n);
@@ -535,54 +564,92 @@ function listarSolucoes(n,reg,limite){
   })(0,0,0);
   return achadas;
 }
-/* Escada de niveis (Junio, 23/12): concluiu um nivel, o proximo e maior.
-   Nivel 1: 5x5 e 5 cores; cada nivel soma 1 no tabuleiro e nas cores ate
-   o teto jogavel no celular, 10x10 com 10 cores no nivel 6. Depois disso
-   o tabuleiro fica 10x10 e a dificuldade sobe pelo espalhamento das cores
-   (nivel 7: 80%, nivel 8 em diante: 90%, teto), com niveis sem fim. */
-function configNivel(nivel){
-  const n=Math.min(4+nivel,10);
-  const espalhamento=Math.min(.2+(nivel-1)*.1,.9);
-  return{nivel,n,cores:n,espalhamento};
+/* Dificuldades na ordem certa (correcao de Junio, 23/12): Facil e o
+   tabuleiro MENOR, Medio o intermediario e Dificil o MAIOR. Cada trilha
+   tem sua faixa e nunca cruza a outra: Facil 5x5 -> 6x6, Medio 7x7 ->
+   8x8, Dificil 9x9 -> 10x10. Dentro da trilha o nivel sobe e o
+   tabuleiro cresce um passo; depois do teto da faixa, vem tabuleiro
+   novo do mesmo tamanho, sempre inedito para aquela pessoa.
+   As cores ficam AGRUPADAS em blocos: a variacao e pequena e so mexe
+   nas bordas entre blocos, sem espalhar a cor pelo tabuleiro. */
+const TRILHAS={
+  facil:{nome:'Fácil',nivelInicial:1,nMin:5,nMax:6,variacao:.03,rotulo:'tabuleiro menor'},
+  medio:{nome:'Médio',nivelInicial:3,nMin:7,nMax:8,variacao:.06,rotulo:'tabuleiro intermediário'},
+  dificil:{nome:'Difícil',nivelInicial:5,nMin:9,nMax:10,variacao:.09,rotulo:'tabuleiro maior'}
+};
+function configNivel(nivel,trilha){
+  const t=TRILHAS[trilha]||(nivel<=2?TRILHAS.facil:nivel<=4?TRILHAS.medio:TRILHAS.dificil);
+  const n=Math.min(Math.max(4+nivel,t.nMin),t.nMax);
+  const avancos=Math.min(Math.max(nivel-t.nivelInicial,0),5);
+  const espalhamento=Math.min(t.variacao+avancos*.01,.14);
+  return{nivel,n,cores:n,espalhamento,trilha:trilha||null};
 }
-/* Gera tabuleiro com solucao UNICA e cores ESPALHADAS (Junio, 23/12): as
-   casas de uma mesma cor nao precisam ficar juntas. Parte das regioes
-   juntas, recolore uma fracao das casas (meta de espalhamento do nivel)
-   para cores distantes e depois repara a unicidade: enquanto houver
-   solucao alternativa, uma casa dela recebe a cor de outra casa da
-   propria alternativa, que passa a ter cor repetida e morre. A solucao
-   certa nunca e tocada, pois as casas recoloreadas nao sao dela. */
+/* Nivel do ranking: pelo tamanho do tabuleiro (5x5=1 ... 10x10=6), para
+   o podio comparar sempre tabuleiros do mesmo tamanho, em qualquer
+   trilha e em qualquer fase. */
+function nivelRanking(n){return n-4}
+/* Gera tabuleiro com solucao UNICA e cores AGRUPADAS em blocos
+   reconheciveis. Parte dos blocos compactos, mexe so em poucas casas
+   de borda (a casa passa para a cor vizinha, sem viajar pelo
+   tabuleiro) e repara a unicidade preferindo a cor vizinha. Se o
+   resultado ficar separado demais, descarta e tenta outro, guardando
+   o mais agrupado. A solucao certa nunca e tocada. */
 function gerarTabuleiro(n,seed,espalhamento){
   const r=rngDe(seed);
-  const meta=espalhamento===undefined?.5:espalhamento;
-  for(let tentativa=0;tentativa<100;tentativa++){
+  const meta=espalhamento===undefined?.06:espalhamento;
+  let melhor=null,melhorNota=Infinity;
+  for(let tentativa=0;tentativa<24;tentativa++){
     const sol=gerarSolucao(n,r);
     const reg=gerarRegioes(n,sol,r);
     const casas=[];
     for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(sol[i]!==j)casas.push([i,j]);
     casas.sort(()=>r()-.5);
     const qtd=Math.round(casas.length*meta);
-    for(let k=0;k<qtd;k++){
-      const[i,j]=casas[k];let nova;
-      do{nova=Math.floor(r()*n)}while(nova===reg[i][j]);
-      reg[i][j]=nova; /* casa muda para uma cor que pode estar longe */
+    let feitas=0;
+    for(const [i,j] of casas){
+      if(feitas>=qtd)break;
+      const vizinhas=[...new Set([[1,0],[-1,0],[0,1],[0,-1]]
+        .map(([dl,dc])=>[i+dl,j+dc])
+        .filter(([x,y])=>x>=0&&y>=0&&x<n&&y<n)
+        .map(([x,y])=>reg[x][y]))].filter(c=>c!==reg[i][j]);
+      if(!vizinhas.length)continue;
+      reg[i][j]=vizinhas[Math.floor(r()*vizinhas.length)]; feitas++;
     }
+    let unico=false;
     for(let iter=0;iter<3000;iter++){
       const sols=listarSolucoes(n,reg,2);
-      if(sols.length===1)return{solucao:sol,regioes:reg};
+      if(sols.length===1){unico=true;break}
       const alt=sols.find(s=>s.some((c,i)=>c!==sol[i]));
       if(!alt)break;
       const dif=[...Array(n).keys()].filter(i=>alt[i]!==sol[i]);
-      const linha=dif[Math.floor(r()*dif.length)];
-      const outra=dif.filter(i=>i!==linha)[Math.floor(r()*(dif.length-1))];
-      reg[linha][alt[linha]]=reg[outra][alt[outra]];
+      const opcoes=[];
+      for(const linha of dif){
+        const coluna=alt[linha];
+        const coresAlt=new Set(dif.filter(i=>i!==linha).map(i=>reg[i][alt[i]]));
+        const vizinhas=new Set([[1,0],[-1,0],[0,1],[0,-1]]
+          .map(([dl,dc])=>[linha+dl,coluna+dc])
+          .filter(([x,y])=>x>=0&&y>=0&&x<n&&y<n)
+          .map(([x,y])=>reg[x][y]));
+        for(const c of coresAlt)
+          opcoes.push({linha,coluna,cor:c,nota:vizinhas.has(c)?0:1});
+      }
+      opcoes.sort((a,b)=>a.nota-b.nota||r()-.5);
+      const op=opcoes[0];
+      reg[op.linha][op.coluna]=op.cor;
     }
+    if(!unico)continue;
+    const ag=agrupamentoCores(n,reg);
+    const nota=ag.pedacosPorCor+ag.isoladas*4;
+    if(nota<melhorNota){melhorNota=nota;melhor={solucao:sol,regioes:reg}}
+    /* Agrupado o bastante: aceita sem gastar mais tempo no celular. */
+    if(ag.pedacosPorCor<=1.9&&ag.isoladas<=.10)return melhor;
+    if(tentativa>=5&&melhor)return melhor;
   }
-  return null;
+  return melhor;
 }
 
 /* ============ Estado e progresso (localStorage) ============ */
-const NIVEIS={facil:{n:5,nome:'Fácil'},medio:{n:7,nome:'Médio'},dificil:{n:9,nome:'Difícil'}};
+const NIVEIS={facil:{n:5,nMax:6,nome:'Fácil'},medio:{n:7,nMax:8,nome:'Médio'},dificil:{n:9,nMax:10,nome:'Difícil'}};
 const CHAVE='chama-do-espirito-v1';
 const VERSICULOS=[
   {t:'“O fogo arderá continuamente sobre o altar; não se apagará.”',r:'Levítico 6:13'},
@@ -802,7 +869,7 @@ function assinaturaTabuleiro(regioes,solucao,cores){
    O quebra-cabeça (desenho das cores+solução) é conferido sem as cores
    também, para trocar de tema não fazer o mesmo nível voltar disfarçado. */
 function escolherTabuleiroInedito(nivel,fase,historico,coresDe){
-  const cfg=configNivel(fase),n=cfg.n;
+  const cfg=configNivel(fase,nivel),n=cfg.n;
   const vistos=new Set(historico);
   const puzzlesVistos=new Set(historico.map(a=>a.split('|').slice(0,2).join('|')));
   for(let sal=0;sal<2000;sal++){
@@ -822,7 +889,7 @@ function registrarNoHistorico(nivel,assinatura){
 }
 function novaPartida(nivel,fase){
   if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return false}
-  const n=configNivel(fase).n;
+  const n=configNivel(fase,nivel).n;
   const historicoTodo=[].concat(...Object.values(progresso.historicoFases));
   const escolha=escolherTabuleiroInedito(nivel,fase,historicoTodo,coresDasRegioes);
   if(!escolha)return false;
@@ -839,6 +906,16 @@ function restaurarPartida(){
   const p=progresso.partida;
   if(!p)return false;
   const n=p.regioes.length;
+  /* Correcao de 23/12: partida salva fora da faixa da dificuldade (ex.:
+     Facil maior que Dificil) ou com as cores espalhadas demais, da
+     versao anterior, nao volta. Comeca partida nova e limpa no nivel
+     certo da trilha, sem apagar moedas, dias, colecao nem historico. */
+  const esperado=configNivel(p.fase,p.nivel).n;
+  const ag=agrupamentoCores(n,p.regioes);
+  if(n!==esperado||ag.isoladas>.22||ag.pedacosPorCor>2.6){
+    progresso.partida=null;
+    return false;
+  }
   jogo={nivel:p.nivel,fase:p.fase,n,solucao:p.solucao,regioes:p.regioes,cores:coresDasRegioes(n,p.regioes),
         marcas:p.marcas,tentativas:(p.tentativas!==undefined?p.tentativas:(p.vidas!==undefined?p.vidas:TENTATIVAS_POR_VIDA)),tentativasPerdidas:p.tentativasPerdidas||0,encerrada:!!p.encerrada,dicaUsada:p.dicaUsada,segundos:p.segundos,comecou:p.segundos>0&&!p.encerrada,
         venceu:!!p.venceu,recompensa:p.recompensa||null};
@@ -870,7 +947,7 @@ function atualizarPainel(){
   $('recarga-inicio').textContent=textoRecarga();
   for(const nv of Object.keys(NIVEIS)){
     const el=$('info-'+nv); if(!el)continue;
-    const nivelAtual=progresso.fases[nv]||1,cfg=configNivel(nivelAtual);
+    const nivelAtual=progresso.fases[nv]||TRILHAS[nv].nivelInicial,cfg=configNivel(nivelAtual,nv);
     el.textContent='Você está no nível '+nivelAtual+' · tabuleiro '+cfg.n+'×'+cfg.n+' · '+cfg.cores+' cores';
   }
   const campoNome=$('nome-inicio');
@@ -891,9 +968,9 @@ function fmtTempo(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function desenhar(){
   document.querySelectorAll('#niveis button').forEach(b=>{
     b.classList.toggle('ativo',b.dataset.nivel===jogo.nivel);
-    b.textContent=NIVEIS[b.dataset.nivel].nome+' · Nv '+(progresso.fases[b.dataset.nivel]||1);
+    b.textContent=NIVEIS[b.dataset.nivel].nome+' '+configNivel(progresso.fases[b.dataset.nivel]||TRILHAS[b.dataset.nivel].nivelInicial,b.dataset.nivel).n+'×'+configNivel(progresso.fases[b.dataset.nivel]||TRILHAS[b.dataset.nivel].nivelInicial,b.dataset.nivel).n+' · Nv '+(progresso.fases[b.dataset.nivel]||TRILHAS[b.dataset.nivel].nivelInicial);
   });
-  $('fase').textContent='Nível '+jogo.fase+' · '+jogo.n+'×'+jogo.n;
+  $('fase').textContent=NIVEIS[jogo.nivel].nome+' · Nível '+jogo.fase+' · '+jogo.n+'×'+jogo.n;
   $('vidas').innerHTML=coracoesHtml()+'<span class="divisor"></span>'+
     Array.from({length:TENTATIVAS_POR_VIDA},(_,i)=>chamaSvg(i<jogo.tentativas?'':'perdida')).join('');
   $('tempo').textContent=fmtTempo(jogo.segundos);
@@ -905,13 +982,11 @@ function desenhar(){
   tabuleiroEl.style.setProperty('--n',n);
   tabuleiroEl.style.gridTemplateColumns='repeat('+n+',1fr)';
   tabuleiroEl.innerHTML='';
-  const coresComChama=new Set();
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++)
-    if(jogo.marcas[i][j]===2||jogo.marcas[i][j]===3)coresComChama.add(jogo.regioes[i][j]);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const casa=document.createElement('div');
-    casa.className='casa'+(jogo.marcas[i][j]===3?' dica':'')+
-      (jogo.marcas[i][j]===0&&coresComChama.has(jogo.regioes[i][j])?' cor-proibida':'');
+    /* Sem X automatico: casa vazia continua vazia, mesmo se a cor dela
+       ja tiver chama. Quem marca os X e o jogador. */
+    casa.className='casa'+(jogo.marcas[i][j]===3?' dica':'');
     casa.dataset.linha=i; casa.dataset.coluna=j;
     casa.style.background='linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.10)),'+jogo.cores[jogo.regioes[i][j]];
     if(jogo.marcas[i][j]===1)casa.innerHTML=X_SVG;
@@ -958,11 +1033,11 @@ function chamasAcesas(){
 }
 function mostrarVitoria(){
   const v=VERSICULOS[(jogo.fase-1)%VERSICULOS.length];
-  const cfg=configNivel(jogo.fase),prox=configNivel(jogo.fase+1);
+  const cfg=configNivel(jogo.fase,jogo.nivel),prox=configNivel(jogo.fase+1,jogo.nivel);
   $('vitoria-info').textContent='Você concluiu o nível '+jogo.fase+' ('+cfg.n+'×'+cfg.n+', '+cfg.cores+' cores)'+
     ' em '+fmtTempo(jogo.segundos)+', com '+jogo.tentativas+(jogo.tentativas===1?' tentativa':' tentativas')+' restantes.'+
     ' Próximo: nível '+(jogo.fase+1)+' ('+prox.n+'×'+prox.n+', '+prox.cores+' cores'+
-    (prox.n===cfg.n?', cores ainda mais espalhadas':'')+').';
+    (prox.n===cfg.n?', tabuleiro novo do mesmo tamanho':'')+').';
   const r=jogo.recompensa;
   $('vitoria-recompensa').innerHTML=r
     ? '🪙 +'+r.moedas+(r.moedas===1?' moeda':' moedas')+' ('+r.moedas+(r.moedas===1?' chama sobrou':' chamas sobraram')+')'+
@@ -972,7 +1047,7 @@ function mostrarVitoria(){
   $('btn-proxima').textContent=progresso.bonusPendente?'Abrir o baú do bônus 🎁':'Próximo nível →';
   $('versiculo-texto').textContent=v.t;
   $('versiculo-ref').textContent=v.r;
-  $('ranking-titulo').textContent='🏆 Ranking do nível '+jogo.fase;
+  $('ranking-titulo').textContent='🏆 Ranking do nível '+nivelRanking(jogo.n)+' · tabuleiro '+jogo.n+'×'+jogo.n;
   $('modal-vitoria').classList.add('abre');
   celebrar($('modal-vitoria').querySelector('.cartao'));
   carregarRankingVitoria();
@@ -989,10 +1064,10 @@ function verificarVitoria(){
   jogo.recompensa={moedas:ganhas,diaNovo};
   /* Ranking do nivel: guarda o melhor resultado local e enfileira o envio
      (vai na hora se tiver nome e internet; offline, espera na fila). */
-  const resultado={nivel:jogo.fase,tempo:jogo.segundos,tentativasPerdidas:jogo.tentativasPerdidas||0};
-  const melhorAntigo=progresso.melhores[jogo.fase];
+  const resultado={nivel:nivelRanking(jogo.n),tempo:jogo.segundos,tentativasPerdidas:jogo.tentativasPerdidas||0};
+  const melhorAntigo=progresso.melhores[resultado.nivel];
   if(!melhorAntigo||compararResultados(resultado,melhorAntigo)<0)
-    progresso.melhores[jogo.fase]={tempo:resultado.tempo,tentativasPerdidas:resultado.tentativasPerdidas};
+    progresso.melhores[resultado.nivel]={tempo:resultado.tempo,tentativasPerdidas:resultado.tentativasPerdidas};
   enfileirarResultado(resultado);
   /* Completou 7 dias jogados: bônus esperando no baú */
   if(!progresso.bonusPendente&&totalDias()-progresso.ciclosResgatados*7>=7){
@@ -1040,7 +1115,7 @@ function acenderChama(i,j){
     casaEl(i,j).classList.add('erro');
     setTimeout(()=>casaEl(i,j).classList.remove('erro'),450);
     if(corJaTemChama)
-      mostrarToast('🔥 Essa cor já tem uma chama: é 1 por cor, mesmo com as casas espalhadas. Restam '+jogo.tentativas+' tentativas.');
+      mostrarToast('🔥 Essa cor já tem uma chama: é 1 por cor. Restam '+jogo.tentativas+' tentativas.');
     return;
   }
   if(progresso.colecao.vidasExtras>0){
@@ -1148,9 +1223,8 @@ const X_SVG='<svg class="marca-x" viewBox="0 0 40 40" aria-hidden="true">'+
     fundo.appendChild(f);
   }
 })();
-/* Destaque da linha, coluna e de TODAS as casas da mesma cor da casa
-   tocada, mesmo as que estao longe: e assim que se enxerga a regra
-   de 1 chama por cor com as cores espalhadas. */
+/* Destaque leve ao tocar: linha, coluna e casas da mesma cor, so para
+   enxergar o bloco. Nao marca X nenhum: os X sao do jogador. */
 function destacar(i,j){
   for(let a=0;a<jogo.n;a++)for(let b=0;b<jogo.n;b++){
     const el=casaEl(a,b),mesmaCor=jogo.regioes[a][b]===jogo.regioes[i][j];
@@ -1319,7 +1393,7 @@ async function enviarPendentesRanking(){
       const item=progresso.rankingPendentes[0];
       const retorno=await enviarResultado(item);
       progresso.rankingPendentes.shift(); salvar();
-      if(jogo&&jogo.venceu&&jogo.fase===item.nivel&&retorno){
+      if(jogo&&jogo.venceu&&nivelRanking(jogo.n)===item.nivel&&retorno){
         jogo.rankingPosicao=retorno.posicao; jogo.rankingTotal=retorno.total;
       }
     }
@@ -1330,7 +1404,7 @@ function textoTentativasPerdidas(q){
   return q===0?'sem perder':q+(q===1?' perdida':' perdidas');
 }
 async function carregarRankingVitoria(){
-  const nivel=jogo.fase,caixa=$('ranking-conteudo');
+  const nivel=nivelRanking(jogo.n),caixa=$('ranking-conteudo');
   const linhaNome=$('ranking-nome-linha');
   linhaNome.style.display=progresso.nomeJogador?'none':'flex';
   const melhor=progresso.melhores[nivel];

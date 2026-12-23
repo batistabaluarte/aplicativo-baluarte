@@ -78,6 +78,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 @media(max-width:480px){.grade2{grid-template-columns:1fr}}
 .ficha-item{display:block;width:100%;text-align:left;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;color:var(--texto)}
 .ficha-item strong{color:var(--verde)}
+.botoes-contato-admin{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.botoes-contato-admin a{flex:1;min-width:140px}
 .escondido{display:none!important}
 .busca{max-width:640px;margin:14px auto 0;text-align:left;position:relative}
 .busca input{border-radius:999px;border:2px solid var(--dourado2);padding:12px 16px;font-size:1rem}
@@ -363,7 +365,7 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
   </div>
   <div class="card escondido" id="area-admin-membros">
     <h2>Administradores</h2>
-    <p class="muted">Só o administrador principal vê esta área. Quem for promovido a administrador pode publicar avisos e enviar notificações, mas não promove outras pessoas.</p>
+    <p class="muted">Só administradores veem esta área. Quem for promovido a administrador tem <strong>acesso total</strong>, igual ao administrador principal: gerencia administradores, vê as fichas completas com endereço e telefone, publica avisos e envia notificações. O administrador principal não pode ser rebaixado por aqui.</p>
     <div id="lista-membros-admin"><p class="muted">Carregando membros...</p></div>
     <p class="ok" id="admin-membros-msg"></p>
   </div>
@@ -609,7 +611,7 @@ async function carregarSessao(){
   carregarAvisos();
   carregarNotificacoes();
   atualizarBotaoNotificacoes();
-  if(eu){ carregarFeed(); carregarAniversariantes(); carregarMinhaFicha(); if(meuPerfil&&meuPerfil.is_admin) carregarFichasAdmin(); if(souSuperAdmin()) carregarMembrosAdmin(); }
+  if(eu){ carregarFeed(); carregarAniversariantes(); carregarMinhaFicha(); if(meuPerfil&&meuPerfil.is_admin){ carregarFichasAdmin(); carregarMembrosAdmin(); } }
   carregarConfiguracoes();
 }
 function mostrarMembro(){
@@ -619,7 +621,7 @@ function mostrarMembro(){
   $("#area-admin-fichas").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
   $("#area-publicar-aviso").classList.toggle("escondido",!souAdmin());
   $("#area-enviar-notificacao").classList.toggle("escondido",!souAdmin());
-  $("#area-admin-membros").classList.toggle("escondido",!souSuperAdmin());
+  $("#area-admin-membros").classList.toggle("escondido",!souAdmin());
   if(typeof renderAvisos==="function" && avisosCache.length) renderAvisos();
   if(eu&&meuPerfil){
     $("#meu-nome").textContent=meuPerfil.name;
@@ -798,6 +800,12 @@ function montarFormFicha(form, prefixo, textoBotao){
         + (c.lista ? " list='" + prefixo + "-lista-" + c.lista + "'" : "")
         + (c.tipo === "date" ? " max='" + new Date().toISOString().slice(0,10) + "'" : "")
         + (c.obrigatorio ? " required" : "") + " maxlength='" + (limites[c.id] || 200) + "'>";
+      if(prefixo === "adm" && c.id === "phone"){
+        html += "<div class='botoes-contato-admin' id='adm-whatsapp-area'></div>";
+      }
+      if(prefixo === "adm" && c.id === "address"){
+        html += "<div class='botoes-contato-admin' id='adm-waze-area'></div>";
+      }
     }
   }
   html += "<datalist id='" + prefixo + "-lista-cargos'>"
@@ -817,6 +825,65 @@ function preencherFormFicha(prefixo, dados){
   }
   const msg = document.getElementById(prefixo + "-msg");
   if(msg) msg.textContent = "";
+  if(prefixo === "adm") atualizarBotoesContatoAdmin();
+}
+/* Botoes de contato na ficha do membro: so no formulario do
+   administrador, junto do telefone e do endereco que so
+   administradores veem. Nunca aparecem na ficha do proprio membro
+   nem para visitantes. */
+function telefoneWhatsApp(bruto){
+  let digitos = String(bruto || "").replace(/\D/g, "");
+  if(digitos.startsWith("00")) digitos = digitos.slice(2);
+  if(digitos.length === 10 || digitos.length === 11) digitos = "55" + digitos;
+  if(digitos.length < 12 || digitos.length > 13) return "";
+  if(!digitos.startsWith("55")) return "";
+  const ddd = digitos.slice(2, 4);
+  if(ddd.charAt(0) === "0") return "";
+  return digitos;
+}
+function enderecoCompletoFicha(dados){
+  const partes = [dados.address, dados.neighborhood, dados.city]
+    .map(v => String(v || "").trim()).filter(Boolean);
+  const endereco = partes.join(", ");
+  /* Precisa de rua e numero para o Waze achar a casa certa. */
+  if(!dados.address || !/\d/.test(dados.address) || endereco.length < 8) return "";
+  return endereco;
+}
+function atualizarBotoesContatoAdmin(){
+  const areaWhats = document.getElementById("adm-whatsapp-area");
+  const areaWaze = document.getElementById("adm-waze-area");
+  if(!areaWhats && !areaWaze) return;
+  const dados = {};
+  for(const c of CAMPOS_FICHA){
+    const el = document.getElementById("adm-" + c.id);
+    dados[c.id] = el ? el.value.trim() : "";
+  }
+  if(areaWhats){
+    const numero = telefoneWhatsApp(dados.phone);
+    if(numero){
+      const primeiroNome = (dados.full_name || "").trim().split(/\s+/)[0] || "";
+      const saudacao = primeiroNome
+        ? "Graça e Paz, " + primeiroNome + "! Aqui é da Comunidade Batista Baluarte."
+        : "Graça e Paz! Aqui é da Comunidade Batista Baluarte.";
+      areaWhats.innerHTML = "<a class='btn dourado' target='_blank' rel='noopener' href='https://wa.me/"
+        + numero + "?text=" + encodeURIComponent(saudacao) + "'>Abrir WhatsApp</a>";
+    }else{
+      areaWhats.innerHTML = dados.phone
+        ? "<span class='muted'>Telefone incompleto para abrir o WhatsApp. Confira o DDD e o número.</span>"
+        : "<span class='muted'>Sem telefone cadastrado para abrir o WhatsApp.</span>";
+    }
+  }
+  if(areaWaze){
+    const endereco = enderecoCompletoFicha(dados);
+    if(endereco){
+      areaWaze.innerHTML = "<a class='btn dourado' target='_blank' rel='noopener' href='https://waze.com/ul?q="
+        + encodeURIComponent(endereco) + "&navigate=yes'>Abrir no Waze</a>";
+    }else{
+      areaWaze.innerHTML = dados.address
+        ? "<span class='muted'>Endereço incompleto para o Waze. Confira rua e número.</span>"
+        : "<span class='muted'>Sem endereço cadastrado para abrir no Waze.</span>";
+    }
+  }
 }
 function lerFormFicha(prefixo){
   const dados = {};
@@ -883,6 +950,10 @@ async function carregarMinhaFicha(){
 }
 montarFormFicha($("#form-ficha"), "ficha", "Salvar minha ficha");
 montarFormFicha($("#form-ficha-admin"), "adm", "Salvar ficha do membro");
+["adm-full_name","adm-phone","adm-address","adm-neighborhood","adm-city"].forEach(id => {
+  const el = document.getElementById(id);
+  if(el) el.addEventListener("input", atualizarBotoesContatoAdmin);
+});
 $("#btn-minha-ficha").addEventListener("click", () => {
   document.querySelector("[data-aba='ficha']").click();
   irPara("comunidade");
@@ -999,6 +1070,7 @@ $("#form-ficha-admin").addEventListener("submit", async (e) => {
   $("#titulo-editor-ficha").textContent = "Ficha de " + dados.full_name;
   $("#status-ficha-admin").innerHTML = statusFichaHtml(dados, true);
   renderListaFichasAdmin();
+  atualizarBotoesContatoAdmin();
   $("#adm-msg").textContent = "Ficha salva!";
 });
 $("#btn-exportar-fichas").addEventListener("click", () => {
@@ -1026,7 +1098,8 @@ $("#btn-exportar-fichas").addEventListener("click", () => {
    Avisos e notificacoes sao lidos por todos, inclusive visitantes.
    Publicar, editar, excluir e enviar: somente administradores, e o
    banco confere isso de novo nas regras (migracao-avisos-notificacoes.sql).
-   Promover administrador: somente o administrador principal. */
+   Promover administrador: qualquer administrador, com acesso total
+   para quem for promovido. O principal nao e rebaixado por aqui. */
 let avisosCache = [];
 let notificacoesCache = [];
 let avisoEditando = null;
@@ -1315,10 +1388,12 @@ $("#btn-desativar-notificacoes").addEventListener("click", async () => {
   await atualizarBotaoNotificacoes();
 });
 
-/* Promover e rebaixar administradores: somente o principal */
+/* Promover e rebaixar administradores: qualquer administrador.
+   Quem e promovido tem acesso total. O administrador principal
+   nao aparece com botao e o banco tambem barra o rebaixamento dele. */
 async function carregarMembrosAdmin(){
   const lista = $("#lista-membros-admin");
-  if(!sb || !souSuperAdmin()) return;
+  if(!sb || !souAdmin()) return;
   let consulta = await sb.from("profiles")
     .select("id,name,congregation,is_admin,is_super_admin").order("name");
   if(consulta.error){
@@ -1353,13 +1428,13 @@ async function carregarMembrosAdmin(){
 }
 async function mudarPapelAdmin(memberId, promover){
   const pergunta = promover
-    ? "Promover esta pessoa a administrador? Ela poderá publicar avisos e enviar notificações para todos."
-    : "Rebaixar esta pessoa? Ela deixa de publicar avisos e enviar notificações.";
+    ? "Promover esta pessoa a administrador com acesso total? Ela poderá gerenciar administradores, ver fichas completas com endereço e telefone, publicar avisos e enviar notificações para todos."
+    : "Rebaixar esta pessoa? Ela perde o acesso total de administrador, inclusive fichas completas, avisos e notificações.";
   if(!confirm(pergunta)) return;
   const {error} = await sb.rpc("promover_admin", {p_member: memberId, p_promover: promover});
   $("#admin-membros-msg").textContent = error
     ? "Não foi possível mudar agora. Confira a internet e tente de novo."
-    : promover ? "Administrador promovido!" : "Administrador rebaixado.";
+    : promover ? "Administrador promovido com acesso total!" : "Administrador rebaixado.";
   if(!error) await carregarMembrosAdmin();
 }
 
@@ -1389,7 +1464,7 @@ const INDICE_BUSCA = [
   {titulo:"Instalar na tela inicial", desc:"Ícone próprio no celular", tela:"inicio", termos:"instalar aplicativo tela inicial icone baixar app celular"},
   {titulo:"Publicar aviso", desc:"Área do administrador", tela:"avisos", alvo:"area-publicar-aviso", admin:true, termos:"publicar aviso novo comunicado administracao"},
   {titulo:"Enviar notificação para todos", desc:"Área do administrador", tela:"avisos", alvo:"area-enviar-notificacao", admin:true, termos:"enviar notificacao todos mensagem push administracao"},
-  {titulo:"Administradores", desc:"Promover e rebaixar administradores", tela:"mais", alvo:"area-admin-membros", superAdmin:true, termos:"administrador administradores promover rebaixar adm permissao"},
+  {titulo:"Administradores", desc:"Promover e rebaixar administradores com acesso total", tela:"mais", alvo:"area-admin-membros", admin:true, termos:"administrador administradores promover rebaixar adm permissao"},
   {titulo:"Fichas de membros", desc:"Área do administrador", tela:"mais", alvo:"area-admin-fichas", admin:true, termos:"fichas membros lista exportar csv administracao"}
 ];
 function buscarNoApp(texto){

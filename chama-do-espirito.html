@@ -98,7 +98,7 @@
   .nivel-btn.medio{background:linear-gradient(160deg,#ffc98a,#ef8f3c)}
   .nivel-btn.dificil{background:linear-gradient(160deg,#f7a97e,#d95336);color:#fff6e8}
   .nivel-btn.dificil small{opacity:.92}
-  .inicio-acoes{display:flex;gap:11px;width:100%;margin-top:14px}
+  .inicio-acoes{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:100%;margin-top:14px}
   .inicio-acoes button{flex:1;cursor:pointer;font-family:inherit;font-weight:bold;font-size:16px;
     border-radius:16px;padding:14px 8px;color:var(--creme);
     background:linear-gradient(165deg,rgba(255,248,228,.18),rgba(0,0,0,.32));
@@ -201,6 +201,13 @@
     color:var(--marrom);background:#fffdf4;border:1.5px solid rgba(192,127,30,.7);
     border-radius:999px;padding:9px 14px;outline:none}
   .ranking-nome button{margin:0;padding:9px 16px;font-size:14.5px}
+  .ranking-niveis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 4px}
+  .cartao .ranking-niveis button{margin:0;padding:9px 6px;font-size:14px;width:100%;
+    background:linear-gradient(165deg,#ffe9b0,#e8b44a);color:var(--marrom);border:1.5px solid #c07f1e}
+  .cartao .ranking-niveis button.ativo{background:linear-gradient(165deg,#2e8b64,#14563f);color:var(--creme);border-color:#7fd6ae}
+  .acoes-modal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+  .acoes-modal button{margin-top:6px;padding:12px 10px;font-size:15.5px;width:100%}
+  .acoes-modal .largo{grid-column:1/-1}
   .casa.foco{outline:3px solid #fff3cf;outline-offset:-3px;z-index:2}
   .casa svg.marca-x{width:46%;height:46%;opacity:.62}
   .casa .chama-wrap{display:flex;align-items:center;justify-content:center;width:82%;height:88%;
@@ -351,6 +358,7 @@
   <p class="escada-info">🪜 <b>Fácil é o tabuleiro menor, Difícil é o maior.</b> Dentro de cada dificuldade o tabuleiro cresce um passo: Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. As cores ficam em <b>blocos agrupados</b>, para enxergar bem cada cor.</p>
   <div class="inicio-acoes">
     <button id="btn-continuar" class="continuar">▶ Continuar</button>
+    <button id="btn-ranking-inicio">🏆 Ranking</button>
     <button id="btn-loja-inicio">🛍️ Loja de efeitos</button>
     <button id="btn-como-inicio">? Como jogar</button>
   </div>
@@ -384,6 +392,7 @@
   <button id="btn-desfazer">↩ Desfazer</button>
   <button id="btn-dica">💡 Dica</button>
   <button id="btn-como">? Como jogar</button>
+  <button id="btn-ranking-jogo">🏆 Ranking</button>
   <button id="btn-loja">🛍️ Loja</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -409,8 +418,28 @@
       </div>
     </div>
     <p class="versiculo"><span id="versiculo-texto"></span><b id="versiculo-ref"></b></p>
-    <button id="btn-loja-vitoria" class="secundario">🛍️ Lojinha de efeitos</button>
-    <button id="btn-proxima">Próximo nível →</button>
+    <div class="acoes-modal">
+      <button id="btn-proxima" class="largo">Próximo nível →</button>
+      <button id="btn-ranking-vitoria" class="secundario">🏆 Ver ranking</button>
+      <button id="btn-vitoria-inicio" class="secundario">⌂ Tela inicial</button>
+      <button id="btn-loja-vitoria" class="secundario largo">🛍️ Lojinha de efeitos</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-ranking">
+  <div class="cartao">
+    <div class="icone emoji">🏆</div>
+    <h2 id="ranking-geral-titulo">Ranking</h2>
+    <p class="ranking-criterio">Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o <b>melhor resultado</b> de cada pessoa em cada nível.</p>
+    <div class="ranking-niveis" id="ranking-niveis" aria-label="Escolha o nível do ranking"></div>
+    <div class="ranking-box">
+      <div id="ranking-geral-conteudo"><p class="ranking-aviso">Carregando o ranking…</p></div>
+    </div>
+    <div class="acoes-modal">
+      <button id="btn-fechar-ranking">Voltar</button>
+      <button id="btn-ranking-tela-inicio" class="secundario">⌂ Tela inicial</button>
+    </div>
   </div>
 </div>
 
@@ -423,7 +452,10 @@
     <p class="recarga-info" id="fim-recarga" style="color:var(--vinho)"></p>
     <div class="espera-relogio" id="fim-relogio" style="display:none"></div>
     <button id="btn-tentar">Tentar a mesma fase de novo</button>
-    <button id="btn-fim-inicio" class="secundario">⌂ Início</button>
+    <div class="acoes-modal">
+      <button id="btn-ranking-fim" class="secundario">🏆 Ranking</button>
+      <button id="btn-fim-inicio" class="secundario">⌂ Tela inicial</button>
+    </div>
   </div>
 </div>
 
@@ -452,7 +484,10 @@
       <li>Na <b>lojinha de efeitos</b> 🛍️, troque moedas por chamas especiais, temas e ajudas, antes da próxima partida. Sem dinheiro real.</li>
       <li>Tudo fica salvo no aparelho e o jogo funciona <b>offline</b> depois da primeira abertura.</li>
     </ul>
-    <button id="btn-fechar-como">Entendi, vamos jogar</button>
+    <div class="acoes-modal">
+      <button id="btn-fechar-como">Entendi, vamos jogar</button>
+      <button id="btn-como-inicio-voltar" class="secundario">⌂ Tela inicial</button>
+    </div>
   </div>
 </div>
 
@@ -463,7 +498,10 @@
     <p class="loja-saldo" id="loja-saldo"></p>
     <p style="font-size:14px">Cada chama que sobrar ao vencer vira 1 moeda 🪙<br>A cada 7 dias jogados, um efeito pode vir de graça no bônus 🎁</p>
     <div id="loja-itens"></div>
-    <button id="btn-fechar-loja">Voltar ao jogo</button>
+    <div class="acoes-modal">
+      <button id="btn-fechar-loja">Voltar</button>
+      <button id="btn-loja-tela-inicio" class="secundario">⌂ Tela inicial</button>
+    </div>
   </div>
 </div>
 
@@ -473,7 +511,10 @@
     <h2>Bônus dos 7 dias!</h2>
     <p>Você completou 7 dias jogando. O altar segue aceso! 🔥</p>
     <p class="recompensa" id="bonus-info"></p>
-    <button id="btn-receber-bonus">Receber o bônus</button>
+    <div class="acoes-modal">
+      <button id="btn-receber-bonus">Receber o bônus</button>
+      <button id="btn-bonus-inicio" class="secundario">⌂ Tela inicial</button>
+    </div>
   </div>
 </div>
 
@@ -1016,6 +1057,13 @@ function atualizarPainel(){
     const nivelAtual=progresso.fases[nv]||TRILHAS[nv].nivelInicial,cfg=configNivel(nivelAtual,nv);
     el.textContent='Você está no nível '+nivelAtual+' · tabuleiro '+cfg.n+'×'+cfg.n+' · '+cfg.cores+' cores';
   }
+  const btnContinuar=$('btn-continuar');
+  if(btnContinuar&&typeof jogo!=='undefined'&&jogo){
+    if(progresso.bonusPendente)btnContinuar.textContent='🎁 Receber o bônus';
+    else if(jogo.venceu)btnContinuar.textContent='▶ Próxima fase · nível '+(jogo.fase+1);
+    else if(jogo.encerrada)btnContinuar.textContent='▶ Tentar a mesma fase de novo';
+    else btnContinuar.textContent='▶ Continuar a fase · nível '+jogo.fase+' ('+NIVEIS[jogo.nivel].nome+')';
+  }
   const campoNome=$('nome-inicio');
   if(campoNome&&document.activeElement!==campoNome)campoNome.value=progresso.nomeJogador||'';
   $('ciclo-rotulo-inicio').textContent=progresso.bonusPendente
@@ -1302,13 +1350,24 @@ function destacar(i,j){
 function limparDestaque(){
   tabuleiroEl.querySelectorAll('.destacada,.foco,.mesma-cor').forEach(el=>el.classList.remove('destacada','foco','mesma-cor'));
 }
-/* Navegação entre tela inicial e jogo */
+/* Navegação entre tela inicial e jogo (Junio, 24/12): ao abrir o jogo,
+   pelo aplicativo ou pelo site, a primeira tela e sempre a inicial, com
+   niveis, vidas, moedas, nome e ranking. A fase pendente fica guardada
+   e o botao Continuar volta para ela sem perder nada. */
+let telaAtual='inicio';
+function fecharModais(){
+  document.querySelectorAll('.modal.abre').forEach(m=>m.classList.remove('abre'));
+}
 function mostrarJogo(){
+  telaAtual='jogo';
   $('inicio').classList.add('oculta');
   $('jogo-tela').classList.remove('oculta');
   window.scrollTo(0,0);
 }
 function mostrarInicio(){
+  telaAtual='inicio';
+  fecharModais();
+  salvar();
   atualizarPainel();
   $('jogo-tela').classList.add('oculta');
   $('inicio').classList.remove('oculta');
@@ -1323,9 +1382,16 @@ document.querySelectorAll('[data-nivel-inicio]').forEach(b=>{
   });
 });
 $('btn-continuar').addEventListener('click',()=>{
+  if(progresso.bonusPendente){mostrarBonus();return}
+  if(jogo.venceu){
+    if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return}
+    entrarNaTrilha(jogo.nivel); mostrarJogo(); return;
+  }
   if(jogo.encerrada){mostrarFim();return}
   mostrarJogo();
 });
+$('btn-ranking-inicio').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'inicio'));
+$('btn-ranking-jogo').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'jogo'));
 $('btn-inicio').addEventListener('click',mostrarInicio);
 $('btn-loja-inicio').addEventListener('click',()=>{
   lojaVeioDaVitoria=false;desenharLoja();$('modal-loja').classList.add('abre');
@@ -1390,6 +1456,7 @@ $('btn-receber-bonus').addEventListener('click',()=>{
   salvar(); desenhar();
   mostrarToast('🎁 Bônus recebido! Saldo: 🪙 '+progresso.moedas+' moedas.');
   if(jogo.venceu)novaPartida(jogo.nivel,jogo.fase+1);
+  if(telaAtual==='inicio')atualizarPainel();
 });
 
 
@@ -1448,6 +1515,75 @@ async function buscarPodio(nivel){
     '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=3');
   return linhas.map(l=>({nome:l.nome,tempo:l.tempo_segundos,tentativasPerdidas:l.tentativas_perdidas}));
 }
+async function buscarRanking(nivel){
+  const linhas=await rankingFetch('/rest/v1/chama_ranking?select=jogador_id,nome,tempo_segundos,tentativas_perdidas'+
+    '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=1000');
+  return linhas.map(l=>({jogadorId:l.jogador_id,nome:l.nome,tempo:l.tempo_segundos,
+    tentativasPerdidas:l.tentativas_perdidas}));
+}
+function htmlPodio(podio){
+  const medalhas=['🥇','🥈','🥉'];
+  return '<ol class="podio">'+podio.slice(0,3).map((p,i)=>
+    '<li'+((progresso.jogadorId&&p.jogadorId===progresso.jogadorId)||
+      (progresso.nomeJogador&&p.nome===progresso.nomeJogador)?' class="eu"':'')+'>'+
+    '<span class="medalha">'+medalhas[i]+'</span><span class="quem">'+escaparHtml(p.nome)+'</span>'+
+    '<span class="marca">'+fmtTempo(p.tempo)+' · '+textoTentativasPerdidas(p.tentativasPerdidas)+'</span></li>'
+  ).join('')+'</ol>';
+}
+let rankingNivelAtual=1,rankingVoltarPara='inicio';
+function desenharSeletorRanking(){
+  $('ranking-niveis').innerHTML=[1,2,3,4,5,6].map(nv=>
+    '<button type="button" data-ranking-nivel="'+nv+'"'+
+    (nv===rankingNivelAtual?' class="ativo"':'')+'>Nível '+nv+' · '+(nv+4)+'×'+(nv+4)+'</button>').join('');
+  document.querySelectorAll('[data-ranking-nivel]').forEach(b=>
+    b.addEventListener('click',()=>carregarRankingGeral(+b.dataset.rankingNivel)));
+}
+function abrirRanking(nivel,voltarPara){
+  rankingVoltarPara=voltarPara||telaAtual;
+  $('modal-ranking').classList.add('abre');
+  carregarRankingGeral(nivel||rankingNivelAtual);
+}
+async function carregarRankingGeral(nivel){
+  rankingNivelAtual=Math.min(6,Math.max(1,nivel||1));
+  desenharSeletorRanking();
+  $('ranking-geral-titulo').textContent='🏆 Ranking do nível '+rankingNivelAtual+
+    ' · tabuleiro '+(rankingNivelAtual+4)+'×'+(rankingNivelAtual+4);
+  const caixa=$('ranking-geral-conteudo');
+  const melhor=progresso.melhores[rankingNivelAtual];
+  const meuLocal=melhor?'<p class="ranking-aviso">Seu melhor neste nível: <b>'+fmtTempo(melhor.tempo)+
+    '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas)+'</p>':'';
+  if(!navigator.onLine){
+    caixa.innerHTML='<p class="ranking-aviso">📴 Sem internet agora: o ranking aparece quando a conexão voltar.</p>'+meuLocal;
+    return;
+  }
+  caixa.innerHTML='<p class="ranking-aviso">Carregando o ranking…</p>';
+  try{
+    await enviarPendentesRanking();
+    const lista=await buscarRanking(rankingNivelAtual);
+    let html='';
+    const meuIdx=lista.findIndex(p=>progresso.jogadorId&&p.jogadorId===progresso.jogadorId);
+    if(meuIdx>=0){
+      const pos=posicaoNoRanking(lista[meuIdx],lista);
+      html+='<p class="ranking-posicao">Você está em '+pos+'º lugar de '+lista.length+' neste nível 🏆</p>';
+    }else if(progresso.nomeJogador&&melhor)
+      html+='<p class="ranking-aviso">Seu resultado entra no ranking assim que o envio concluir.</p>';
+    else if(!progresso.nomeJogador)
+      html+='<p class="ranking-aviso">Coloque seu nome na tela inicial para entrar no ranking.</p>';
+    if(lista.length)html+=htmlPodio(lista);
+    else html+='<p class="ranking-aviso">Ainda ninguém no pódio deste nível. Seja o primeiro! 🔥</p>';
+    caixa.innerHTML=html+meuLocal;
+  }catch(e){
+    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Tente de novo daqui a pouco.</p>'+meuLocal;
+  }
+}
+$('btn-fechar-ranking').addEventListener('click',()=>{
+  $('modal-ranking').classList.remove('abre');
+  if(rankingVoltarPara==='vitoria')mostrarVitoria();
+});
+$('btn-ranking-tela-inicio').addEventListener('click',mostrarInicio);
+$('btn-ranking-vitoria').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'vitoria'));
+$('btn-vitoria-inicio').addEventListener('click',mostrarInicio);
+$('btn-ranking-fim').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'fim'));
 let enviandoRanking=false;
 async function enviarPendentesRanking(){
   if(enviandoRanking||!progresso.nomeJogador||!navigator.onLine)return;
@@ -1492,12 +1628,7 @@ async function carregarRankingVitoria(){
     else
       html+='<p class="ranking-aviso">Coloque seu nome para entrar no ranking deste nível 👇</p>';
     if(podio.length){
-      const medalhas=['🥇','🥈','🥉'];
-      html+='<ol class="podio">'+podio.map((p,i)=>
-        '<li'+(progresso.nomeJogador&&p.nome===progresso.nomeJogador?' class="eu"':'')+'>'+
-        '<span class="medalha">'+medalhas[i]+'</span><span class="quem">'+escaparHtml(p.nome)+'</span>'+
-        '<span class="marca">'+fmtTempo(p.tempo)+' · '+textoTentativasPerdidas(p.tentativasPerdidas)+'</span></li>'
-      ).join('')+'</ol>';
+      html+=htmlPodio(podio);
     }else{
       html+='<p class="ranking-aviso">Ainda ninguém no pódio deste nível. Seja o primeiro! 🔥</p>';
     }
@@ -1586,6 +1717,9 @@ $('btn-fechar-loja').addEventListener('click',()=>{
   $('modal-loja').classList.remove('abre');
   if(lojaVeioDaVitoria){lojaVeioDaVitoria=false;mostrarVitoria()}
 });
+$('btn-loja-tela-inicio').addEventListener('click',()=>{lojaVeioDaVitoria=false;mostrarInicio()});
+$('btn-como-inicio-voltar').addEventListener('click',mostrarInicio);
+$('btn-bonus-inicio').addEventListener('click',mostrarInicio);
 function atualizarModalFim(){
   const vidas=vidasDisponiveis(progresso.recargas,Date.now());
   const falta=proximaRecargaEm(progresso.recargas,Date.now());
@@ -1648,10 +1782,11 @@ else if(atalho==='vitoria'){
   mostrarJogo(); mostrarVitoria();
 }
 else if(atalho==='fim'){mostrarJogo();mostrarFim()}
-else if(progresso.bonusPendente)mostrarBonus();
-else if(jogo.venceu){mostrarJogo();mostrarVitoria()}
-else if(jogo.encerrada)mostrarFim();
-else if(!progresso.viuRegras&&atalho!=='inicio')$('modal-como').classList.add('abre');
+else if(atalho==='ranking'){mostrarInicio();abrirRanking(nivelRanking(jogo.n),'inicio')}
+/* Abertura normal (aplicativo ou site): sempre a tela inicial primeiro,
+   mesmo com fase pendente, fase vencida, partida encerrada ou bonus
+   esperando. Nada se perde: o botao Continuar retoma de onde parou. */
+else mostrarInicio();
 </script>
 </body>
 </html>

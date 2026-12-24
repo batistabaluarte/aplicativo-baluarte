@@ -422,7 +422,7 @@
     <div class="coracoes-grandes" id="fim-coracoes"></div>
     <p class="recarga-info" id="fim-recarga" style="color:var(--vinho)"></p>
     <div class="espera-relogio" id="fim-relogio" style="display:none"></div>
-    <button id="btn-tentar">Jogar de novo</button>
+    <button id="btn-tentar">Tentar a mesma fase de novo</button>
     <button id="btn-fim-inicio" class="secundario">⌂ Início</button>
   </div>
 </div>
@@ -445,7 +445,7 @@
     </div>
     <ul>
       <li><b>Um toque</b> numa casa vazia marca <b>✕</b>. <b>Dois toques rápidos</b> na mesma casa acendem a <b>🔥</b> (vale também numa casa que já tem ✕). <b>Um toque onde já tem ✕</b> limpa a casa, e um toque numa chama acesa apaga a chama. Arraste para marcar vários ✕.</li>
-      <li>Você tem <b>5 vidas</b> ❤️. Cada partida usa <b>1 vida</b>, que tem <b>3 tentativas</b> 🔥: acender no lugar errado apaga uma tentativa. Gastou as 3, a <b>partida encerra</b>, o tempo para e você perde aquela vida. Cada vida gasta <b>recarrega em 40 minutos</b>, uma de cada vez. Você tem <b>1 dica</b> por fase.</li>
+      <li>Você tem <b>5 vidas</b> ❤️. Cada partida usa <b>1 vida</b>, que tem <b>3 tentativas</b> 🔥: acender no lugar errado apaga uma tentativa. Gastou as 3, a <b>partida encerra</b>, o tempo para e você perde aquela vida. Ao tentar de novo, a <b>mesma fase</b> volta, com os blocos nos mesmos lugares, para você tentar outra vez naquele tabuleiro. Cada vida gasta <b>recarrega em 40 minutos</b>, uma de cada vez. Você tem <b>1 dica</b> por fase.</li>
       <li>🪜 <b>Fácil é o tabuleiro menor e Difícil é o maior:</b> Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. No fim de cada nível você vê sua <b>posição no ranking</b> daquele tamanho de tabuleiro e os <b>3 primeiros colocados</b> 🏆 (menor tempo primeiro; vale o seu melhor resultado).</li>
       <li>Vencer um nível marca o <b>dia como cumprido</b> 🔥. Cada <b>chama que sobrar</b> vira <b>1 moeda</b> 🪙: venceu com as 3 chamas, ganha 3 moedas; perdeu 1, ganha 2.</li>
       <li>A cada <b>7 dias jogados</b> você ganha um <b>bônus</b> 🎁 com moedas e um efeito.</li>
@@ -725,6 +725,13 @@ if(!progresso.escadaV2){
     progresso.partida.fase=base[progresso.partida.nivel]+Math.max(0,(progresso.partida.fase||1)-1);
   progresso.escadaV2=true;
 }
+/* Fase pendente por dificuldade (Junio, 24/12): cada trilha guarda o
+   seu tabuleiro pendente. Perder, fechar e reabrir, ou trocar de
+   dificuldade e voltar, nao muda os blocos de lugar: a mesma fase
+   continua esperando, ate vencer e avancar. */
+progresso.partidas=(progresso.partidas&&typeof progresso.partidas==='object')?progresso.partidas:{};
+if(progresso.partida&&progresso.partida.nivel&&!progresso.partidas[progresso.partida.nivel])
+  progresso.partidas[progresso.partida.nivel]=progresso.partida;
 /* Ranking por nivel (Junio, 23/12): nome informado uma vez, salvo no
    aparelho e editavel; jogadorId anonimo do aparelho (sem dado pessoal)
    identifica o melhor resultado de cada pessoa em cada nivel. Resultados
@@ -745,10 +752,11 @@ const tabuleiroEl=$('tabuleiro');
 
 function salvar(){
   progresso.partida=jogo?{
-    nivel:jogo.nivel,fase:jogo.fase,solucao:jogo.solucao,regioes:jogo.regioes,
+    nivel:jogo.nivel,fase:jogo.fase,solucao:jogo.solucao,regioes:jogo.regioes,cores:jogo.cores,
     marcas:jogo.marcas,tentativas:jogo.tentativas,tentativasPerdidas:jogo.tentativasPerdidas||0,encerrada:!!jogo.encerrada,dicaUsada:jogo.dicaUsada,segundos:jogo.segundos,
     venceu:!!jogo.venceu,recompensa:jogo.recompensa||null
   }:null;
+  if(jogo)progresso.partidas[jogo.nivel]=progresso.partida;
   try{localStorage.setItem(CHAVE,JSON.stringify(progresso))}catch(e){}
 }
 const MAX_VIDAS=5, RECARGA_MS=40*60*1000, TENTATIVAS_POR_VIDA=3;
@@ -902,28 +910,86 @@ function novaPartida(nivel,fase){
   salvar(); desenhar();
   return true;
 }
-function restaurarPartida(){
-  const p=progresso.partida;
-  if(!p)return false;
+/* Recomeco da mesma fase (Junio, 24/12): ao perder as 3 tentativas e
+   tentar de novo, o tabuleiro volta IDENTICO, mesmas cores, mesmos
+   blocos nos mesmos lugares e mesma solucao. So os X e as chamas do
+   jogador sao limpos, as tentativas voltam a 3 e o tempo recomeca.
+   O tabuleiro so muda ao vencer e avancar, ou ao trocar de
+   dificuldade de proposito (e mesmo assim a fase pendente da outra
+   trilha fica guardada, esperando do mesmo jeito). */
+function limparPartidaParaRecomeco(partida){
+  return {...partida,
+    marcas:Array.from({length:partida.n},()=>Array(partida.n).fill(0)),
+    tentativas:TENTATIVAS_POR_VIDA,tentativasPerdidas:0,encerrada:false,
+    dicaUsada:false,segundos:0,comecou:false,venceu:false,recompensa:null};
+}
+function recomecarMesmaFase(){
+  if(!jogo)return false;
+  if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return false}
+  jogo=limparPartidaParaRecomeco(jogo);
+  historico=[]; ultimoToque=null;
+  salvar(); desenhar();
+  return true;
+}
+function snapshotValido(p){
+  if(!p||!NIVEIS[p.nivel]||!Array.isArray(p.regioes)||!p.regioes.length)return false;
   const n=p.regioes.length;
   /* Correcao de 23/12: partida salva fora da faixa da dificuldade (ex.:
      Facil maior que Dificil) ou com as cores espalhadas demais, da
      versao anterior, nao volta. Comeca partida nova e limpa no nivel
      certo da trilha, sem apagar moedas, dias, colecao nem historico. */
-  const esperado=configNivel(p.fase,p.nivel).n;
+  if(n!==configNivel(p.fase,p.nivel).n)return false;
   const ag=agrupamentoCores(n,p.regioes);
-  if(n!==esperado||ag.isoladas>.22||ag.pedacosPorCor>2.6){
-    progresso.partida=null;
-    return false;
-  }
-  jogo={nivel:p.nivel,fase:p.fase,n,solucao:p.solucao,regioes:p.regioes,cores:coresDasRegioes(n,p.regioes),
-        marcas:p.marcas,tentativas:(p.tentativas!==undefined?p.tentativas:(p.vidas!==undefined?p.vidas:TENTATIVAS_POR_VIDA)),tentativasPerdidas:p.tentativasPerdidas||0,encerrada:!!p.encerrada,dicaUsada:p.dicaUsada,segundos:p.segundos,comecou:p.segundos>0&&!p.encerrada,
+  return ag.isoladas<=.22&&ag.pedacosPorCor<=2.6;
+}
+function restaurarSnapshot(p){
+  const n=p.regioes.length;
+  jogo={nivel:p.nivel,fase:p.fase,n,solucao:[...p.solucao],
+        regioes:p.regioes.map(linha=>[...linha]),
+        cores:(Array.isArray(p.cores)&&p.cores.length===n)?[...p.cores]:coresDasRegioes(n,p.regioes),
+        marcas:p.marcas.map(linha=>[...linha]),
+        tentativas:(p.tentativas!==undefined?p.tentativas:(p.vidas!==undefined?p.vidas:TENTATIVAS_POR_VIDA)),
+        tentativasPerdidas:p.tentativasPerdidas||0,encerrada:!!p.encerrada,
+        dicaUsada:p.dicaUsada,segundos:p.segundos||0,
+        comecou:(p.segundos||0)>0&&!p.encerrada,
         venceu:!!p.venceu,recompensa:p.recompensa||null};
   historico=[];
   registrarNoHistorico(p.nivel,assinaturaTabuleiro(p.regioes,p.solucao,jogo.cores));
+  progresso.nivel=p.nivel;
   salvar();
   desenhar();
   return true;
+}
+function restaurarPartida(){
+  const p=progresso.partida;
+  if(!p)return false;
+  if(!snapshotValido(p)){
+    progresso.partida=null;
+    if(p.nivel&&progresso.partidas[p.nivel]===p)delete progresso.partidas[p.nivel];
+    return false;
+  }
+  return restaurarSnapshot(p);
+}
+/* Entrar numa dificuldade sem trocar a fase pendente dela: se a trilha
+   ja tem tabuleiro esperando (no meio da tentativa ou depois de
+   perder), ele volta do mesmo jeito; encerrada, recomeca a MESMA fase
+   limpa. Tabuleiro novo so depois de vencer, ou na primeira vez. */
+function entrarNaTrilha(nivel){
+  if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return false}
+  if(jogo&&nivel===jogo.nivel){
+    if(jogo.venceu)return novaPartida(nivel,jogo.fase+1);
+    if(jogo.encerrada)return recomecarMesmaFase();
+    return true;
+  }
+  if(jogo)salvar(); /* guarda a fase pendente da trilha atual */
+  const salva=progresso.partidas[nivel];
+  if(salva&&salva.fase===(progresso.fases[nivel]||1)&&snapshotValido(salva)){
+    if(salva.venceu)return novaPartida(nivel,salva.fase+1);
+    restaurarSnapshot(salva);
+    if(jogo.encerrada)return recomecarMesmaFase();
+    return true;
+  }
+  return novaPartida(nivel,progresso.fases[nivel]||1);
 }
 
 /* ============ Contador diário, moedas e bônus ============ */
@@ -1252,8 +1318,7 @@ document.querySelectorAll('[data-nivel-inicio]').forEach(b=>{
   b.addEventListener('click',()=>{
     const nivel=b.dataset.nivelInicio;
     if(vidasDisponiveis(progresso.recargas,Date.now())<=0){mostrarEspera();return}
-    if(nivel!==jogo.nivel||jogo.venceu||jogo.encerrada)
-      novaPartida(nivel,progresso.fases[nivel]||1);
+    entrarNaTrilha(nivel);
     mostrarJogo();
   });
 });
@@ -1288,7 +1353,7 @@ document.querySelectorAll('#niveis button').forEach(b=>{
   b.addEventListener('click',()=>{
     const nivel=b.dataset.nivel;
     if(nivel===jogo.nivel)return;
-    novaPartida(nivel,progresso.fases[nivel]||1);
+    entrarNaTrilha(nivel);
   });
 });
 $('btn-desfazer').addEventListener('click',()=>{
@@ -1535,11 +1600,11 @@ function atualizarModalFim(){
     $('btn-tentar').textContent='Aguardando recarga…';
   }else{
     $('fim-titulo').textContent='Partida encerrada';
-    $('fim-texto').innerHTML='As <b>3 tentativas</b> acabaram, o tempo parou e você perdeu <b>1 vida</b>. Restam <b>'+vidas+' de '+MAX_VIDAS+' vidas</b>. Ao jogar de novo, começa uma partida nova e limpa, sem X nem chamas da anterior.';
+    $('fim-texto').innerHTML='As <b>3 tentativas</b> acabaram, o tempo parou e você perdeu <b>1 vida</b>. Restam <b>'+vidas+' de '+MAX_VIDAS+' vidas</b>. Ao tentar de novo, a <b>mesma fase</b> recomeça, com os blocos nos mesmos lugares, sem X nem chamas da anterior e com o tempo zerado.';
     $('fim-recarga').textContent=falta!==null?textoRecarga():'';
     $('fim-relogio').style.display='none';
     $('btn-tentar').disabled=false;
-    $('btn-tentar').textContent='Jogar de novo';
+    $('btn-tentar').textContent='Tentar a mesma fase de novo';
   }
 }
 function mostrarFim(){atualizarModalFim();$('modal-fim').classList.add('abre')}
@@ -1547,7 +1612,7 @@ function mostrarEspera(){atualizarModalFim();$('modal-fim').classList.add('abre'
 $('btn-tentar').addEventListener('click',()=>{
   if(vidasDisponiveis(progresso.recargas,Date.now())<=0){atualizarModalFim();return}
   $('modal-fim').classList.remove('abre');
-  novaPartida(jogo.nivel,jogo.fase); /* partida nova e limpa, mesmo nivel, tabuleiro novo */
+  recomecarMesmaFase(); /* mesma fase, blocos nos mesmos lugares, so limpa X e chamas */
   mostrarJogo();
 });
 $('btn-fim-inicio').addEventListener('click',()=>{
@@ -1575,7 +1640,7 @@ atualizarPainel();
 enviarPendentesRanking();
 const atalho=location.hash.replace('#','');
 if(atalho==='jogo'||atalho==='facil'||atalho==='medio'||atalho==='dificil'){
-  if(NIVEIS[atalho]&&atalho!==jogo.nivel)novaPartida(atalho,progresso.fases[atalho]||1);
+  if(NIVEIS[atalho]&&atalho!==jogo.nivel)entrarNaTrilha(atalho);
   mostrarJogo();
 }else if(atalho==='loja'){desenharLoja();$('modal-loja').classList.add('abre')}
 else if(atalho==='vitoria'){

@@ -187,14 +187,32 @@
   .ranking-box h3{margin:0 0 4px;color:var(--vinho);font-size:18px;text-align:center}
   .ranking-criterio{font-size:12.5px;opacity:.85;text-align:center;margin:0 0 9px!important;line-height:1.45}
   .ranking-posicao{text-align:center;font-size:17px;font-weight:bold;color:var(--verde2);margin:6px 0!important}
+  /* Ranking claro (Junio, 25/12): primeiro a SUA posicao, bem grande;
+     depois os 3 primeiros colocados, um por linha, com lugar escrito. */
+  .ranking-sua-posicao{text-align:center;background:linear-gradient(165deg,rgba(46,139,100,.22),rgba(46,139,100,.1));
+    border:2px solid rgba(46,139,100,.55);border-radius:16px;padding:12px 10px;margin:4px 0 12px}
+  .ranking-sua-posicao .rotulo{display:block;font-size:12.5px;font-weight:bold;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--verde2)}
+  .ranking-sua-posicao strong{display:block;font-size:26px;line-height:1.2;color:var(--verde2);margin:3px 0}
+  .ranking-sua-posicao .detalhe{display:block;font-size:14px;line-height:1.45}
+  .ranking-sua-posicao.sem-posicao{background:rgba(217,164,65,.14);border-color:rgba(192,127,30,.55)}
+  .ranking-sua-posicao.sem-posicao .rotulo,.ranking-sua-posicao.sem-posicao strong{color:var(--vinho)}
+  .ranking-sua-posicao.sem-posicao strong{font-size:19px}
+  .ranking-top3-titulo{margin:0 0 8px;font-size:16px;color:var(--vinho);text-align:center}
   .podio{list-style:none;margin:0;padding:0}
-  .podio li{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:14.5px;border-radius:12px;
-    background:rgba(217,164,65,.16);margin-bottom:6px}
-  .podio li.eu{background:linear-gradient(165deg,rgba(46,139,100,.3),rgba(46,139,100,.16));
-    outline:1.5px solid rgba(46,139,100,.6)}
-  .podio .medalha{font-size:20px}
+  .podio li{display:flex;align-items:center;gap:9px;padding:10px 11px;font-size:15.5px;border-radius:14px;
+    background:rgba(217,164,65,.18);margin-bottom:7px}
+  .podio li.eu{background:linear-gradient(165deg,rgba(46,139,100,.34),rgba(46,139,100,.18));
+    outline:2px solid rgba(46,139,100,.7)}
+  .podio li.vago{opacity:.65;background:rgba(217,164,65,.08)}
+  .podio .medalha{font-size:24px;line-height:1}
+  .podio .lugar{font-weight:bold;white-space:nowrap;color:var(--vinho)}
   .podio .quem{flex:1;min-width:0;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .podio .marca{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .podio .quem .voce{background:var(--verde2);color:#fff;border-radius:999px;padding:1px 8px;
+    font-size:12px;margin-left:6px;vertical-align:2px}
+  .podio .marca{font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}
+  .podio .marca small{display:block;font-size:12px;opacity:.85}
+  .ranking-escolha{font-size:14px;font-weight:bold;text-align:center;margin:10px 0 0!important;color:var(--vinho)}
   .ranking-aviso{font-size:13.5px;text-align:center;margin:6px 0!important;opacity:.9}
   .ranking-nome{display:flex;gap:8px;margin-top:10px}
   .ranking-nome input{flex:1;min-width:0;font-family:inherit;font-size:15px;font-weight:bold;
@@ -432,6 +450,7 @@
     <div class="icone emoji">🏆</div>
     <h2 id="ranking-geral-titulo">Ranking</h2>
     <p class="ranking-criterio">Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o <b>melhor resultado</b> de cada pessoa em cada nível.</p>
+    <p class="ranking-escolha">Escolha o nível para ver sua posição e os 3 primeiros:</p>
     <div class="ranking-niveis" id="ranking-niveis" aria-label="Escolha o nível do ranking"></div>
     <div class="ranking-box">
       <div id="ranking-geral-conteudo"><p class="ranking-aviso">Carregando o ranking…</p></div>
@@ -1161,7 +1180,7 @@ function mostrarVitoria(){
   $('btn-proxima').textContent=progresso.bonusPendente?'Abrir o baú do bônus 🎁':'Próximo nível →';
   $('versiculo-texto').textContent=v.t;
   $('versiculo-ref').textContent=v.r;
-  $('ranking-titulo').textContent='🏆 Ranking do nível '+nivelRanking(jogo.n)+' · tabuleiro '+jogo.n+'×'+jogo.n;
+  $('ranking-titulo').textContent='🏆 Ranking do Nível '+nivelRanking(jogo.n)+' ('+jogo.n+'×'+jogo.n+')';
   $('modal-vitoria').classList.add('abre');
   celebrar($('modal-vitoria').querySelector('.cartao'));
   carregarRankingVitoria();
@@ -1510,25 +1529,80 @@ async function enviarResultado(resultado){
   });
   return Array.isArray(dados)?dados[0]:dados; /* {posicao,total,melhor_tempo,...} */
 }
-async function buscarPodio(nivel){
-  const linhas=await rankingFetch('/rest/v1/chama_ranking?select=nome,tempo_segundos,tentativas_perdidas'+
-    '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=3');
-  return linhas.map(l=>({nome:l.nome,tempo:l.tempo_segundos,tentativasPerdidas:l.tentativas_perdidas}));
-}
 async function buscarRanking(nivel){
   const linhas=await rankingFetch('/rest/v1/chama_ranking?select=jogador_id,nome,tempo_segundos,tentativas_perdidas'+
     '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=1000');
   return linhas.map(l=>({jogadorId:l.jogador_id,nome:l.nome,tempo:l.tempo_segundos,
     tentativasPerdidas:l.tentativas_perdidas}));
 }
+function ehEuNoRanking(p){
+  return !!((progresso.jogadorId&&p.jogadorId===progresso.jogadorId)||
+    (!p.jogadorId&&progresso.nomeJogador&&p.nome===progresso.nomeJogador));
+}
 function htmlPodio(podio){
+  /* Os 3 primeiros, um por linha, com o lugar escrito por extenso.
+     Lugar ainda sem jogador aparece como vago, para nao confundir. */
   const medalhas=['🥇','🥈','🥉'];
-  return '<ol class="podio">'+podio.slice(0,3).map((p,i)=>
-    '<li'+((progresso.jogadorId&&p.jogadorId===progresso.jogadorId)||
-      (progresso.nomeJogador&&p.nome===progresso.nomeJogador)?' class="eu"':'')+'>'+
-    '<span class="medalha">'+medalhas[i]+'</span><span class="quem">'+escaparHtml(p.nome)+'</span>'+
-    '<span class="marca">'+fmtTempo(p.tempo)+' · '+textoTentativasPerdidas(p.tentativasPerdidas)+'</span></li>'
-  ).join('')+'</ol>';
+  let html='<h4 class="ranking-top3-titulo">🏆 Os 3 primeiros colocados deste nível</h4><ol class="podio">';
+  for(let i=0;i<3;i++){
+    const p=podio[i];
+    if(!p){
+      html+='<li class="vago"><span class="medalha">'+medalhas[i]+'</span>'+
+        '<span class="lugar">'+(i+1)+'º lugar</span>'+
+        '<span class="quem">ainda vago</span></li>';
+      continue;
+    }
+    const eu=ehEuNoRanking(p);
+    html+='<li'+(eu?' class="eu"':'')+'><span class="medalha">'+medalhas[i]+'</span>'+
+      '<span class="lugar">'+(i+1)+'º lugar</span>'+
+      '<span class="quem">'+escaparHtml(p.nome)+(eu?'<span class="voce">você</span>':'')+'</span>'+
+      '<span class="marca"><b>'+fmtTempo(p.tempo)+'</b><small>'+
+      textoTentativasPerdidas(p.tentativasPerdidas)+'</small></span></li>';
+  }
+  return html+'</ol>';
+}
+function htmlRankingClaro(nivel,lista,aviso){
+  /* Apresentacao unica e obvia (Junio, 25/12), na vitoria e na tela
+     de ranking: 1) SUA posicao neste nivel, bem grande; 2) os 3
+     primeiros colocados deste nivel. lista=null quando nao carregou
+     (offline/erro): ai mostra o aviso e o melhor resultado guardado. */
+  const tamanho=nivel+4;
+  const melhor=progresso.melhores[nivel];
+  const detalheMelhor=melhor?'Seu melhor tempo neste nível: <b>'+fmtTempo(melhor.tempo)+
+    '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas):'';
+  let posicao='';
+  if(lista){
+    const meu=lista.find(p=>ehEuNoRanking(p)&&p.jogadorId===progresso.jogadorId)||
+      lista.find(p=>ehEuNoRanking(p));
+    if(meu){
+      const pos=posicaoNoRanking(meu,lista);
+      posicao='<div class="ranking-sua-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você está em '+pos+'º lugar</strong>'+
+        '<span class="detalhe">de '+lista.length+(lista.length===1?' jogador':' jogadores')+
+        ' no Nível '+nivel+' ('+tamanho+'×'+tamanho+')<br>Seu melhor tempo: <b>'+
+        fmtTempo(meu.tempo)+'</b> · '+textoTentativasPerdidas(meu.tentativasPerdidas)+'</span></div>';
+    }else if(!progresso.nomeJogador){
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você ainda não está no ranking</strong>'+
+        '<span class="detalhe">Coloque seu nome para entrar no ranking e ver sua posição aqui.'+
+        (detalheMelhor?'<br>'+detalheMelhor:'')+'</span></div>';
+    }else if(melhor){
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Seu resultado está a caminho</strong>'+
+        '<span class="detalhe">Ele entra no ranking assim que o envio concluir, e sua posição aparece aqui.'+
+        '<br>'+detalheMelhor+'</span></div>';
+    }else{
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você ainda não tem resultado neste nível</strong>'+
+        '<span class="detalhe">Vença uma fase do Nível '+nivel+' ('+tamanho+'×'+tamanho+
+        ') para entrar neste ranking e ver sua posição aqui.</span></div>';
+    }
+    return posicao+htmlPodio(lista);
+  }
+  posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+    '<strong>'+(aviso||'Ranking indisponível agora')+'</strong>'+
+    (detalheMelhor?'<span class="detalhe">'+detalheMelhor+'</span>':'')+'</div>';
+  return posicao;
 }
 let rankingNivelAtual=1,rankingVoltarPara='inicio';
 function desenharSeletorRanking(){
@@ -1546,34 +1620,22 @@ function abrirRanking(nivel,voltarPara){
 async function carregarRankingGeral(nivel){
   rankingNivelAtual=Math.min(6,Math.max(1,nivel||1));
   desenharSeletorRanking();
-  $('ranking-geral-titulo').textContent='🏆 Ranking do nível '+rankingNivelAtual+
-    ' · tabuleiro '+(rankingNivelAtual+4)+'×'+(rankingNivelAtual+4);
+  $('ranking-geral-titulo').textContent='🏆 Ranking do Nível '+rankingNivelAtual+
+    ' ('+(rankingNivelAtual+4)+'×'+(rankingNivelAtual+4)+')';
   const caixa=$('ranking-geral-conteudo');
-  const melhor=progresso.melhores[rankingNivelAtual];
-  const meuLocal=melhor?'<p class="ranking-aviso">Seu melhor neste nível: <b>'+fmtTempo(melhor.tempo)+
-    '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas)+'</p>':'';
   if(!navigator.onLine){
-    caixa.innerHTML='<p class="ranking-aviso">📴 Sem internet agora: o ranking aparece quando a conexão voltar.</p>'+meuLocal;
+    caixa.innerHTML=htmlRankingClaro(rankingNivelAtual,null,
+      '📴 Sem internet agora: sua posição e os 3 primeiros aparecem quando a conexão voltar.');
     return;
   }
-  caixa.innerHTML='<p class="ranking-aviso">Carregando o ranking…</p>';
+  caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros…</p>';
   try{
     await enviarPendentesRanking();
     const lista=await buscarRanking(rankingNivelAtual);
-    let html='';
-    const meuIdx=lista.findIndex(p=>progresso.jogadorId&&p.jogadorId===progresso.jogadorId);
-    if(meuIdx>=0){
-      const pos=posicaoNoRanking(lista[meuIdx],lista);
-      html+='<p class="ranking-posicao">Você está em '+pos+'º lugar de '+lista.length+' neste nível 🏆</p>';
-    }else if(progresso.nomeJogador&&melhor)
-      html+='<p class="ranking-aviso">Seu resultado entra no ranking assim que o envio concluir.</p>';
-    else if(!progresso.nomeJogador)
-      html+='<p class="ranking-aviso">Coloque seu nome na tela inicial para entrar no ranking.</p>';
-    if(lista.length)html+=htmlPodio(lista);
-    else html+='<p class="ranking-aviso">Ainda ninguém no pódio deste nível. Seja o primeiro! 🔥</p>';
-    caixa.innerHTML=html+meuLocal;
+    caixa.innerHTML=htmlRankingClaro(rankingNivelAtual,lista);
   }catch(e){
-    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Tente de novo daqui a pouco.</p>'+meuLocal;
+    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Tente de novo daqui a pouco.</p>'+
+      htmlRankingClaro(rankingNivelAtual,null,'Sua posição aparece assim que o ranking carregar.');
   }
 }
 $('btn-fechar-ranking').addEventListener('click',()=>{
@@ -1608,33 +1670,19 @@ async function carregarRankingVitoria(){
   const nivel=nivelRanking(jogo.n),caixa=$('ranking-conteudo');
   const linhaNome=$('ranking-nome-linha');
   linhaNome.style.display=progresso.nomeJogador?'none':'flex';
-  const melhor=progresso.melhores[nivel];
-  const meuLocal=melhor?'<p class="ranking-aviso">Seu melhor neste nível: <b>'+fmtTempo(melhor.tempo)+
-    '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas)+'</p>':'';
   if(!navigator.onLine){
-    caixa.innerHTML='<p class="ranking-aviso">📴 Sem internet agora: seu resultado ficou guardado e entra no ranking quando a conexão voltar.</p>'+meuLocal;
+    caixa.innerHTML=htmlRankingClaro(nivel,null,
+      '📴 Sem internet agora: seu resultado ficou guardado e sua posição aparece quando a conexão voltar.');
     return;
   }
-  caixa.innerHTML='<p class="ranking-aviso">Carregando o ranking…</p>';
+  caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros…</p>';
   try{
     await enviarPendentesRanking();
-    const podio=await buscarPodio(nivel);
-    let html='';
-    if(progresso.nomeJogador&&jogo.rankingPosicao)
-      html+='<p class="ranking-posicao">Você está em '+jogo.rankingPosicao+'º lugar'+
-        (jogo.rankingTotal?' de '+jogo.rankingTotal+' neste nível':'')+' 🏆</p>';
-    else if(progresso.nomeJogador)
-      html+='<p class="ranking-aviso">Resultado guardado; sua posição aparece assim que o ranking responder.</p>';
-    else
-      html+='<p class="ranking-aviso">Coloque seu nome para entrar no ranking deste nível 👇</p>';
-    if(podio.length){
-      html+=htmlPodio(podio);
-    }else{
-      html+='<p class="ranking-aviso">Ainda ninguém no pódio deste nível. Seja o primeiro! 🔥</p>';
-    }
-    caixa.innerHTML=html+meuLocal;
+    const lista=await buscarRanking(nivel);
+    caixa.innerHTML=htmlRankingClaro(nivel,lista);
   }catch(e){
-    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Seu resultado ficou guardado e será enviado depois.</p>'+meuLocal;
+    caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Seu resultado ficou guardado e será enviado depois.</p>'+
+      htmlRankingClaro(nivel,null,'Sua posição aparece assim que o ranking carregar.');
   }
 }
 function salvarNomeJogador(valor){

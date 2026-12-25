@@ -223,6 +223,24 @@
   .cartao .ranking-niveis button{margin:0;padding:9px 6px;font-size:14px;width:100%;
     background:linear-gradient(165deg,#ffe9b0,#e8b44a);color:var(--marrom);border:1.5px solid #c07f1e}
   .cartao .ranking-niveis button.ativo{background:linear-gradient(165deg,#2e8b64,#14563f);color:var(--creme);border-color:#7fd6ae}
+  /* Dois rankings separados (Junio, 25/12): o da FASE e o do NIVEL */
+  .ranking-abas{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 2px}
+  .cartao .ranking-abas button{margin:0;padding:11px 6px;font-size:14.5px;width:100%;
+    background:linear-gradient(165deg,#ffe9b0,#e8b44a);color:var(--marrom);border:1.5px solid #c07f1e}
+  .cartao .ranking-abas button.ativo{background:linear-gradient(165deg,#2e8b64,#14563f);color:var(--creme);border-color:#7fd6ae}
+  .ranking-trilhas{grid-template-columns:1fr 1fr 1fr}
+  .ranking-lista-titulo{margin:12px 0 6px;font-size:14.5px;color:var(--vinho);text-align:center}
+  .ranking-lista{list-style:none;margin:0;padding:0}
+  .ranking-lista li{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px;
+    border-radius:10px;background:rgba(217,164,65,.12);margin-bottom:4px}
+  .ranking-lista li.eu{background:linear-gradient(165deg,rgba(46,139,100,.34),rgba(46,139,100,.18));
+    outline:2px solid rgba(46,139,100,.7)}
+  .ranking-lista .pos{font-weight:bold;color:var(--vinho);white-space:nowrap}
+  .ranking-lista .quem{flex:1;min-width:0;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ranking-lista .quem .voce{background:var(--verde2);color:#fff;border-radius:999px;padding:1px 8px;
+    font-size:12px;margin-left:6px;vertical-align:2px}
+  .ranking-lista .marca{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .ranking-nivel-btn{display:block;width:100%;margin-top:10px;padding:11px 8px;font-size:14.5px}
   .acoes-modal{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
   .acoes-modal button{margin-top:6px;padding:12px 10px;font-size:15.5px;width:100%}
   .acoes-modal .largo{grid-column:1/-1}
@@ -427,13 +445,14 @@
     <p id="vitoria-info"></p>
     <p class="recompensa" id="vitoria-recompensa"></p>
     <div class="ranking-box" id="ranking-box">
-      <h3 id="ranking-titulo">🏆 Ranking do nível</h3>
-      <p class="ranking-criterio">Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o seu <b>melhor resultado</b> neste nível.</p>
+      <h3 id="ranking-titulo">🏆 Ranking desta fase</h3>
+      <p class="ranking-criterio" id="ranking-criterio-vitoria">Só entra quem venceu <b>esta mesma fase</b>. Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o seu <b>melhor resultado</b> nesta fase.</p>
       <div id="ranking-conteudo"><p class="ranking-aviso">Carregando o ranking…</p></div>
       <div class="ranking-nome" id="ranking-nome-linha" style="display:none">
         <input id="nome-vitoria" type="text" maxlength="30" placeholder="Seu nome para o ranking" autocomplete="name">
         <button id="btn-nome-vitoria" type="button">Entrar</button>
       </div>
+      <button id="btn-ranking-nivel-vitoria" type="button" class="secundario ranking-nivel-btn">📈 Ranking do nível: em que fase cada um está</button>
     </div>
     <p class="versiculo"><span id="versiculo-texto"></span><b id="versiculo-ref"></b></p>
     <div class="acoes-modal">
@@ -449,9 +468,13 @@
   <div class="cartao">
     <div class="icone emoji">🏆</div>
     <h2 id="ranking-geral-titulo">Ranking</h2>
-    <p class="ranking-criterio">Menor tempo primeiro; no empate, menos tentativas perdidas. Vale o <b>melhor resultado</b> de cada pessoa em cada nível.</p>
-    <p class="ranking-escolha">Escolha o nível para ver sua posição e os 3 primeiros:</p>
-    <div class="ranking-niveis" id="ranking-niveis" aria-label="Escolha o nível do ranking"></div>
+    <div class="ranking-abas" role="tablist" aria-label="Tipo de ranking">
+      <button type="button" id="aba-ranking-fase">🏆 Ranking desta fase</button>
+      <button type="button" id="aba-ranking-nivel">📈 Ranking do nível</button>
+    </div>
+    <p class="ranking-criterio" id="ranking-geral-criterio"></p>
+    <p class="ranking-escolha" id="ranking-geral-escolha"></p>
+    <div class="ranking-niveis ranking-trilhas" id="ranking-niveis" aria-label="Escolha a dificuldade do ranking do nível"></div>
     <div class="ranking-box">
       <div id="ranking-geral-conteudo"><p class="ranking-aviso">Carregando o ranking…</p></div>
     </div>
@@ -497,7 +520,7 @@
     <ul>
       <li><b>Um toque</b> numa casa vazia marca <b>✕</b>. <b>Dois toques rápidos</b> na mesma casa acendem a <b>🔥</b> (vale também numa casa que já tem ✕). <b>Um toque onde já tem ✕</b> limpa a casa, e um toque numa chama acesa apaga a chama. Arraste para marcar vários ✕.</li>
       <li>Você tem <b>5 vidas</b> ❤️. Cada partida usa <b>1 vida</b>, que tem <b>3 tentativas</b> 🔥: acender no lugar errado apaga uma tentativa. Gastou as 3, a <b>partida encerra</b>, o tempo para e você perde aquela vida. Ao tentar de novo, a <b>mesma fase</b> volta, com os blocos nos mesmos lugares, para você tentar outra vez naquele tabuleiro. Cada vida gasta <b>recarrega em 40 minutos</b>, uma de cada vez. Você tem <b>1 dica</b> por fase.</li>
-      <li>🪜 <b>Fácil é o tabuleiro menor e Difícil é o maior:</b> Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. No fim de cada nível você vê sua <b>posição no ranking</b> daquele tamanho de tabuleiro e os <b>3 primeiros colocados</b> 🏆 (menor tempo primeiro; vale o seu melhor resultado).</li>
+      <li>🪜 <b>Fácil é o tabuleiro menor e Difícil é o maior:</b> Fácil 5×5 → 6×6, Médio 7×7 → 8×8, Difícil 9×9 → 10×10. <b>Cada fase tem seu ranking</b> 🏆: ao vencer, você vê sua posição <b>naquela fase</b> e os <b>3 primeiros colocados dela</b> (menor tempo primeiro; vale o seu melhor resultado na fase). Separado dele, o <b>ranking do nível</b> 📈 mostra <b>em que fase cada jogador está</b> em cada dificuldade.</li>
       <li>Vencer um nível marca o <b>dia como cumprido</b> 🔥. Cada <b>chama que sobrar</b> vira <b>1 moeda</b> 🪙: venceu com as 3 chamas, ganha 3 moedas; perdeu 1, ganha 2.</li>
       <li>A cada <b>7 dias jogados</b> você ganha um <b>bônus</b> 🎁 com moedas e um efeito.</li>
       <li>Na <b>lojinha de efeitos</b> 🛍️, troque moedas por chamas especiais, temas e ajudas, antes da próxima partida. Sem dinheiro real.</li>
@@ -792,16 +815,31 @@ if(!progresso.escadaV2){
 progresso.partidas=(progresso.partidas&&typeof progresso.partidas==='object')?progresso.partidas:{};
 if(progresso.partida&&progresso.partida.nivel&&!progresso.partidas[progresso.partida.nivel])
   progresso.partidas[progresso.partida.nivel]=progresso.partida;
-/* Ranking por nivel (Junio, 23/12): nome informado uma vez, salvo no
-   aparelho e editavel; jogadorId anonimo do aparelho (sem dado pessoal)
-   identifica o melhor resultado de cada pessoa em cada nivel. Resultados
-   concluidos offline ficam na fila e sao enviados quando a internet volta. */
+/* Rankings (Junio, 23 e 25/12): nome informado uma vez, salvo no
+   aparelho e editavel; jogadorId anonimo do aparelho (sem dado pessoal).
+   Sao DOIS rankings separados: o DESTA FASE (quem venceu o mesmo
+   tabuleiro, por menor tempo) e o DO NIVEL (em que fase cada jogador
+   esta em cada dificuldade). Resultados concluidos offline ficam na
+   fila e sao enviados quando a internet volta. */
 progresso.nomeJogador=typeof progresso.nomeJogador==='string'?progresso.nomeJogador:'';
 if(!progresso.jogadorId)
   progresso.jogadorId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
     'jog-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 progresso.rankingPendentes=Array.isArray(progresso.rankingPendentes)?progresso.rankingPendentes:[];
-progresso.melhores=progresso.melhores||{}; /* {nivel:{tempo,tentativasPerdidas}} melhor local */
+progresso.melhores=progresso.melhores||{}; /* legado: melhor por tamanho, nao usado nas telas novas */
+progresso.melhoresFase=(progresso.melhoresFase&&typeof progresso.melhoresFase==='object')?progresso.melhoresFase:{};
+progresso.ultimaFase=(progresso.ultimaFase&&progresso.ultimaFase.faseId)?progresso.ultimaFase:null;
+/* Fila antiga (resultado por tamanho, sem fase): vira progresso minimo
+   do nivel, sem inventar fase nenhuma para o ranking da fase. */
+progresso.rankingPendentes=progresso.rankingPendentes.map(item=>{
+  if(item&&item.tipo)return item;
+  if(item&&item.nivel>=1&&item.nivel<=6){
+    const trilha=item.nivel<=2?'facil':item.nivel<=4?'medio':'dificil';
+    return{tipo:'progresso',trilha,faseAtual:item.nivel+1,
+      fasesVencidas:item.nivel+1-TRILHAS[trilha].nivelInicial};
+  }
+  return null;
+}).filter(Boolean);
 
 let jogo=null; /* {nivel,fase,n,solucao,regioes,cores,marcas,tentativas,encerrada,dicaUsada,segundos,comecou} */
 let historico=[];
@@ -963,6 +1001,7 @@ function novaPartida(nivel,fase){
   if(!escolha)return false;
   const tab=escolha.tab;
   registrarNoHistorico(nivel,escolha.assinatura);
+  progresso.ultimaFase={trilha:nivel,fase,tamanho:n,faseId:faseIdTabuleiro(tab.regioes,tab.solucao)};
   jogo={nivel,fase,n,solucao:tab.solucao,regioes:tab.regioes,cores:escolha.cores,
         marcas:Array.from({length:n},()=>Array(n).fill(0)),tentativas:TENTATIVAS_POR_VIDA,tentativasPerdidas:0,encerrada:false,dicaUsada:false,segundos:0,comecou:false,venceu:false,recompensa:null};
   historico=[];
@@ -1015,6 +1054,7 @@ function restaurarSnapshot(p){
         venceu:!!p.venceu,recompensa:p.recompensa||null};
   historico=[];
   registrarNoHistorico(p.nivel,assinaturaTabuleiro(p.regioes,p.solucao,jogo.cores));
+  progresso.ultimaFase={trilha:p.nivel,fase:p.fase,tamanho:n,faseId:faseIdTabuleiro(p.regioes,p.solucao)};
   progresso.nivel=p.nivel;
   salvar();
   desenhar();
@@ -1180,7 +1220,10 @@ function mostrarVitoria(){
   $('btn-proxima').textContent=progresso.bonusPendente?'Abrir o baú do bônus 🎁':'Próximo nível →';
   $('versiculo-texto').textContent=v.t;
   $('versiculo-ref').textContent=v.r;
-  $('ranking-titulo').textContent='🏆 Ranking do Nível '+nivelRanking(jogo.n)+' ('+jogo.n+'×'+jogo.n+')';
+  $('ranking-titulo').textContent='🏆 Ranking desta fase';
+  $('ranking-criterio-vitoria').innerHTML='Fase '+jogo.fase+' do '+NIVEIS[jogo.nivel].nome+
+    ' ('+jogo.n+'×'+jogo.n+'). Só entra quem venceu <b>esta mesma fase</b>. Menor tempo primeiro; '+
+    'no empate, menos tentativas perdidas. Vale o seu <b>melhor resultado</b> nesta fase.';
   $('modal-vitoria').classList.add('abre');
   celebrar($('modal-vitoria').querySelector('.cartao'));
   carregarRankingVitoria();
@@ -1195,13 +1238,21 @@ function verificarVitoria(){
   const ganhas=Math.max(0,jogo.tentativas);
   progresso.moedas+=ganhas;
   jogo.recompensa={moedas:ganhas,diaNovo};
-  /* Ranking do nivel: guarda o melhor resultado local e enfileira o envio
-     (vai na hora se tiver nome e internet; offline, espera na fila). */
-  const resultado={nivel:nivelRanking(jogo.n),tempo:jogo.segundos,tentativasPerdidas:jogo.tentativasPerdidas||0};
-  const melhorAntigo=progresso.melhores[resultado.nivel];
+  /* Ranking desta fase + ranking do nivel (Junio, 25/12): guarda o
+     melhor resultado local NESTA fase e enfileira os dois envios
+     (vao na hora se tiver nome e internet; offline, esperam na fila). */
+  const resultado={tipo:'fase',trilha:jogo.nivel,fase:jogo.fase,tamanho:jogo.n,
+    faseId:faseIdDoJogo(jogo),tempo:jogo.segundos,
+    tentativasPerdidas:jogo.tentativasPerdidas||0};
+  const melhorAntigo=progresso.melhoresFase[resultado.faseId];
   if(!melhorAntigo||compararResultados(resultado,melhorAntigo)<0)
-    progresso.melhores[resultado.nivel]={tempo:resultado.tempo,tentativasPerdidas:resultado.tentativasPerdidas};
+    progresso.melhoresFase[resultado.faseId]={trilha:resultado.trilha,fase:resultado.fase,
+      tamanho:resultado.tamanho,faseId:resultado.faseId,tempo:resultado.tempo,
+      tentativasPerdidas:resultado.tentativasPerdidas};
+  progresso.ultimaFase={trilha:jogo.nivel,fase:jogo.fase,tamanho:jogo.n,faseId:resultado.faseId};
   enfileirarResultado(resultado);
+  enfileirarResultado({tipo:'progresso',trilha:jogo.nivel,faseAtual:jogo.fase+1,
+    fasesVencidas:Math.max(0,jogo.fase+1-TRILHAS[jogo.nivel].nivelInicial)});
   /* Completou 7 dias jogados: bônus esperando no baú */
   if(!progresso.bonusPendente&&totalDias()-progresso.ciclosResgatados*7>=7){
     const trancados=CATALOGO.filter(i=>(i.tipo==='chama'||i.tipo==='tema')&&i.preco>0&&
@@ -1409,8 +1460,8 @@ $('btn-continuar').addEventListener('click',()=>{
   if(jogo.encerrada){mostrarFim();return}
   mostrarJogo();
 });
-$('btn-ranking-inicio').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'inicio'));
-$('btn-ranking-jogo').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'jogo'));
+$('btn-ranking-inicio').addEventListener('click',()=>abrirRanking('fase','inicio'));
+$('btn-ranking-jogo').addEventListener('click',()=>abrirRanking('fase','jogo'));
 $('btn-inicio').addEventListener('click',mostrarInicio);
 $('btn-loja-inicio').addEventListener('click',()=>{
   lojaVeioDaVitoria=false;desenharLoja();$('modal-loja').classList.add('abre');
@@ -1506,12 +1557,69 @@ function nomeValido(nome){
 function escaparHtml(t){
   return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function enfileirarResultado(resultado){
+/* ============ Rankings: o da fase e o do nível (Junio, 25/12) ============
+   "Ranking não é quem está mais longe no nível. Cada fase tem seu
+   Ranking. E o Ranking de nível mostra em que fase cada jogador está."
+   - Ranking desta fase: só quem venceu o MESMO tabuleiro (fase_id é um
+     código gerado do desenho do tabuleiro, sem revelar a solução).
+     Menor tempo primeiro; empate, menos tentativas perdidas; vale o
+     melhor resultado de cada pessoa naquela fase.
+   - Ranking do nível: por dificuldade, em que fase cada jogador está,
+     ordenado por quem está mais avançado. */
+function hashFase(texto,semente){
+  /* cyrb53: código curto e estável do tabuleiro */
+  let h1=0xdeadbeef^semente,h2=0x41c6ce57^semente;
+  for(let i=0;i<texto.length;i++){
+    const ch=texto.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);
+    h2=Math.imul(h2^ch,1597334677);
+  }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+}
+function faseIdTabuleiro(regioes,solucao){
+  /* Identidade da fase: desenho dos blocos + solução (sem as cores do
+     tema, para o mesmo tabuleiro contar igual com qualquer tema).
+     Vai só o código, nunca o desenho nem a solução. */
+  const puzzle=assinaturaTabuleiro(regioes,solucao,null).split('|').slice(0,2).join('|');
+  return 'fase-'+hashFase(puzzle,1)+hashFase(puzzle,2);
+}
+function faseIdDoJogo(j){return faseIdTabuleiro(j.regioes,j.solucao)}
+function infoFaseAtual(){
+  if(jogo)return{trilha:jogo.nivel,fase:jogo.fase,tamanho:jogo.n,faseId:faseIdDoJogo(jogo)};
+  return progresso.ultimaFase||null;
+}
+function progressoDaTrilha(trilha){
+  let faseAtual=progresso.fases[trilha]||TRILHAS[trilha].nivelInicial;
+  if(jogo&&jogo.nivel===trilha&&jogo.venceu)faseAtual=Math.max(faseAtual,jogo.fase+1);
+  return{tipo:'progresso',trilha,faseAtual,
+    fasesVencidas:Math.max(0,faseAtual-TRILHAS[trilha].nivelInicial)};
+}
+function enfileirarProgressos(){
+  /* Atualiza o ranking do nível com a fase atual de cada dificuldade
+     que a pessoa já jogou (progresso só anda para a frente no servidor). */
+  for(const trilha of Object.keys(TRILHAS)){
+    const item=progressoDaTrilha(trilha);
+    if(item.fasesVencidas>0||progresso.partidas[trilha]||(jogo&&jogo.nivel===trilha))
+      enfileirarResultado(item);
+  }
+}
+function enfileirarResultado(item){
   const fila=progresso.rankingPendentes;
-  const idx=fila.findIndex(r=>r.nivel===resultado.nivel);
-  if(idx>=0){ if(compararResultados(resultado,fila[idx])<0)fila[idx]=resultado; }
-  else fila.push(resultado);
-  if(fila.length>60)fila.splice(0,fila.length-60);
+  if(item.tipo==='fase'){
+    const idx=fila.findIndex(r=>r.tipo==='fase'&&r.faseId===item.faseId);
+    if(idx>=0){ if(compararResultados(item,fila[idx])<0)fila[idx]=item; }
+    else fila.push(item);
+  }else{
+    const idx=fila.findIndex(r=>r.tipo==='progresso'&&r.trilha===item.trilha);
+    if(idx>=0){
+      if(item.faseAtual>fila[idx].faseAtual||
+         (item.faseAtual===fila[idx].faseAtual&&item.fasesVencidas>fila[idx].fasesVencidas))
+        fila[idx]=item;
+    }else fila.push(item);
+  }
+  if(fila.length>120)fila.splice(0,fila.length-120);
 }
 async function rankingFetch(caminho,opcoes){
   const headers={apikey:RANKING_CONFIG.anonKey,
@@ -1520,32 +1628,57 @@ async function rankingFetch(caminho,opcoes){
   if(!resp.ok)throw new Error('ranking '+resp.status);
   return resp.json();
 }
-async function enviarResultado(resultado){
-  const dados=await rankingFetch('/rest/v1/rpc/registrar_resultado_chama',{
-    method:'POST',
-    body:JSON.stringify({p_jogador:progresso.jogadorId,p_nome:progresso.nomeJogador,
-      p_nivel:resultado.nivel,p_tempo:resultado.tempo,
-      p_tentativas_perdidas:resultado.tentativasPerdidas||0})
-  });
-  return Array.isArray(dados)?dados[0]:dados; /* {posicao,total,melhor_tempo,...} */
+async function enviarResultado(item){
+  const corpo=item.tipo==='fase'
+    ?{p_jogador:progresso.jogadorId,p_nome:progresso.nomeJogador,p_trilha:item.trilha,
+      p_fase:item.fase,p_tamanho:item.tamanho,p_fase_id:item.faseId,
+      p_tempo:item.tempo,p_tentativas_perdidas:item.tentativasPerdidas||0}
+    :{p_jogador:progresso.jogadorId,p_nome:progresso.nomeJogador,p_trilha:item.trilha,
+      p_fase_atual:item.faseAtual,p_fases_vencidas:item.fasesVencidas};
+  const dados=await rankingFetch('/rest/v1/rpc/'+
+    (item.tipo==='fase'?'registrar_fase_chama':'registrar_progresso_chama'),
+    {method:'POST',body:JSON.stringify(corpo)});
+  return Array.isArray(dados)?dados[0]:dados; /* {posicao,total,...} */
 }
-async function buscarRanking(nivel){
-  const linhas=await rankingFetch('/rest/v1/chama_ranking?select=jogador_id,nome,tempo_segundos,tentativas_perdidas'+
-    '&nivel=eq.'+nivel+'&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=1000');
+async function buscarRankingFase(faseId){
+  const linhas=await rankingFetch('/rest/v1/chama_ranking_fase?select=jogador_id,nome,tempo_segundos,tentativas_perdidas'+
+    '&fase_id=eq.'+encodeURIComponent(faseId)+
+    '&order=tempo_segundos.asc,tentativas_perdidas.asc,criado_em.asc&limit=1000');
   return linhas.map(l=>({jogadorId:l.jogador_id,nome:l.nome,tempo:l.tempo_segundos,
     tentativasPerdidas:l.tentativas_perdidas}));
+}
+async function buscarRankingNivel(trilha){
+  const linhas=await rankingFetch('/rest/v1/chama_progresso?select=jogador_id,nome,fase_atual,fases_vencidas'+
+    '&trilha=eq.'+encodeURIComponent(trilha)+
+    '&order=fase_atual.desc,fases_vencidas.desc,atualizado_em.asc&limit=1000');
+  return linhas.map(l=>({jogadorId:l.jogador_id,nome:l.nome,faseAtual:l.fase_atual,
+    fasesVencidas:l.fases_vencidas}));
+}
+function compararProgresso(a,b){
+  /* negativo: a está mais avançado que b */
+  if(a.faseAtual!==b.faseAtual)return b.faseAtual-a.faseAtual;
+  return (b.fasesVencidas||0)-(a.fasesVencidas||0);
+}
+function posicaoNoProgresso(meu,lista){
+  return 1+lista.filter(r=>compararProgresso(r,meu)<0).length;
 }
 function ehEuNoRanking(p){
   return !!((progresso.jogadorId&&p.jogadorId===progresso.jogadorId)||
     (!p.jogadorId&&progresso.nomeJogador&&p.nome===progresso.nomeJogador));
 }
-function htmlPodio(podio){
+function textoTentativasPerdidas(q){
+  return q===0?'sem perder':q+(q===1?' perdida':' perdidas');
+}
+function textoFasesVencidas(q){
+  return q===0?'nenhuma fase vencida ainda':q+(q===1?' fase vencida':' fases vencidas');
+}
+function htmlPodio(lista,titulo,marca){
   /* Os 3 primeiros, um por linha, com o lugar escrito por extenso.
      Lugar ainda sem jogador aparece como vago, para nao confundir. */
   const medalhas=['🥇','🥈','🥉'];
-  let html='<h4 class="ranking-top3-titulo">🏆 Os 3 primeiros colocados deste nível</h4><ol class="podio">';
+  let html='<h4 class="ranking-top3-titulo">'+titulo+'</h4><ol class="podio">';
   for(let i=0;i<3;i++){
-    const p=podio[i];
+    const p=lista[i];
     if(!p){
       html+='<li class="vago"><span class="medalha">'+medalhas[i]+'</span>'+
         '<span class="lugar">'+(i+1)+'º lugar</span>'+
@@ -1556,19 +1689,38 @@ function htmlPodio(podio){
     html+='<li'+(eu?' class="eu"':'')+'><span class="medalha">'+medalhas[i]+'</span>'+
       '<span class="lugar">'+(i+1)+'º lugar</span>'+
       '<span class="quem">'+escaparHtml(p.nome)+(eu?'<span class="voce">você</span>':'')+'</span>'+
-      '<span class="marca"><b>'+fmtTempo(p.tempo)+'</b><small>'+
-      textoTentativasPerdidas(p.tentativasPerdidas)+'</small></span></li>';
+      '<span class="marca">'+marca(p)+'</span></li>';
   }
   return html+'</ol>';
 }
-function htmlRankingClaro(nivel,lista,aviso){
-  /* Apresentacao unica e obvia (Junio, 25/12), na vitoria e na tela
-     de ranking: 1) SUA posicao neste nivel, bem grande; 2) os 3
-     primeiros colocados deste nivel. lista=null quando nao carregou
-     (offline/erro): ai mostra o aviso e o melhor resultado guardado. */
-  const tamanho=nivel+4;
-  const melhor=progresso.melhores[nivel];
-  const detalheMelhor=melhor?'Seu melhor tempo neste nível: <b>'+fmtTempo(melhor.tempo)+
+function htmlListaRanking(lista,titulo,marca){
+  /* Todos os jogadores, para ver a fase/tempo de cada um. */
+  if(!lista.length)return '';
+  let html='<h4 class="ranking-lista-titulo">'+titulo+'</h4><ol class="ranking-lista">';
+  lista.slice(0,50).forEach((p,i)=>{
+    const eu=ehEuNoRanking(p);
+    html+='<li'+(eu?' class="eu"':'')+'><span class="pos">'+(i+1)+'º</span>'+
+      '<span class="quem">'+escaparHtml(p.nome)+(eu?'<span class="voce">você</span>':'')+'</span>'+
+      '<span class="marca">'+marca(p)+'</span></li>';
+  });
+  html+='</ol>';
+  if(lista.length>50)html+='<p class="ranking-aviso">e mais '+(lista.length-50)+' jogadores</p>';
+  return html;
+}
+function marcaFase(p){
+  return '<b>'+fmtTempo(p.tempo)+'</b><small>'+textoTentativasPerdidas(p.tentativasPerdidas)+'</small>';
+}
+function marcaNivel(p){
+  return '<b>fase '+p.faseAtual+'</b><small>'+textoFasesVencidas(p.fasesVencidas)+'</small>';
+}
+function htmlRankingFase(info,lista,aviso){
+  /* Ranking DESTA fase: 1) SUA posicao nesta fase, bem grande;
+     2) os 3 primeiros colocados desta fase; 3) todos que venceram.
+     lista=null quando nao carregou (offline/erro). */
+  const rotuloFase='Fase '+info.fase+' do '+NIVEIS[info.trilha].nome+
+    ' ('+info.tamanho+'×'+info.tamanho+')';
+  const melhor=progresso.melhoresFase[info.faseId];
+  const detalheMelhor=melhor?'Seu melhor tempo nesta fase: <b>'+fmtTempo(melhor.tempo)+
     '</b> · '+textoTentativasPerdidas(melhor.tentativasPerdidas):'';
   let posicao='';
   if(lista){
@@ -1576,76 +1728,165 @@ function htmlRankingClaro(nivel,lista,aviso){
       lista.find(p=>ehEuNoRanking(p));
     if(meu){
       const pos=posicaoNoRanking(meu,lista);
-      posicao='<div class="ranking-sua-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+      posicao='<div class="ranking-sua-posicao"><span class="rotulo">Sua posição nesta fase</span>'+
         '<strong>Você está em '+pos+'º lugar</strong>'+
         '<span class="detalhe">de '+lista.length+(lista.length===1?' jogador':' jogadores')+
-        ' no Nível '+nivel+' ('+tamanho+'×'+tamanho+')<br>Seu melhor tempo: <b>'+
+        ' que '+(lista.length===1?'venceu':'venceram')+' a '+rotuloFase+'<br>Seu melhor tempo: <b>'+
         fmtTempo(meu.tempo)+'</b> · '+textoTentativasPerdidas(meu.tentativasPerdidas)+'</span></div>';
     }else if(!progresso.nomeJogador){
-      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição nesta fase</span>'+
         '<strong>Você ainda não está no ranking</strong>'+
         '<span class="detalhe">Coloque seu nome para entrar no ranking e ver sua posição aqui.'+
         (detalheMelhor?'<br>'+detalheMelhor:'')+'</span></div>';
     }else if(melhor){
-      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição nesta fase</span>'+
         '<strong>Seu resultado está a caminho</strong>'+
         '<span class="detalhe">Ele entra no ranking assim que o envio concluir, e sua posição aparece aqui.'+
         '<br>'+detalheMelhor+'</span></div>';
     }else{
-      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
-        '<strong>Você ainda não tem resultado neste nível</strong>'+
-        '<span class="detalhe">Vença uma fase do Nível '+nivel+' ('+tamanho+'×'+tamanho+
-        ') para entrar neste ranking e ver sua posição aqui.</span></div>';
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição nesta fase</span>'+
+        '<strong>Você ainda não venceu esta fase</strong>'+
+        '<span class="detalhe">Vença a '+rotuloFase+' para entrar no ranking dela e ver sua posição aqui.</span></div>';
     }
-    return posicao+htmlPodio(lista);
+    return posicao+
+      htmlPodio(lista,'🏆 Os 3 primeiros colocados desta fase',marcaFase)+
+      htmlListaRanking(lista,'Todos que venceram esta fase',marcaFase);
   }
-  posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+  posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição nesta fase</span>'+
     '<strong>'+(aviso||'Ranking indisponível agora')+'</strong>'+
     (detalheMelhor?'<span class="detalhe">'+detalheMelhor+'</span>':'')+'</div>';
   return posicao;
 }
-let rankingNivelAtual=1,rankingVoltarPara='inicio';
-function desenharSeletorRanking(){
-  $('ranking-niveis').innerHTML=[1,2,3,4,5,6].map(nv=>
-    '<button type="button" data-ranking-nivel="'+nv+'"'+
-    (nv===rankingNivelAtual?' class="ativo"':'')+'>Nível '+nv+' · '+(nv+4)+'×'+(nv+4)+'</button>').join('');
-  document.querySelectorAll('[data-ranking-nivel]').forEach(b=>
-    b.addEventListener('click',()=>carregarRankingGeral(+b.dataset.rankingNivel)));
+function htmlRankingNivel(trilha,lista,aviso){
+  /* Ranking DO NIVEL: em que fase cada jogador esta nesta
+     dificuldade. 1) SUA posicao e sua fase, bem grandes; 2) os 3
+     primeiros (mais avancados); 3) todos, com a fase de cada um. */
+  const nomeTrilha=NIVEIS[trilha].nome;
+  const meuLocal=progressoDaTrilha(trilha);
+  const detalheLocal='Você está na <b>fase '+meuLocal.faseAtual+'</b> do '+nomeTrilha+
+    ' · '+textoFasesVencidas(meuLocal.fasesVencidas);
+  let posicao='';
+  if(lista){
+    const meu=lista.find(p=>ehEuNoRanking(p)&&p.jogadorId===progresso.jogadorId)||
+      lista.find(p=>ehEuNoRanking(p));
+    if(meu){
+      const pos=posicaoNoProgresso(meu,lista);
+      posicao='<div class="ranking-sua-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você está em '+pos+'º lugar</strong>'+
+        '<span class="detalhe">de '+lista.length+(lista.length===1?' jogador':' jogadores')+
+        ' no '+nomeTrilha+'<br>Você está na <b>fase '+meu.faseAtual+'</b> · '+
+        textoFasesVencidas(meu.fasesVencidas)+'</span></div>';
+    }else if(!progresso.nomeJogador){
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você ainda não está no ranking</strong>'+
+        '<span class="detalhe">Coloque seu nome para entrar no ranking e ver sua posição aqui.'+
+        '<br>'+detalheLocal+'</span></div>';
+    }else if(meuLocal.fasesVencidas>0){
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Seu progresso está a caminho</strong>'+
+        '<span class="detalhe">Ele entra no ranking assim que o envio concluir, e sua posição aparece aqui.'+
+        '<br>'+detalheLocal+'</span></div>';
+    }else{
+      posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+        '<strong>Você ainda não entrou neste nível</strong>'+
+        '<span class="detalhe">Jogue no '+nomeTrilha+' e vença a primeira fase para aparecer aqui, '+
+        'na fase em que você estiver.</span></div>';
+    }
+    return posicao+
+      htmlPodio(lista,'📈 Os 3 primeiros deste nível',marcaNivel)+
+      htmlListaRanking(lista,'Em que fase cada jogador está',marcaNivel);
+  }
+  posicao='<div class="ranking-sua-posicao sem-posicao"><span class="rotulo">Sua posição neste nível</span>'+
+    '<strong>'+(aviso||'Ranking indisponível agora')+'</strong>'+
+    '<span class="detalhe">'+detalheLocal+'</span></div>';
+  return posicao;
 }
-function abrirRanking(nivel,voltarPara){
+let rankingAba='fase',rankingTrilhaAtual='facil',rankingVoltarPara='inicio';
+function desenharAbasRanking(){
+  $('aba-ranking-fase').classList.toggle('ativo',rankingAba==='fase');
+  $('aba-ranking-nivel').classList.toggle('ativo',rankingAba==='nivel');
+  $('ranking-niveis').style.display=rankingAba==='nivel'?'grid':'none';
+  $('ranking-geral-escolha').style.display=rankingAba==='nivel'?'block':'none';
+}
+function desenharSeletorTrilhas(){
+  $('ranking-niveis').innerHTML=Object.keys(TRILHAS).map(trilha=>
+    '<button type="button" data-ranking-trilha="'+trilha+'"'+
+    (trilha===rankingTrilhaAtual?' class="ativo"':'')+'>'+NIVEIS[trilha].nome+'</button>').join('');
+  document.querySelectorAll('[data-ranking-trilha]').forEach(b=>
+    b.addEventListener('click',()=>carregarRankingGeral('nivel',b.dataset.rankingTrilha)));
+}
+function abrirRanking(aba,voltarPara,trilha){
   rankingVoltarPara=voltarPara||telaAtual;
+  rankingTrilhaAtual=trilha||(jogo?jogo.nivel:progresso.nivel)||'facil';
   $('modal-ranking').classList.add('abre');
-  carregarRankingGeral(nivel||rankingNivelAtual);
+  carregarRankingGeral(aba||'fase',rankingTrilhaAtual);
 }
-async function carregarRankingGeral(nivel){
-  rankingNivelAtual=Math.min(6,Math.max(1,nivel||1));
-  desenharSeletorRanking();
-  $('ranking-geral-titulo').textContent='🏆 Ranking do Nível '+rankingNivelAtual+
-    ' ('+(rankingNivelAtual+4)+'×'+(rankingNivelAtual+4)+')';
+async function carregarRankingGeral(aba,trilha){
+  rankingAba=aba==='nivel'?'nivel':'fase';
+  if(trilha)rankingTrilhaAtual=trilha;
+  desenharAbasRanking();
+  desenharSeletorTrilhas();
   const caixa=$('ranking-geral-conteudo');
-  if(!navigator.onLine){
-    caixa.innerHTML=htmlRankingClaro(rankingNivelAtual,null,
-      '📴 Sem internet agora: sua posição e os 3 primeiros aparecem quando a conexão voltar.');
+  if(rankingAba==='fase'){
+    const info=infoFaseAtual();
+    $('ranking-geral-titulo').textContent='🏆 Ranking desta fase';
+    $('ranking-geral-criterio').innerHTML=info
+      ?'Fase '+info.fase+' do '+NIVEIS[info.trilha].nome+' ('+info.tamanho+'×'+info.tamanho+
+       '). Só entra quem venceu <b>esta mesma fase</b>. Menor tempo primeiro; no empate, '+
+       'menos tentativas perdidas. Vale o <b>melhor resultado</b> de cada pessoa nesta fase.'
+      :'Cada fase tem seu ranking, só com quem venceu aquela mesma fase.';
+    if(!info){
+      caixa.innerHTML='<p class="ranking-aviso">Jogue uma fase para ver o ranking dela aqui.</p>';
+      return;
+    }
+    if(!navigator.onLine){
+      caixa.innerHTML=htmlRankingFase(info,null,
+        '📴 Sem internet agora: sua posição e os 3 primeiros aparecem quando a conexão voltar.');
+      return;
+    }
+    caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros desta fase…</p>';
+    try{
+      enfileirarProgressos();
+      await enviarPendentesRanking();
+      const lista=await buscarRankingFase(info.faseId);
+      caixa.innerHTML=htmlRankingFase(info,lista);
+    }catch(e){
+      caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Tente de novo daqui a pouco.</p>'+
+        htmlRankingFase(info,null,'Sua posição aparece assim que o ranking carregar.');
+    }
     return;
   }
-  caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros…</p>';
+  $('ranking-geral-titulo').textContent='📈 Ranking do nível: '+NIVEIS[rankingTrilhaAtual].nome;
+  $('ranking-geral-criterio').innerHTML='Aqui você vê <b>em que fase cada jogador está</b> no '+
+    NIVEIS[rankingTrilhaAtual].nome+', do mais avançado para o menos avançado.';
+  $('ranking-geral-escolha').textContent='Escolha a dificuldade para ver em que fase cada um está:';
+  if(!navigator.onLine){
+    caixa.innerHTML=htmlRankingNivel(rankingTrilhaAtual,null,
+      '📴 Sem internet agora: sua posição e a fase de cada jogador aparecem quando a conexão voltar.');
+    return;
+  }
+  caixa.innerHTML='<p class="ranking-aviso">Carregando em que fase cada jogador está…</p>';
   try{
+    enfileirarProgressos();
     await enviarPendentesRanking();
-    const lista=await buscarRanking(rankingNivelAtual);
-    caixa.innerHTML=htmlRankingClaro(rankingNivelAtual,lista);
+    const lista=await buscarRankingNivel(rankingTrilhaAtual);
+    caixa.innerHTML=htmlRankingNivel(rankingTrilhaAtual,lista);
   }catch(e){
     caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Tente de novo daqui a pouco.</p>'+
-      htmlRankingClaro(rankingNivelAtual,null,'Sua posição aparece assim que o ranking carregar.');
+      htmlRankingNivel(rankingTrilhaAtual,null,'Sua posição aparece assim que o ranking carregar.');
   }
 }
+$('aba-ranking-fase').addEventListener('click',()=>carregarRankingGeral('fase'));
+$('aba-ranking-nivel').addEventListener('click',()=>carregarRankingGeral('nivel'));
 $('btn-fechar-ranking').addEventListener('click',()=>{
   $('modal-ranking').classList.remove('abre');
   if(rankingVoltarPara==='vitoria')mostrarVitoria();
 });
 $('btn-ranking-tela-inicio').addEventListener('click',mostrarInicio);
-$('btn-ranking-vitoria').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'vitoria'));
+$('btn-ranking-vitoria').addEventListener('click',()=>abrirRanking('fase','vitoria'));
+$('btn-ranking-nivel-vitoria').addEventListener('click',()=>abrirRanking('nivel','vitoria',jogo.nivel));
 $('btn-vitoria-inicio').addEventListener('click',mostrarInicio);
-$('btn-ranking-fim').addEventListener('click',()=>abrirRanking(nivelRanking(jogo.n),'fim'));
+$('btn-ranking-fim').addEventListener('click',()=>abrirRanking('fase','fim'));
 let enviandoRanking=false;
 async function enviarPendentesRanking(){
   if(enviandoRanking||!progresso.nomeJogador||!navigator.onLine)return;
@@ -1656,43 +1897,41 @@ async function enviarPendentesRanking(){
       const item=progresso.rankingPendentes[0];
       const retorno=await enviarResultado(item);
       progresso.rankingPendentes.shift(); salvar();
-      if(jogo&&jogo.venceu&&nivelRanking(jogo.n)===item.nivel&&retorno){
+      if(jogo&&jogo.venceu&&item.tipo==='fase'&&item.faseId===faseIdDoJogo(jogo)&&retorno){
         jogo.rankingPosicao=retorno.posicao; jogo.rankingTotal=retorno.total;
       }
     }
   }catch(e){ /* sem internet ou ranking ainda nao no ar: fica na fila */ }
   enviandoRanking=false;
 }
-function textoTentativasPerdidas(q){
-  return q===0?'sem perder':q+(q===1?' perdida':' perdidas');
-}
 async function carregarRankingVitoria(){
-  const nivel=nivelRanking(jogo.n),caixa=$('ranking-conteudo');
+  const info=infoFaseAtual(),caixa=$('ranking-conteudo');
   const linhaNome=$('ranking-nome-linha');
   linhaNome.style.display=progresso.nomeJogador?'none':'flex';
   if(!navigator.onLine){
-    caixa.innerHTML=htmlRankingClaro(nivel,null,
+    caixa.innerHTML=htmlRankingFase(info,null,
       '📴 Sem internet agora: seu resultado ficou guardado e sua posição aparece quando a conexão voltar.');
     return;
   }
-  caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros…</p>';
+  caixa.innerHTML='<p class="ranking-aviso">Carregando sua posição e os 3 primeiros desta fase…</p>';
   try{
     await enviarPendentesRanking();
-    const lista=await buscarRanking(nivel);
-    caixa.innerHTML=htmlRankingClaro(nivel,lista);
+    const lista=await buscarRankingFase(info.faseId);
+    caixa.innerHTML=htmlRankingFase(info,lista);
   }catch(e){
     caixa.innerHTML='<p class="ranking-aviso">O ranking não carregou agora. Seu resultado ficou guardado e será enviado depois.</p>'+
-      htmlRankingClaro(nivel,null,'Sua posição aparece assim que o ranking carregar.');
+      htmlRankingFase(info,null,'Sua posição aparece assim que o ranking carregar.');
   }
 }
 function salvarNomeJogador(valor){
   const nome=nomeValido(valor);
   if(!nome){mostrarToast('Escreva um nome de 2 a 30 letras para o ranking.');return false}
   progresso.nomeJogador=nome;
-  /* Reenvia os melhores locais para o nome novo valer tambem no ranking */
-  for(const nv of Object.keys(progresso.melhores))
-    enfileirarResultado({nivel:+nv,tempo:progresso.melhores[nv].tempo,
-      tentativasPerdidas:progresso.melhores[nv].tentativasPerdidas});
+  /* Reenvia os melhores locais e o progresso para o nome novo valer
+     tambem nos dois rankings */
+  for(const faseId of Object.keys(progresso.melhoresFase))
+    enfileirarResultado({tipo:'fase',...progresso.melhoresFase[faseId]});
+  enfileirarProgressos();
   salvar(); atualizarPainel();
   mostrarToast('👤 Nome salvo: '+nome);
   enviarPendentesRanking().then(()=>{ if(jogo&&jogo.venceu)carregarRankingVitoria(); });
@@ -1830,7 +2069,7 @@ else if(atalho==='vitoria'){
   mostrarJogo(); mostrarVitoria();
 }
 else if(atalho==='fim'){mostrarJogo();mostrarFim()}
-else if(atalho==='ranking'){mostrarInicio();abrirRanking(nivelRanking(jogo.n),'inicio')}
+else if(atalho==='ranking'){mostrarInicio();abrirRanking('fase','inicio')}
 /* Abertura normal (aplicativo ou site): sempre a tela inicial primeiro,
    mesmo com fase pendente, fase vencida, partida encerrada ou bonus
    esperando. Nada se perde: o botao Continuar retoma de onde parou. */

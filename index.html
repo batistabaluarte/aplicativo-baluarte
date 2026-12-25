@@ -61,7 +61,7 @@ textarea{min-height:90px;resize:vertical}
 .linha-comentario{display:flex;gap:8px;margin-top:10px}
 .linha-comentario input{flex:1}
 nav.inferior{position:fixed;left:0;right:0;bottom:0;background:var(--verde);display:flex;z-index:20;border-top:3px solid var(--dourado);padding-bottom:env(safe-area-inset-bottom)}
-nav.inferior button{flex:1;background:none;border:0;color:#dce9de;padding:10px 1px 12px;font-size:.72rem;font-weight:600;cursor:pointer}
+nav.inferior button{flex:1;background:none;border:0;color:#dce9de;padding:10px 1px 12px;font-size:.68rem;font-weight:600;cursor:pointer}
 nav.inferior button.ativa{color:var(--dourado2)}
 nav.inferior .icone{display:block;font-size:1.25rem;line-height:1.2}
 .versiculo{font-family:Georgia,serif;font-size:1.12rem;line-height:1.6;color:var(--verde)}
@@ -88,6 +88,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 14px 4
 .busca-resultados button:first-child{border-top:0}
 .busca-resultados strong{color:var(--verde)}
 .busca-resultados .muted{display:block;font-size:.85rem}
+.evento-item{border-top:1px solid var(--linha);padding:14px 0}
+.evento-item:first-of-type{border-top:0}
+.evento-item h3{margin:0 0 4px;font-family:Georgia,serif}
+.evento-item .corpo{white-space:pre-wrap;line-height:1.55;margin:8px 0}
 .aviso-item{border-top:1px solid var(--linha);padding:14px 0}
 .aviso-item:first-of-type{border-top:0}
 .aviso-item h3{margin:0 0 4px;font-family:Georgia,serif}
@@ -101,6 +105,15 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
 .membro-admin{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fbf7ea;border:1px solid var(--linha);border-radius:12px;padding:12px;margin:8px 0}
 .membro-admin .btn{padding:8px 14px;font-size:.9rem;white-space:nowrap}
 .destaque-busca{outline:3px solid var(--dourado);outline-offset:3px;transition:outline-color .4s}
+.saudacao-aniversario{background:linear-gradient(160deg,#fff3d6,#ffe9b8);border:2px solid var(--dourado);border-radius:14px;padding:14px;text-align:center;font-size:1.45rem!important}
+.aniversario-hoje{background:linear-gradient(160deg,#fff3d6,#ffe9b8);border:2px solid var(--dourado)}
+.botao-presente{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--dourado);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;color:var(--texto);font-size:1rem}
+.botao-presente strong{color:var(--verde);font-size:1.08rem;line-height:1.4;display:block}
+.botao-presente .convite{color:var(--muted);display:block;margin-top:2px}
+.presente-desenho{flex:0 0 58px;width:58px;height:58px}
+.parabens-item{border-top:1px solid var(--linha);padding:12px 0}
+.parabens-item:first-of-type{border-top:0}
+.parabens-item .corpo{white-space:pre-wrap;line-height:1.5;margin:6px 0}
 .aviso-offline{background:linear-gradient(180deg,var(--dourado2),var(--dourado));color:#241a00;font-weight:600;text-align:center;padding:10px 16px;line-height:1.45}
 </style>
 </head>
@@ -132,10 +145,23 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
       <a id="rota-maps" class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Rua%20Nossa%20Senhora%20da%20Consola%C3%A7%C3%A3o%2C%20173%2C%20Ouro%20Minas%2C%20Belo%20Horizonte%2C%20MG">Abrir no Maps</a>
     </div>
   </div>
+  <div class="card aniversario-hoje escondido" id="card-aniversario-hoje">
+    <div id="lista-aniversario-hoje"></div>
+    <form id="form-parabens" class="escondido">
+      <h3 id="titulo-parabens">Enviar parabéns</h3>
+      <label for="parabens-mensagem">Sua mensagem</label>
+      <textarea id="parabens-mensagem" maxlength="1000" required></textarea>
+      <p class="ok" id="parabens-msg"></p>
+      <button class="btn dourado bloco" type="submit" id="btn-enviar-parabens">Enviar parabéns</button>
+      <button class="btn claro bloco" type="button" id="btn-cancelar-parabens">Cancelar</button>
+    </form>
+    <div id="parabens-recebidos"></div>
+  </div>
   <div class="atalhos">
     <a href="#" data-ir="avisos">📣 Avisos</a>
     <a href="#" data-ir="comunidade">Comunidade</a>
     <a href="#" data-ir="devocional">Devocional do dia</a>
+    <a href="#" data-ir="eventos">📅 Eventos</a>
     <a href="#" data-ir="cultos">Cultos e endereços</a>
     <a href="#" data-ir="mais">Rádio e mais</a>
   </div>
@@ -145,13 +171,53 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
     <button class="btn bloco" type="button" data-ir="avisos">Ver todos os avisos</button>
   </div>
   <div class="card" style="margin-top:14px">
-    <h2>Eventos</h2>
-    <p><strong>Cantata de Natal</strong><br>Sábado, 19 de dezembro de 2026, às 19h30<br>Filial: Rua São Jacinto, 115, Paulo VI, Belo Horizonte</p>
-    <p><strong>Culto da Virada</strong><br>Quinta-feira, 31 de dezembro de 2026, às 22h<br>Sede: Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte</p>
+    <h2>📅 Eventos</h2>
+    <div id="lista-eventos-inicio"><p class="muted">Carregando eventos...</p></div>
+    <button class="btn bloco" type="button" data-ir="eventos">Ver todos os eventos</button>
   </div>
   <div class="card">
     <h2>Instale na tela inicial</h2>
     <p>No celular, abra o menu do navegador e toque em <strong>Adicionar à tela inicial</strong>. O aplicativo ganha ícone próprio, como um aplicativo instalado.</p>
+  </div>
+</section>
+
+
+<section class="tela" id="tela-eventos">
+  <div class="card">
+    <h2>📅 Eventos da igreja</h2>
+    <p class="muted">Próximos eventos da Comunidade Batista Baluarte. Evento que já passou sai da lista sozinho.</p>
+    <div id="lista-eventos"><p class="muted">Carregando eventos...</p></div>
+  </div>
+  <div class="card escondido" id="area-publicar-evento">
+    <h2 id="titulo-form-evento">Publicar evento</h2>
+    <p class="muted">Só administradores veem esta área. O evento aparece para todos, inclusive quem ainda não tem conta, e some da lista sozinho depois que a data passar.</p>
+    <form id="form-evento">
+      <label for="evento-titulo">Nome do evento</label>
+      <input id="evento-titulo" maxlength="140" required placeholder="Ex.: Culto da Virada">
+      <div class="grade2">
+        <div>
+          <label for="evento-data">Data</label>
+          <input id="evento-data" type="date" required>
+        </div>
+        <div>
+          <label for="evento-hora">Hora</label>
+          <input id="evento-hora" type="time" required>
+        </div>
+      </div>
+      <label for="evento-congregacao">Congregação</label>
+      <select id="evento-congregacao">
+        <option>Sede</option>
+        <option>Filial</option>
+        <option>Outro</option>
+      </select>
+      <label for="evento-local">Local (endereço)</label>
+      <input id="evento-local" maxlength="300" placeholder="Ex.: Sede: Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte">
+      <label for="evento-descricao">Descrição curta (opcional)</label>
+      <textarea id="evento-descricao" maxlength="2000" placeholder="Ex.: Venha e traga a sua família!"></textarea>
+      <p class="ok" id="evento-msg"></p>
+      <button class="btn dourado bloco" type="submit" id="btn-publicar-evento">Publicar evento</button>
+      <button class="btn claro bloco escondido" type="button" id="btn-cancelar-edicao-evento">Cancelar edição</button>
+    </form>
   </div>
 </section>
 
@@ -401,6 +467,7 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
   <button type="button" data-ir="avisos"><span class="icone">📣</span>Avisos<span class="contador escondido" id="contador-notificacoes">0</span></button>
   <button type="button" data-ir="comunidade"><span class="icone">♥</span>Comunidade</button>
   <button type="button" data-ir="devocional"><span class="icone">✦</span>Devocional</button>
+  <button type="button" data-ir="eventos"><span class="icone">📅</span>Eventos</button>
   <button type="button" data-ir="cultos"><span class="icone">⛪</span>Cultos</button>
   <button type="button" data-ir="mais"><span class="icone">☰</span>Mais</button>
 </nav>
@@ -417,6 +484,7 @@ function irPara(nome){
   document.querySelectorAll("section.tela").forEach(s=>s.classList.toggle("ativa", s.id==="tela-"+nome));
   document.querySelectorAll("nav.inferior button").forEach(b=>b.classList.toggle("ativa", b.dataset.ir===nome));
   window.scrollTo({top:0});
+  if(nome==="eventos" && typeof carregarEventos==="function") carregarEventos();
   if(nome==="avisos" && typeof carregarAvisos==="function"){
     carregarAvisos();
     carregarNotificacoes().then(()=>marcarNotificacoesVistas());
@@ -425,19 +493,17 @@ function irPara(nome){
 }
 document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();irPara(el.dataset.ir);}));
 
-/* Próximo culto ou evento em destaque */
-(function(){
+/* Próximo culto ou evento em destaque.
+   Os eventos vêm da tabela (área Eventos, editável pelo
+   administrador): evento de hoje ou amanhã, ainda por começar,
+   ganha o destaque, com a foto da congregação certa. Sem evento
+   na véspera ou no dia, o destaque é o próximo culto semanal. */
+window.aplicarDestaque = function(eventosDb){
   const cultos=[
     {dia:0,h:9,m:0,onde:"Filial, domingo às 09h"},
     {dia:0,h:19,m:15,onde:"Sede, domingo às 19h15"},
     {dia:2,h:20,m:0,onde:"Filial, terça-feira às 20h"},
     {dia:4,h:20,m:0,onde:"Sede, quinta-feira às 20h"}
-  ];
-  /* Eventos: entram em destaque na véspera e no dia, até o horário começar.
-     Para um evento novo, acrescente uma linha igual a estas. */
-  const eventos=[
-    {nome:"Cantata de Natal",ano:2026,mes:12,dia:19,h:19,m:30,onde:"Filial"},
-    {nome:"Culto da Virada",ano:2026,mes:12,dia:31,h:22,m:0,onde:"Sede"}
   ];
   const agora=new Date(); let melhor=null;
   for(let d=0;d<8;d++) for(const c of cultos){
@@ -450,23 +516,25 @@ document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e
     t.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   const horaDe=t=> String(t.getHours()).padStart(2,"0")+"h"+(t.getMinutes()?String(t.getMinutes()).padStart(2,"0"):"");
 
-  /* Evento de hoje ou amanhã, ainda por começar, ganha o destaque. */
   let evento=null;
-  for(const e of eventos){
-    const t=new Date(e.ano,e.mes-1,e.dia,e.h,e.m);
-    const vespera=new Date(e.ano,e.mes-1,e.dia-1);
-    if(t>agora && agora>=vespera && (!evento||t<evento.t)) evento={t,nome:e.nome,onde:e.onde};
+  for(const e of (eventosDb||[])){
+    const t=new Date(e.event_date+"T"+String(e.event_time).slice(0,8));
+    if(isNaN(t)) continue;
+    const vespera=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+    if(t>agora && agora>=vespera && (!evento||t<evento.t))
+      evento={t,nome:e.title,onde:e.congregation||"Sede",local:e.location||""};
   }
 
   const rotulo=document.querySelector(".destaque-culto .rotulo");
   const foto=$("#foto-inicio"), waze=$("#rota-waze"), maps=$("#rota-maps");
-  const mostrar=(congregacao)=>{
-    const endereco = congregacao==="Filial"
-      ? "Rua São Jacinto, 115, Paulo VI, Belo Horizonte, MG"
-      : "Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte, MG";
+  const mostrar=(congregacao,local)=>{
+    const endereco = local ||
+      (congregacao==="Filial"
+        ? "Rua São Jacinto, 115, Paulo VI, Belo Horizonte, MG"
+        : "Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte, MG");
     if(foto){
       foto.src = congregacao==="Filial" ? "templo.jpg" : "sede.jpg";
-      foto.alt = "Interior da "+congregacao+" da Comunidade Batista Baluarte";
+      foto.alt = "Interior da "+(congregacao==="Filial"?"Filial":"Sede")+" da Comunidade Batista Baluarte";
     }
     if(waze) waze.href="https://waze.com/ul?q="+encodeURIComponent(endereco)+"&navigate=yes";
     if(maps) maps.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(endereco);
@@ -475,15 +543,17 @@ document.querySelectorAll("[data-ir]").forEach(el=>el.addEventListener("click",e
   if(evento){
     const quando=quandoDe(evento.t);
     if(rotulo) rotulo.textContent = quando==="hoje" ? "Evento de hoje" : "Evento amanhã";
-    $("#proximo-culto").textContent = evento.nome + ", " + quando + " na " + evento.onde + " às " + horaDe(evento.t);
-    mostrar(evento.onde);
+    $("#proximo-culto").textContent = evento.nome + ", " + quando +
+      (evento.onde==="Outro" ? "" : " na " + evento.onde) + " às " + horaDe(evento.t);
+    mostrar(evento.onde, evento.local);
   } else if(melhor){
     const quando=quandoDe(melhor.t);
     if(rotulo) rotulo.textContent = "Próximo culto";
     $("#proximo-culto").textContent = quando.charAt(0).toUpperCase()+quando.slice(1) + ", " + melhor.onde;
     mostrar(melhor.onde.startsWith("Filial") ? "Filial" : "Sede");
   }
-})();
+};
+window.aplicarDestaque([]);
 
 /* Devocional */
 const LEITURAS=[
@@ -590,7 +660,7 @@ $("#form-entrar").addEventListener("submit",async(e)=>{
   if(error){ $("#login-erro").textContent="E-mail ou senha não conferem. Tente de novo."; return; }
   await carregarSessao();
 });
-$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; minhaFicha=null; fichasAdmin=[]; mostrarMembro(); });
+$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; minhaFicha=null; fichasAdmin=[]; mostrarMembro(); carregarAniversarioHoje(); });
 
 async function carregarSessao(){
   if(!sb) return;
@@ -608,6 +678,8 @@ async function carregarSessao(){
     }
   }
   mostrarMembro();
+  carregarAniversarioHoje();
+  carregarEventos();
   carregarAvisos();
   carregarNotificacoes();
   atualizarBotaoNotificacoes();
@@ -620,9 +692,11 @@ function mostrarMembro(){
   $("#area-admin").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
   $("#area-admin-fichas").classList.toggle("escondido",!(meuPerfil&&meuPerfil.is_admin));
   $("#area-publicar-aviso").classList.toggle("escondido",!souAdmin());
+  $("#area-publicar-evento").classList.toggle("escondido",!souAdmin());
   $("#area-enviar-notificacao").classList.toggle("escondido",!souAdmin());
   $("#area-admin-membros").classList.toggle("escondido",!souAdmin());
   if(typeof renderAvisos==="function" && avisosCache.length) renderAvisos();
+  if(typeof renderEventos==="function" && eventosCache.length) renderEventos();
   if(eu&&meuPerfil){
     $("#meu-nome").textContent=meuPerfil.name;
     $("#minha-congregacao").textContent=meuPerfil.congregation||"";
@@ -738,6 +812,138 @@ async function carregarAniversariantes(){
   if(!data||!data.length){ $("#lista-aniversariantes").innerHTML="<p class='muted'>Nenhum aniversariante cadastrado neste mês ainda.</p>"; return; }
   $("#lista-aniversariantes").innerHTML=data.map(p=>
     "<div class='post'><div class='cab'>"+avatarHtml(p)+"<div><div class='nome'>"+esc(p.name)+"</div><div class='quando'>Dia "+p.birthday_day+" · "+esc(p.congregation||"")+"</div></div></div></div>"
+  ).join("");
+}
+/* Aniversario de hoje: presente na tela inicial de todas as pessoas.
+   A funcao aniversariantes_do_dia devolve somente id e nome de quem
+   faz aniversario hoje; nenhum dado da ficha aparece. Os parabens
+   ficam na tabela birthday_greetings, lidos somente pelo
+   destinatario, por quem enviou e por administradores. */
+let aniversariantesHoje = [];
+let destinatarioParabens = null;
+function presenteSvg(){
+  return "<svg class='presente-desenho' viewBox='0 0 64 64' role='img' aria-label='Presente'>"
+    +"<rect x='10' y='26' width='44' height='32' rx='4' fill='#0b4d2c'/>"
+    +"<rect x='6' y='18' width='52' height='12' rx='4' fill='#c9a227'/>"
+    +"<rect x='28' y='18' width='8' height='40' fill='#e8c766'/>"
+    +"<path d='M32 18c-8 0-13-3.5-13-8 0-3.4 2.8-5.5 6-5.5C29.5 4.5 32 10 32 18z' fill='none' stroke='#c9a227' stroke-width='4'/>"
+    +"<path d='M32 18c8 0 13-3.5 13-8 0-3.4-2.8-5.5-6-5.5C34.5 4.5 32 10 32 18z' fill='none' stroke='#c9a227' stroke-width='4'/>"
+    +"</svg>";
+}
+async function carregarAniversarioHoje(){
+  const card = $("#card-aniversario-hoje");
+  if(!sb){ card.classList.add("escondido"); return; }
+  const hoje = new Date();
+  const {data, error} = await sb.rpc("aniversariantes_do_dia",
+    {p_mes: hoje.getMonth()+1, p_dia: hoje.getDate()});
+  aniversariantesHoje = (!error && data) ? data : [];
+  renderAniversarioHoje();
+}
+function atualizarSaudacaoAniversario(){
+  const saudacao = $("#saudacao");
+  const euAniversariante = eu && aniversariantesHoje.some(p => p.id === eu.id);
+  if(euAniversariante){
+    const nome = (meuPerfil && meuPerfil.name) || "";
+    saudacao.textContent = "Feliz aniversário, " + nome.split(" ")[0] + "!";
+    saudacao.classList.add("saudacao-aniversario");
+  }else{
+    saudacao.classList.remove("saudacao-aniversario");
+    if(eu && meuPerfil)
+      saudacao.textContent = "Graça e Paz, " + (meuPerfil.name||"").split(" ")[0] + "!";
+    else saudacao.textContent = "Graça e Paz!";
+  }
+}
+function renderAniversarioHoje(){
+  atualizarSaudacaoAniversario();
+  const card = $("#card-aniversario-hoje");
+  const lista = $("#lista-aniversario-hoje");
+  if(!aniversariantesHoje.length){
+    card.classList.add("escondido");
+    lista.innerHTML = "";
+    $("#parabens-recebidos").innerHTML = "";
+    return;
+  }
+  card.classList.remove("escondido");
+  lista.innerHTML = aniversariantesHoje.map(p => {
+    if(eu && p.id === eu.id){
+      return "<div class='botao-presente' style='cursor:default'>" + presenteSvg()
+        + "<span><strong>Hoje é o seu aniversário, " + esc((p.name||"").split(" ")[0])
+        + "! Parabéns!</strong><span class='convite'>Que Deus abençoe a sua vida. "
+        + "Os parabéns que você receber aparecem aqui.</span></span></div>";
+    }
+    return "<button type='button' class='botao-presente' data-parabens='" + p.id + "'>"
+      + presenteSvg()
+      + "<span><strong>Hoje é o aniversário de " + esc(p.name) + ".</strong>"
+      + "<span class='convite'>Envie os seus parabéns!</span></span></button>";
+  }).join("");
+  lista.querySelectorAll("[data-parabens]").forEach(b =>
+    b.addEventListener("click", () => abrirParabens(b.dataset.parabens)));
+  if(eu && aniversariantesHoje.some(p => p.id === eu.id)) carregarParabensRecebidos();
+  else $("#parabens-recebidos").innerHTML = "";
+}
+function abrirParabens(id){
+  const pessoa = aniversariantesHoje.find(p => p.id === id);
+  if(!pessoa) return;
+  if(!eu){
+    irPara("comunidade");
+    $("#login-erro").textContent =
+      "Entre com a sua conta para enviar os parabéns para " + pessoa.name + ".";
+    return;
+  }
+  destinatarioParabens = pessoa;
+  $("#titulo-parabens").textContent = "Parabéns para " + pessoa.name;
+  $("#parabens-mensagem").value = "Parabéns, " + (pessoa.name||"").split(" ")[0]
+    + "! Que Deus abençoe a sua vida, com saúde, paz e muitas alegrias. Feliz aniversário!";
+  $("#parabens-msg").textContent = "";
+  $("#form-parabens").classList.remove("escondido");
+  $("#form-parabens").scrollIntoView({behavior:"smooth", block:"center"});
+  $("#parabens-mensagem").focus();
+}
+$("#btn-cancelar-parabens").addEventListener("click", () => {
+  destinatarioParabens = null;
+  $("#form-parabens").classList.add("escondido");
+});
+$("#form-parabens").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if(!sb || !eu || !destinatarioParabens) return;
+  const texto = $("#parabens-mensagem").value.trim();
+  if(!texto) return;
+  const botao = $("#btn-enviar-parabens");
+  botao.disabled = true;
+  const {error} = await sb.from("birthday_greetings").insert({
+    recipient_id: destinatarioParabens.id,
+    sender_id: eu.id,
+    sender_name: (meuPerfil && meuPerfil.name) || "Membro",
+    message: texto
+  });
+  botao.disabled = false;
+  if(error){
+    $("#parabens-msg").textContent =
+      "Não foi possível enviar agora. Confira a internet e tente de novo.";
+    return;
+  }
+  $("#parabens-msg").textContent =
+    "Parabéns enviados para " + destinatarioParabens.name + "!";
+  destinatarioParabens = null;
+  setTimeout(() => $("#form-parabens").classList.add("escondido"), 2500);
+});
+async function carregarParabensRecebidos(){
+  const area = $("#parabens-recebidos");
+  if(!sb || !eu){ area.innerHTML = ""; return; }
+  const {data, error} = await sb.from("birthday_greetings")
+    .select("sender_name,message,created_at")
+    .eq("recipient_id", eu.id)
+    .order("created_at", {ascending:false});
+  if(error){ area.innerHTML = ""; return; }
+  if(!data || !data.length){
+    area.innerHTML = "<p class='muted'>Ainda não chegaram parabéns por aqui. "
+      + "Eles aparecem neste cartão assim que alguém enviar.</p>";
+    return;
+  }
+  area.innerHTML = "<h3>Parabéns recebidos</h3>" + data.map(g =>
+    "<div class='parabens-item'><strong>" + esc(g.sender_name) + "</strong>"
+    + " <span class='muted'>· " + quando(g.created_at) + "</span>"
+    + "<p class='corpo'>" + esc(g.message) + "</p></div>"
   ).join("");
 }
 async function carregarConfiguracoes(){
@@ -1213,6 +1419,149 @@ async function excluirAviso(id){
   await carregarAvisos();
 }
 
+/* Eventos da igreja.
+   Todos leem, inclusive visitantes. Publicar, editar e excluir:
+   somente administradores, e o banco confere isso de novo nas
+   regras (migracao-eventos.sql). A lista mostra somente eventos
+   de hoje em diante, ordenados: evento passado some sozinho. */
+let eventosCache = [];
+let eventoEditando = null;
+
+function hojeISO(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0")
+    + "-" + String(d.getDate()).padStart(2,"0");
+}
+function quandoEvento(e){
+  const t = new Date(e.event_date + "T" + String(e.event_time).slice(0,8));
+  if(isNaN(t)) return "";
+  const dia = t.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  const hora = String(t.getHours()).padStart(2,"0") + "h"
+    + (t.getMinutes() ? String(t.getMinutes()).padStart(2,"0") : "");
+  return dia.charAt(0).toUpperCase() + dia.slice(1) + ", às " + hora;
+}
+function localEvento(e){
+  if(e.location) return e.location;
+  return e.congregation === "Filial"
+    ? "Filial: Rua São Jacinto, 115, Paulo VI, Belo Horizonte"
+    : e.congregation === "Outro" ? ""
+    : "Sede: Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte";
+}
+async function carregarEventos(){
+  const lista = $("#lista-eventos"), inicio = $("#lista-eventos-inicio");
+  if(!sb){
+    const aviso = "<p class='muted'>Os eventos estão sendo ligados. Tente novamente em breve.</p>";
+    if(lista) lista.innerHTML = aviso;
+    if(inicio) inicio.innerHTML = aviso;
+    return;
+  }
+  const {data, error} = await sb.from("events")
+    .select("id,title,event_date,event_time,congregation,location,description,author_id,author_name,created_at,updated_at")
+    .gte("event_date", hojeISO())
+    .order("event_date", {ascending:true})
+    .order("event_time", {ascending:true})
+    .limit(100);
+  if(error){
+    const aviso = "<p class='muted'>Os eventos estão sendo liberados. Tente novamente em breve.</p>";
+    if(lista) lista.innerHTML = aviso;
+    if(inicio) inicio.innerHTML = aviso;
+    return;
+  }
+  eventosCache = data || [];
+  renderEventos();
+  if(typeof window.aplicarDestaque === "function") window.aplicarDestaque(eventosCache);
+}
+function renderEventos(){
+  const lista = $("#lista-eventos"), inicio = $("#lista-eventos-inicio");
+  const item = (e, comBotoes) =>
+    "<article class='evento-item'><h3>" + esc(e.title) + "</h3>"
+    + "<p>" + esc(quandoEvento(e))
+    + (localEvento(e) ? "<br>" + esc(localEvento(e)) : "") + "</p>"
+    + (e.description ? "<p class='corpo'>" + esc(e.description) + "</p>" : "")
+    + (comBotoes && souAdmin()
+        ? "<div class='acoes'><button type='button' data-editar-evento='" + e.id + "'>Editar</button>"
+          + "<button type='button' data-excluir-evento='" + e.id + "'>Excluir</button></div>"
+        : "")
+    + "</article>";
+  if(lista){
+    lista.innerHTML = eventosCache.length
+      ? eventosCache.map(e => item(e, true)).join("")
+      : "<p class='muted'>Nenhum evento marcado por enquanto. Fique de olho nos avisos!</p>";
+    lista.querySelectorAll("[data-editar-evento]").forEach(b =>
+      b.addEventListener("click", () => editarEvento(b.dataset.editarEvento)));
+    lista.querySelectorAll("[data-excluir-evento]").forEach(b =>
+      b.addEventListener("click", () => excluirEvento(b.dataset.excluirEvento)));
+  }
+  if(inicio){
+    inicio.innerHTML = eventosCache.length
+      ? eventosCache.slice(0, 3).map(e => item(e, false)).join("")
+      : "<p class='muted'>Nenhum evento marcado por enquanto.</p>";
+  }
+}
+function editarEvento(id){
+  const e = eventosCache.find(x => x.id === id);
+  if(!e) return;
+  eventoEditando = e;
+  $("#evento-titulo").value = e.title;
+  $("#evento-data").value = e.event_date;
+  $("#evento-hora").value = String(e.event_time).slice(0,5);
+  $("#evento-congregacao").value = e.congregation || "Sede";
+  $("#evento-local").value = e.location || "";
+  $("#evento-descricao").value = e.description || "";
+  $("#titulo-form-evento").textContent = "Editar evento";
+  $("#btn-publicar-evento").textContent = "Salvar evento";
+  $("#btn-cancelar-edicao-evento").classList.remove("escondido");
+  $("#area-publicar-evento").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function limparFormEvento(){
+  eventoEditando = null;
+  $("#form-evento").reset();
+  $("#titulo-form-evento").textContent = "Publicar evento";
+  $("#btn-publicar-evento").textContent = "Publicar evento";
+  $("#btn-cancelar-edicao-evento").classList.add("escondido");
+}
+$("#btn-cancelar-edicao-evento").addEventListener("click", limparFormEvento);
+$("#form-evento").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if(!sb || !souAdmin()) return;
+  const dados = {
+    title: $("#evento-titulo").value.trim(),
+    event_date: $("#evento-data").value,
+    event_time: $("#evento-hora").value,
+    congregation: $("#evento-congregacao").value,
+    location: $("#evento-local").value.trim(),
+    description: $("#evento-descricao").value.trim()
+  };
+  if(!dados.title || !dados.event_date || !dados.event_time) return;
+  const botao = $("#btn-publicar-evento");
+  botao.disabled = true;
+  let erro;
+  if(eventoEditando){
+    ({error: erro} = await sb.from("events").update(dados).eq("id", eventoEditando.id));
+  }else{
+    ({error: erro} = await sb.from("events").insert({
+      ...dados, author_id: eu.id,
+      author_name: meuPerfil.name || "Administração"
+    }));
+  }
+  botao.disabled = false;
+  if(erro){
+    $("#evento-msg").textContent = "Não foi possível salvar o evento. Confira a internet e tente de novo.";
+    return;
+  }
+  $("#evento-msg").textContent = eventoEditando ? "Evento atualizado!" : "Evento publicado para todos!";
+  limparFormEvento();
+  await carregarEventos();
+});
+async function excluirEvento(id){
+  const e = eventosCache.find(x => x.id === id);
+  if(!confirm("Excluir o evento \"" + (e ? e.title : "") + "\" para todos?")) return;
+  const {error} = await sb.from("events").delete().eq("id", id);
+  if(error){ alert("Não foi possível excluir agora. Tente de novo."); return; }
+  if(eventoEditando && eventoEditando.id === id) limparFormEvento();
+  await carregarEventos();
+}
+
 async function carregarNotificacoes(){
   const lista = $("#lista-notificacoes");
   if(!sb){ lista.innerHTML = "<p class='muted'>As notificações estão sendo ligadas.</p>"; return; }
@@ -1444,6 +1793,7 @@ const INDICE_BUSCA = [
   {titulo:"Notificações", desc:"Recados recebidos e ativar no aparelho", tela:"avisos", alvo:"status-notificacoes", termos:"notificacao notificacoes recado recados alerta alertas ativar push mensagem"},
   {titulo:"Comunidade e mural", desc:"Mensagens e testemunhos dos membros", tela:"comunidade", termos:"comunidade mural mensagem mensagens testemunho membros familia"},
   {titulo:"Pedidos de oração", desc:"Publique ou envie pedido particular", tela:"comunidade", aba:"oracoes", termos:"oracao oracoes pedido pedidos intercessao particular"},
+  {titulo:"Aniversário de hoje", desc:"Enviar parabéns para quem faz aniversário hoje", tela:"inicio", alvo:"card-aniversario-hoje", termos:"aniversario hoje parabens presente felicitar"},
   {titulo:"Aniversariantes do mês", desc:"Quem faz aniversário neste mês", tela:"comunidade", aba:"aniversariantes", termos:"aniversario aniversariantes parabens mes"},
   {titulo:"Minha ficha de membro", desc:"Seus dados na igreja", tela:"comunidade", aba:"ficha", termos:"ficha membro cadastro dados endereco telefone atualizar"},
   {titulo:"Devocional do dia", desc:"Palavra e versículo de hoje", tela:"devocional", termos:"devocional palavra versiculo biblia leitura jejum consagracao"},
@@ -1462,6 +1812,8 @@ const INDICE_BUSCA = [
   {titulo:"Conheça o Pr. Junio Salatiel", desc:"Biografia do pastor presidente", link:"https://batistabaluarte.com.br/juniosalatiel", termos:"pastor junio salatiel biografia presidente fundador livros obras"},
   {titulo:"Instagram da igreja", desc:"@batistabaluartesede", link:"https://www.instagram.com/batistabaluartesede/", termos:"instagram rede social foto video sede"},
   {titulo:"Instalar na tela inicial", desc:"Ícone próprio no celular", tela:"inicio", termos:"instalar aplicativo tela inicial icone baixar app celular"},
+  {titulo:"Eventos da igreja", desc:"Próximos eventos e datas especiais", tela:"eventos", termos:"evento eventos cantata virada campanha festa data datas calendario agenda"},
+  {titulo:"Publicar evento", desc:"Área do administrador: publicar, editar e excluir eventos", tela:"eventos", alvo:"area-publicar-evento", admin:true, termos:"publicar evento novo editar excluir apagar administracao"},
   {titulo:"Publicar aviso", desc:"Área do administrador", tela:"avisos", alvo:"area-publicar-aviso", admin:true, termos:"publicar aviso novo comunicado administracao"},
   {titulo:"Enviar notificação para todos", desc:"Área do administrador", tela:"avisos", alvo:"area-enviar-notificacao", admin:true, termos:"enviar notificacao todos mensagem push administracao"},
   {titulo:"Administradores", desc:"Promover e rebaixar administradores com acesso total", tela:"mais", alvo:"area-admin-membros", admin:true, termos:"administrador administradores promover rebaixar adm permissao"},

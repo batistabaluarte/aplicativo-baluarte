@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Memória da Fé · Batista Baluarte</title>
+<meta name="description" content="Jogo da memória bíblico da Comunidade Batista Baluarte: jogue sozinho, contra o computador ou em sala com amigos, cada um no seu celular.">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="icon" href="memoria-icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="memoria-icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--verde:#0d3b2e;--verde2:#12503d;--dourado:#d9a441;--dourado2:#f0c66d;--creme:#f7ecd4;--marrom:#3a2417;--vinho:#6e2434;--sombra:0 10px 28px rgba(0,0,0,.45)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Trebuchet MS','Segoe UI',Verdana,system-ui,sans-serif;color:var(--creme);
+    background:radial-gradient(90% 55% at 50% -5%,rgba(255,190,80,.30) 0%,rgba(255,190,80,0) 60%),
+      radial-gradient(120% 90% at 50% 0%,#1a6b50 0%,var(--verde) 55%,#051f17 100%);
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:10px 12px calc(14px + env(safe-area-inset-bottom));overscroll-behavior:none;overflow-x:hidden}
+  #fagulhas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #fagulhas i{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe9a8 0%,#ffb347 55%,rgba(255,120,40,0) 75%);opacity:0;animation:subir linear infinite}
+  @keyframes subir{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.85}100%{transform:translateY(-108dvh) translateX(24px);opacity:0}}
+  main{width:100%;max-width:560px;position:relative;z-index:1}
+  .tela{display:none;animation:entrar .35s ease}
+  .tela.ativa{display:block}
+  @keyframes entrar{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .cabeca{text-align:center;margin:6px 0 4px}
+  .cabeca .igreja{letter-spacing:.28em;font-size:.72rem;color:var(--dourado2);font-weight:700;text-transform:uppercase}
+  h1{margin:2px 0 0;font-size:2.35rem;line-height:1.05;font-family:Georgia,'Times New Roman',serif;
+     background:linear-gradient(180deg,#ffe9a8,#f0c66d 45%,#c98a2b);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .sub{margin:4px 0 10px;color:#e8dcc0;font-size:.95rem}
+  .cartas-leque{display:flex;justify-content:center;gap:6px;margin:8px 0 2px;perspective:600px}
+  .cartas-leque .mini{width:52px;height:70px;border-radius:9px;border:2px solid var(--dourado);
+    background:linear-gradient(160deg,#fff8e6,#f3dfae);display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--sombra);animation:flutuar 3.2s ease-in-out infinite}
+  .cartas-leque .mini:nth-child(1){transform:rotate(-9deg)}
+  .cartas-leque .mini:nth-child(2){transform:rotate(-3deg) translateY(-6px);animation-delay:.4s}
+  .cartas-leque .mini:nth-child(3){transform:rotate(3deg) translateY(-6px);animation-delay:.8s}
+  .cartas-leque .mini:nth-child(4){transform:rotate(9deg);animation-delay:1.2s}
+  .cartas-leque svg{width:36px;height:36px}
+  @keyframes flutuar{0%,100%{margin-top:0}50%{margin-top:-7px}}
+  .painel{background:linear-gradient(180deg,rgba(255,248,230,.10),rgba(255,248,230,.04));
+    border:1px solid rgba(240,198,109,.45);border-radius:18px;padding:14px;margin:12px 0;box-shadow:var(--sombra)}
+  .painel h2{margin:0 0 8px;font-size:1.12rem;color:var(--dourado2);font-family:Georgia,serif}
+  .painel p{margin:6px 0;line-height:1.45}
+  button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:13px 16px;font-weight:700;
+    transition:transform .12s ease,filter .12s ease}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:default}
+  .btn{display:block;width:100%;margin:8px 0;text-align:center;text-decoration:none;font-size:1.05rem;
+    background:linear-gradient(180deg,#f0c66d,#d9a441);color:#3a2417;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .btn.verde{background:linear-gradient(180deg,#1a6b50,#0d3b2e);color:var(--creme);border:1px solid rgba(240,198,109,.6)}
+  .btn.claro{background:rgba(255,248,230,.14);color:var(--creme);border:1px solid rgba(240,198,109,.5)}
+  .btn .det{display:block;font-size:.82rem;font-weight:400;opacity:.85;margin-top:2px}
+  .linha{display:flex;gap:8px}.linha>*{flex:1}
+  .niveis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .niveis button{background:rgba(255,248,230,.12);color:var(--creme);border:1px solid rgba(240,198,109,.5);text-align:left}
+  .niveis button.sel{background:linear-gradient(180deg,#f0c66d,#d9a441);color:#3a2417}
+  .niveis .det{display:block;font-size:.8rem;font-weight:400;opacity:.85;margin-top:2px}
+  label{display:block;margin:10px 0 4px;font-weight:700;color:var(--dourado2)}
+  input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(240,198,109,.6);
+    background:rgba(5,31,23,.65);color:var(--creme);font:inherit;font-size:1.05rem}
+  input[type=text]::placeholder{color:#b9a888}
+  #codigo-sala{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:1.3rem;font-weight:700}
+  .hud{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+  .hud .pilula{background:rgba(5,31,23,.65);border:1px solid rgba(240,198,109,.55);border-radius:999px;
+    padding:6px 13px;font-weight:700;font-size:.92rem}
+  .hud .pilula b{color:var(--dourado2)}
+  #placar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+  .jogador{background:rgba(5,31,23,.65);border:2px solid rgba(240,198,109,.35);border-radius:14px;
+    padding:7px 12px;text-align:center;min-width:96px;transition:border-color .2s,background .2s}
+  .jogador .nome{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+  .jogador .pares{font-size:1.25rem;color:var(--dourado2);font-weight:800;line-height:1.1}
+  .jogador .rotulo{font-size:.72rem;opacity:.8}
+  .jogador.vez{border-color:var(--dourado2);background:rgba(217,164,65,.22);box-shadow:0 0 14px rgba(240,198,109,.45)}
+  .jogador.fora{opacity:.45}
+  #aviso{text-align:center;font-weight:700;font-size:1.05rem;min-height:1.5em;margin:6px 0;color:#ffe9a8}
+  #tabuleiro{display:grid;gap:8px;margin:10px auto;width:100%}
+  .carta{position:relative;aspect-ratio:3/4;perspective:700px;background:none;padding:0;border-radius:12px}
+  .carta:disabled{opacity:1}
+  .carta .giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+  .carta.aberta .giro,.carta.par .giro{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+  .verso{background:
+      radial-gradient(circle at 50% 42%,rgba(240,198,109,.5) 0 18%,rgba(240,198,109,0) 42%),
+      repeating-linear-gradient(45deg,rgba(240,198,109,.14) 0 6px,rgba(0,0,0,0) 6px 12px),
+      linear-gradient(160deg,#175c43,#0d3b2e 60%,#072a1f);
+    border:2px solid var(--dourado);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .verso svg{width:52%;height:52%;filter:drop-shadow(0 0 6px rgba(240,198,109,.7))}
+  .frente{background:linear-gradient(165deg,#fffaf0,#f6e7c3 70%,#ecd9a8);border:2px solid #c98a2b;
+    transform:rotateY(180deg);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .frente svg{width:68%;height:62%}
+  .frente .nome-simbolo{font-size:.68rem;font-weight:800;color:#6b4a1f;letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
+  .carta.par .frente{background:linear-gradient(165deg,#fff3cf,#f0c66d 75%,#d9a441);border-color:#ffe9a8;
+    box-shadow:0 0 16px rgba(240,198,109,.85)}
+  .carta.par{animation:pulso .55s ease}
+  @keyframes pulso{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
+  .carta.tremer{animation:tremer .4s ease}
+  @keyframes tremer{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .codigo-grande{font-size:2.4rem;font-weight:800;letter-spacing:.3em;text-align:center;color:#ffe9a8;
+    background:rgba(5,31,23,.7);border:2px dashed var(--dourado);border-radius:16px;padding:12px 4px 12px 14px;margin:10px 0}
+  .lista-jogadores{list-style:none;margin:8px 0;padding:0}
+  .lista-jogadores li{background:rgba(255,248,230,.1);border:1px solid rgba(240,198,109,.4);border-radius:12px;
+    padding:10px 12px;margin:6px 0;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .lista-jogadores .selo{font-size:.78rem;color:var(--dourado2);font-weight:700}
+  .versiculo{font-family:Georgia,serif;font-style:italic;font-size:1.08rem;line-height:1.55;text-align:center;color:#ffe9a8}
+  .versiculo .ref{display:block;font-style:normal;font-weight:700;color:var(--dourado2);margin-top:6px;font-size:.92rem}
+  .trofeu{font-size:3.4rem;text-align:center;animation:flutuar 2.4s ease-in-out infinite}
+  .confete{position:fixed;top:-14px;width:9px;height:14px;z-index:5;pointer-events:none;border-radius:2px;animation:cair linear forwards}
+  @keyframes cair{to{transform:translateY(108dvh) rotate(720deg);opacity:.9}}
+  .rodape{text-align:center;font-size:.85rem;color:#cdbd97;margin:16px 0 4px;line-height:1.5}
+  .topo-botoes{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0}
+  .topo-botoes button{background:rgba(255,248,230,.14);color:var(--creme);border:1px solid rgba(240,198,109,.5);padding:9px 14px}
+  .muted{color:#d8c9a4;font-size:.92rem}
+  .erro{color:#ffb3a7;font-weight:700}
+  @media (max-width:380px){h1{font-size:2rem}.frente .nome-simbolo{font-size:.58rem}}
+</style>
+</head>
+<body>
+<div id="fagulhas" aria-hidden="true"></div>
+<main>
+
+  <!-- TELA INICIAL -->
+  <section class="tela ativa" id="tela-inicio">
+    <div class="cabeca">
+      <div class="igreja">Comunidade Batista Baluarte</div>
+      <h1>Memória da Fé</h1>
+      <p class="sub">Encontre os pares dos símbolos da Bíblia.<br>Quem lembra, vence!</p>
+      <div class="cartas-leque" id="leque" aria-hidden="true"></div>
+    </div>
+
+    <div class="painel">
+      <h2>Como você quer jogar?</h2>
+      <button class="btn" id="btn-modo-solo">🙋 Jogar sozinho<span class="det">No seu ritmo, contra o relógio</span></button>
+      <button class="btn" id="btn-modo-cpu">🤖 Contra o computador<span class="det">Ele lembra das cartas. Será que você lembra mais?</span></button>
+      <button class="btn" id="btn-modo-sala">👨‍👩‍👧‍👦 Sala com amigos<span class="det">Desafie a família e os irmãos, cada um no seu celular</span></button>
+    </div>
+
+    <div class="painel" id="painel-recordes" hidden>
+      <h2>🏆 Seus recordes neste aparelho</h2>
+      <div id="recordes"></div>
+    </div>
+
+    <div class="painel">
+      <h2>Como jogar</h2>
+      <p>Toque em duas cartas para virá-las. Se forem iguais, você formou um <strong>par</strong> e joga de novo. Se forem diferentes, elas viram de volta e passa a vez.</p>
+      <p>Guarde na memória onde cada símbolo apareceu. Vence quem formar <strong>mais pares</strong>. Sozinho, tente terminar no menor tempo e com menos erros.</p>
+      <div class="linha">
+        <button class="btn claro" id="btn-som">🔊 Som ligado</button>
+      </div>
+    </div>
+    <p class="rodape">“Guardo no coração as tuas palavras, para não pecar contra ti.”<br>Salmos 119:11 · batistabaluarte.com.br</p>
+  </section>
+
+  <!-- CONFIGURAR SOLO -->
+  <section class="tela" id="tela-solo">
+    <div class="topo-botoes"><button data-voltar>← Voltar</button></div>
+    <div class="cabeca"><h1>Jogar sozinho</h1><p class="sub">Escolha o tamanho do tabuleiro</p></div>
+    <div class="painel">
+      <div class="niveis" id="niveis-solo"></div>
+      <button class="btn" id="btn-comecar-solo">Começar</button>
+    </div>
+  </section>
+
+  <!-- CONFIGURAR CONTRA COMPUTADOR -->
+  <section class="tela" id="tela-cpu">
+    <div class="topo-botoes"><button data-voltar>← Voltar</button></div>
+    <div class="cabeca"><h1>Contra o computador</h1><p class="sub">Vocês se alternam virando duas cartas.<br>Acertou o par, joga de novo.</p></div>
+    <div class="painel">
+      <h2>Força do computador</h2>
+      <div class="niveis" id="niveis-cpu"></div>
+      <h2 style="margin-top:14px">Tamanho do tabuleiro</h2>
+      <div class="niveis" id="tamanhos-cpu"></div>
+      <button class="btn" id="btn-comecar-cpu">Começar o desafio</button>
+    </div>
+  </section>
+
+  <!-- SALA COM AMIGOS: ENTRADA -->
+  <section class="tela" id="tela-sala">
+    <div class="topo-botoes"><button data-voltar>← Voltar</button></div>
+    <div class="cabeca"><h1>Sala com amigos</h1><p class="sub">De 2 a 4 jogadores, cada um no seu celular</p></div>
+    <div class="painel">
+      <label for="nome-jogador">Seu nome no jogo</label>
+      <input type="text" id="nome-jogador" maxlength="16" placeholder="Ex.: Junio" autocomplete="off">
+      <h2 style="margin-top:16px">Criar uma sala nova</h2>
+      <div class="niveis" id="tamanhos-sala"></div>
+      <button class="btn" id="btn-criar-sala">Criar sala e convidar</button>
+      <h2 style="margin-top:18px">Entrar numa sala</h2>
+      <label for="codigo-sala">Código da sala</label>
+      <input type="text" id="codigo-sala" maxlength="6" placeholder="ABC123" autocomplete="off">
+      <button class="btn verde" id="btn-entrar-sala">Entrar na sala</button>
+      <p class="muted" id="sala-erro"></p>
+    </div>
+  </section>
+
+  <!-- SALA DE ESPERA -->
+  <section class="tela" id="tela-espera">
+    <div class="topo-botoes"><button id="btn-sair-espera">← Sair da sala</button></div>
+    <div class="cabeca"><h1>Sala de espera</h1><p class="sub">Compartilhe o código com os amigos</p></div>
+    <div class="painel">
+      <div class="codigo-grande" id="codigo-grande">------</div>
+      <div class="linha">
+        <button class="btn verde" id="btn-whatsapp">💬 Convidar no WhatsApp</button>
+        <button class="btn claro" id="btn-copiar-link">🔗 Copiar link</button>
+      </div>
+      <p class="muted" id="copiado" style="text-align:center"></p>
+      <h2>Quem já chegou</h2>
+      <ul class="lista-jogadores" id="lista-espera"></ul>
+      <p id="espera-status" class="muted"></p>
+      <button class="btn" id="btn-comecar-sala" hidden>Começar a partida</button>
+    </div>
+  </section>
+
+  <!-- JOGO -->
+  <section class="tela" id="tela-jogo">
+    <div class="topo-botoes">
+      <button id="btn-sair-jogo">← Sair</button>
+      <button id="btn-som-jogo">🔊</button>
+    </div>
+    <div class="cabeca"><h1 id="titulo-jogo" style="font-size:1.7rem">Memória da Fé</h1></div>
+    <div class="hud" id="hud"></div>
+    <div id="placar"></div>
+    <p id="aviso"></p>
+    <div id="tabuleiro"></div>
+    <p class="muted" id="jogo-status" style="text-align:center"></p>
+  </section>
+
+  <!-- FIM DE JOGO -->
+  <section class="tela" id="tela-fim">
+    <div class="trofeu" id="trofeu">🏆</div>
+    <div class="cabeca"><h1 id="titulo-fim">Parabéns!</h1><p class="sub" id="resumo-fim"></p></div>
+    <div class="painel"><div id="placar-fim"></div></div>
+    <div class="painel"><p class="versiculo" id="versiculo-fim"></p></div>
+    <button class="btn" id="btn-revanche">🔁 Jogar de novo</button>
+    <button class="btn claro" id="btn-inicio-fim">🏠 Tela inicial</button>
+    <p class="rodape">Comunidade Batista Baluarte · batistabaluarte.com.br</p>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+/* ================= Símbolos bíblicos desenhados =================
+   Desenhos originais em SVG, feitos para este jogo. */
+var SIMBOLOS = [
+ {id:"pomba", nome:"Pomba", cor:"#5b8dd9", svg:'<path d="M14 58 Q30 30 52 26 Q46 38 50 44 Q64 34 82 38 Q68 48 62 58 Q54 74 36 72 Q22 70 14 58Z" fill="#7fb2e8"/><circle cx="74" cy="40" r="7" fill="#a9cbf2"/><path d="M80 40 L92 44 L80 48Z" fill="#e8a13a"/><circle cx="76" cy="38" r="1.8" fill="#20303f"/><path d="M30 62 Q44 56 54 60" stroke="#4a76b8" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ {id:"peixe", nome:"Peixe", cor:"#2e8b8b", svg:'<path d="M12 50 Q38 22 66 50 Q38 78 12 50Z" fill="none" stroke="#2e8b8b" stroke-width="6"/><path d="M66 50 L88 32 Q84 50 88 68Z" fill="#2e8b8b"/><circle cx="30" cy="45" r="3.5" fill="#175c5c"/>'},
+ {id:"cruz", nome:"Cruz", cor:"#b8860b", svg:'<path d="M43 10 H57 V34 H80 V48 H57 V90 H43 V48 H20 V34 H43Z" fill="#d9a441" stroke="#9a6d1d" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="41" r="6" fill="#fff3cf"/>'},
+ {id:"chama", nome:"Chama", cor:"#e06a1f", svg:'<path d="M50 6 Q66 30 74 46 Q82 64 70 78 Q60 90 50 90 Q40 90 30 78 Q18 64 26 46 Q32 34 40 26 Q40 38 46 44 Q44 24 50 6Z" fill="#f07d1e"/><path d="M50 44 Q60 58 58 70 Q56 82 50 82 Q44 82 42 70 Q40 58 50 44Z" fill="#ffc93c"/>'},
+ {id:"videira", nome:"Videira", cor:"#6a3d9a", svg:'<path d="M50 14 Q58 6 68 10 Q62 20 52 20Z" fill="#3f9e4d"/><path d="M50 18 V30" stroke="#6b4a1f" stroke-width="5" stroke-linecap="round"/><g fill="#7b4bb5"><circle cx="38" cy="38" r="10"/><circle cx="62" cy="38" r="10"/><circle cx="50" cy="48" r="10"/><circle cx="38" cy="58" r="10"/><circle cx="62" cy="58" r="10"/><circle cx="50" cy="70" r="10"/><circle cx="50" cy="84" r="8"/></g><g fill="#a982d6"><circle cx="35" cy="35" r="3"/><circle cx="59" cy="35" r="3"/><circle cx="47" cy="45" r="3"/></g>'},
+ {id:"pao", nome:"Pão", cor:"#b0722a", svg:'<path d="M16 62 Q14 36 50 34 Q86 36 84 62 Q84 74 72 74 H28 Q16 74 16 62Z" fill="#d99a4e" stroke="#a96f27" stroke-width="3"/><path d="M34 44 Q40 52 34 60 M50 42 Q56 50 50 58 M66 44 Q72 52 66 60" stroke="#a96f27" stroke-width="4" fill="none" stroke-linecap="round"/>'},
+ {id:"calice", nome:"Cálice", cor:"#8a6d1d", svg:'<path d="M26 14 H74 Q74 44 50 48 Q26 44 26 14Z" fill="#d9a441" stroke="#9a6d1d" stroke-width="3"/><path d="M30 22 H70" stroke="#7b2d43" stroke-width="7" stroke-linecap="round"/><path d="M50 48 V72 M34 84 H66 M42 72 H58 L62 84 H38Z" fill="#b8860b"/>'},
+ {id:"estrela", nome:"Estrela", cor:"#c99612", svg:'<path d="M50 6 L60 38 L94 38 L67 58 L77 92 L50 71 L23 92 L33 58 L6 38 L40 38Z" fill="#f0c66d" stroke="#c99612" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="52" r="7" fill="#fff3cf"/>'},
+ {id:"cordeiro", nome:"Cordeiro", cor:"#7a7a8c", svg:'<g fill="#f2ead8" stroke="#c9bda0" stroke-width="2"><circle cx="36" cy="46" r="15"/><circle cx="52" cy="38" r="16"/><circle cx="66" cy="48" r="14"/><circle cx="48" cy="56" r="15"/></g><ellipse cx="76" cy="40" rx="11" ry="13" fill="#e8dcc2"/><circle cx="79" cy="37" r="2.2" fill="#333"/><path d="M68 30 Q60 22 54 28" stroke="#c9bda0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 70 V86 M60 70 V86" stroke="#a99a7d" stroke-width="6" stroke-linecap="round"/>'},
+ {id:"arca", nome:"Arca", cor:"#8a5a2b", svg:'<path d="M14 56 H86 L76 80 H26Z" fill="#a96f27" stroke="#7a4c17" stroke-width="3" stroke-linejoin="round"/><rect x="34" y="38" width="32" height="18" rx="3" fill="#c98a3f" stroke="#7a4c17" stroke-width="3"/><path d="M30 38 L50 24 L70 38Z" fill="#7a4c17"/><path d="M8 88 Q20 80 32 88 Q44 96 56 88 Q68 80 80 88 Q88 93 94 88" stroke="#3a7bd5" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+ {id:"tabuas", nome:"Tábuas", cor:"#6e7b8b", svg:'<path d="M18 88 V34 Q18 14 34 14 Q50 14 50 34 V88Z" fill="#9fb0c0" stroke="#5f7082" stroke-width="3"/><path d="M50 88 V34 Q50 14 66 14 Q82 14 82 34 V88Z" fill="#b3c2d1" stroke="#5f7082" stroke-width="3"/><path d="M27 36 H42 M27 48 H42 M27 60 H38 M59 36 H74 M59 48 H74 M59 60 H70" stroke="#43536a" stroke-width="4" stroke-linecap="round"/>'},
+ {id:"trombeta", nome:"Trombeta", cor:"#c99612", svg:'<path d="M14 44 H58 L86 28 V72 L58 56 H14Z" fill="#e8b84b" stroke="#a97c14" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="42" width="9" height="16" rx="3" fill="#a97c14"/><path d="M34 44 V34 M46 44 V34" stroke="#a97c14" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="31" r="4" fill="#f0c66d"/><circle cx="46" cy="31" r="4" fill="#f0c66d"/>'}
+];
+var VERSO_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 14 H57 V38 H80 V52 H57 V88 H43 V52 H20 V38 H43Z" fill="#f0c66d"/><circle cx="50" cy="45" r="27" fill="none" stroke="#f0c66d" stroke-width="2.5" opacity=".65"/></svg>';
+var VERSICULOS = [
+ {t:"“Guardo no coração as tuas palavras, para não pecar contra ti.”", r:"Salmos 119:11"},
+ {t:"“A tua palavra é lâmpada para os meus pés e luz para o meu caminho.”", r:"Salmos 119:105"},
+ {t:"“Lembra-te do teu Criador nos dias da tua mocidade.”", r:"Eclesiastes 12:1"},
+ {t:"“O coração alegre aformoseia o rosto.”", r:"Provérbios 15:13"},
+ {t:"“Tudo posso naquele que me fortalece.”", r:"Filipenses 4:13"},
+ {t:"“Alegrai-vos na esperança, sede pacientes na tribulação, perseverai na oração.”", r:"Romanos 12:12"}
+];
+var TAMANHOS = [
+ {id:"facil", nome:"Fácil", pares:6, colunas:4, det:"6 pares · 12 cartas"},
+ {id:"medio", nome:"Médio", pares:8, colunas:4, det:"8 pares · 16 cartas"},
+ {id:"dificil", nome:"Difícil", pares:10, colunas:5, det:"10 pares · 20 cartas"},
+ {id:"desafio", nome:"Desafio", pares:12, colunas:6, det:"12 pares · 24 cartas"}
+];
+var CPU_NIVEIS = [
+ {id:"facil", nome:"Fácil", det:"Ele esquece bastante", memoria:0.35, usaPar:0.45},
+ {id:"medio", nome:"Médio", det:"Ele lembra de muita coisa", memoria:0.65, usaPar:0.75},
+ {id:"dificil", nome:"Difícil", det:"Ele lembra quase tudo", memoria:0.92, usaPar:0.95}
+];
+/* ================= Lógica pura (testável) ================= */
+function embaralhar(lista, aleatorio){
+  var a = lista.slice(), rnd = aleatorio || Math.random;
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function montarBaralho(pares, aleatorio){
+  var simbolos = embaralhar(SIMBOLOS, aleatorio).slice(0, pares);
+  var cartas = [];
+  simbolos.forEach(function(s){ cartas.push(s.id); cartas.push(s.id); });
+  return embaralhar(cartas, aleatorio);
+}
+/* Estado de uma partida: usado no solo, contra o computador e,
+   no anfitrião, na sala online. */
+function novaPartida(baralho, jogadores){
+  return {
+    baralho: baralho.slice(),
+    jogadores: jogadores.map(function(nome){ return {nome: nome, pares: 0}; }),
+    vez: 0, abertas: [], encontradas: {}, jogadas: 0, erros: 0,
+    paresRestantes: baralho.length / 2, fim: false, travado: false
+  };
+}
+/* Vira uma carta. Devolve o que aconteceu:
+   {tipo:"primeira"|"par"|"erro"|"invalida"|"fim", ...} */
+function virarCarta(estado, indice){
+  if(estado.fim || estado.travado) return {tipo:"invalida"};
+  if(indice < 0 || indice >= estado.baralho.length) return {tipo:"invalida"};
+  if(estado.encontradas[indice]) return {tipo:"invalida"};
+  if(estado.abertas.indexOf(indice) >= 0) return {tipo:"invalida"};
+  estado.abertas.push(indice);
+  if(estado.abertas.length === 1) return {tipo:"primeira", indice: indice};
+  var a = estado.abertas[0], b = estado.abertas[1];
+  estado.jogadas++;
+  if(estado.baralho[a] === estado.baralho[b]){
+    estado.encontradas[a] = true; estado.encontradas[b] = true;
+    estado.jogadores[estado.vez].pares++;
+    estado.paresRestantes--;
+    estado.abertas = [];
+    if(estado.paresRestantes === 0){ estado.fim = true; return {tipo:"fim", a:a, b:b}; }
+    return {tipo:"par", a:a, b:b};
+  }
+  estado.erros++;
+  estado.travado = true;
+  return {tipo:"erro", a:a, b:b};
+}
+/* Fecha as duas cartas erradas e passa a vez. */
+function fecharErro(estado){
+  estado.abertas = [];
+  estado.travado = false;
+  if(estado.jogadores.length > 1)
+    estado.vez = (estado.vez + 1) % estado.jogadores.length;
+}
+function vencedores(estado){
+  var maior = -1;
+  estado.jogadores.forEach(function(j){ if(j.pares > maior) maior = j.pares; });
+  var lista = [];
+  estado.jogadores.forEach(function(j, i){ if(j.pares === maior) lista.push(i); });
+  return lista;
+}
+/* ---- Computador com memória imperfeita ----
+   Ele só "lembra" das cartas que foram viradas na frente dele e
+   esquece conforme o nível. Nunca olha o baralho escondido. */
+function novaMemoriaCpu(nivel){
+  return {nivel: nivel, vistas: {}}; /* indice -> simbolo lembrado */
+}
+function cpuObservar(memoria, indice, simbolo, aleatorio){
+  var rnd = aleatorio || Math.random;
+  if(rnd() < memoria.nivel.memoria) memoria.vistas[indice] = simbolo;
+  else delete memoria.vistas[indice];
+}
+function cpuEsquecerEncontradas(memoria, estado){
+  Object.keys(memoria.vistas).forEach(function(i){
+    if(estado.encontradas[i]) delete memoria.vistas[i];
+  });
+}
+function cartasFechadas(estado){
+  var lista = [];
+  for(var i = 0; i < estado.baralho.length; i++)
+    if(!estado.encontradas[i] && estado.abertas.indexOf(i) < 0) lista.push(i);
+  return lista;
+}
+/* Escolhe a próxima carta do computador.
+   cartaAberta: símbolo da primeira carta já virada neste turno, ou null. */
+function cpuEscolher(memoria, estado, cartaAberta, aleatorio){
+  var rnd = aleatorio || Math.random;
+  var fechadas = cartasFechadas(estado);
+  if(!fechadas.length) return -1;
+  var lembra = function(i){ return memoria.vistas[i]; };
+  if(cartaAberta){
+    /* Segunda carta: procura o par na memória. */
+    var par = fechadas.filter(function(i){ return lembra(i) === cartaAberta; });
+    if(par.length && rnd() < memoria.nivel.usaPar) return par[0];
+  } else {
+    /* Primeira carta: se lembra de um par inteiro, usa. */
+    var porSimbolo = {};
+    fechadas.forEach(function(i){
+      var s = lembra(i);
+      if(s){ (porSimbolo[s] = porSimbolo[s] || []).push(i); }
+    });
+    var pares = Object.keys(porSimbolo).filter(function(s){ return porSimbolo[s].length >= 2; });
+    if(pares.length && rnd() < memoria.nivel.usaPar)
+      return porSimbolo[pares[Math.floor(rnd() * pares.length)]][0];
+  }
+  /* Sem par lembrado: prefere carta nunca vista, para aprender. */
+  var novas = fechadas.filter(function(i){ return !lembra(i); });
+  var fonte = novas.length ? novas : fechadas;
+  return fonte[Math.floor(rnd() * fonte.length)];
+}
+function formatarTempo(segundos){
+  var m = Math.floor(segundos / 60), s = segundos % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function codigoSala(aleatorio){
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+  var a = new Uint8Array(6);
+  if(!aleatorio && window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  for(var i = 0; i < 6; i++){
+    var n = aleatorio ? Math.floor(aleatorio() * chars.length) : a[i] % chars.length;
+    out += chars[n];
+  }
+  return out;
+}
+/* ================= Fim da lógica pura ================= */
+
+/* ================= Interface ================= */
+function $(id){ return document.getElementById(id); }
+function simboloPorId(id){
+  for(var i = 0; i < SIMBOLOS.length; i++) if(SIMBOLOS[i].id === id) return SIMBOLOS[i];
+  return SIMBOLOS[0];
+}
+function svgSimbolo(id){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + simboloPorId(id).svg + '</svg>';
+}
+function mostrarTela(id){
+  document.querySelectorAll(".tela").forEach(function(t){ t.classList.toggle("ativa", t.id === id); });
+  window.scrollTo(0, 0);
+}
+/* Fagulhas de fundo */
+(function(){
+  var caixa = $("fagulhas");
+  for(var i = 0; i < 22; i++){
+    var f = document.createElement("i"), tam = 3 + Math.random() * 6;
+    f.style.width = tam + "px"; f.style.height = tam + "px";
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.animationDuration = (7 + Math.random() * 8) + "s";
+    f.style.animationDelay = (Math.random() * 8) + "s";
+    caixa.appendChild(f);
+  }
+  $("leque").innerHTML = ["pomba","chama","cruz","peixe"].map(function(id){
+    return '<div class="mini">' + svgSimbolo(id) + '</div>';
+  }).join("");
+})();
+/* Som opcional, gerado no aparelho */
+var somLigado = localStorage.getItem("memoria-fe-som") !== "0";
+var audioCtx = null;
+function tocar(notas){
+  if(!somLigado) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    notas.forEach(function(freq, i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime + i * 0.11);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.11 + 0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i * 0.11);
+      o.stop(audioCtx.currentTime + i * 0.11 + 0.25);
+    });
+  }catch(e){}
+}
+function atualizarBotoesSom(){
+  $("btn-som").textContent = somLigado ? "🔊 Som ligado" : "🔇 Som desligado";
+  $("btn-som-jogo").textContent = somLigado ? "🔊" : "🔇";
+}
+function alternarSom(){
+  somLigado = !somLigado;
+  localStorage.setItem("memoria-fe-som", somLigado ? "1" : "0");
+  atualizarBotoesSom();
+  if(somLigado) tocar([660]);
+}
+$("btn-som").addEventListener("click", alternarSom);
+$("btn-som-jogo").addEventListener("click", alternarSom);
+atualizarBotoesSom();
+
+/* Seletores de nível/tamanho */
+function montarSeletor(idCaixa, opcoes, inicial, aoEscolher){
+  var caixa = $(idCaixa), escolhido = inicial;
+  caixa.innerHTML = "";
+  opcoes.forEach(function(op){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = op.nome + '<span class="det">' + op.det + '</span>';
+    if(op.id === escolhido) b.classList.add("sel");
+    b.addEventListener("click", function(){
+      escolhido = op.id;
+      caixa.querySelectorAll("button").forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      tocar([520]);
+    });
+    caixa.appendChild(b);
+  });
+  return function(){
+    for(var i = 0; i < opcoes.length; i++) if(opcoes[i].id === escolhido) return opcoes[i];
+    return opcoes[0];
+  };
+}
+var tamanhoSolo = montarSeletor("niveis-solo", TAMANHOS, "medio");
+var nivelCpu = montarSeletor("niveis-cpu", CPU_NIVEIS, "medio");
+var tamanhoCpu = montarSeletor("tamanhos-cpu", TAMANHOS, "medio");
+var tamanhoSala = montarSeletor("tamanhos-sala", TAMANHOS, "medio");
+
+document.querySelectorAll("[data-voltar]").forEach(function(b){
+  b.addEventListener("click", function(){ mostrarTela("tela-inicio"); mostrarRecordes(); });
+});
+$("btn-modo-solo").addEventListener("click", function(){ mostrarTela("tela-solo"); });
+$("btn-modo-cpu").addEventListener("click", function(){ mostrarTela("tela-cpu"); });
+$("btn-modo-sala").addEventListener("click", function(){ mostrarTela("tela-sala"); });
+
+/* Recordes do modo solo, salvos no aparelho */
+function lerRecordes(){
+  try{ return JSON.parse(localStorage.getItem("memoria-fe-recordes") || "{}"); }
+  catch(e){ return {}; }
+}
+function mostrarRecordes(){
+  var rec = lerRecordes(), linhas = [];
+  TAMANHOS.forEach(function(t){
+    if(rec[t.id]) linhas.push("<p><strong>" + t.nome + ":</strong> " +
+      formatarTempo(rec[t.id].tempo) + " · " + rec[t.id].jogadas + " jogadas · " +
+      rec[t.id].erros + " erros</p>");
+  });
+  $("painel-recordes").hidden = !linhas.length;
+  $("recordes").innerHTML = linhas.join("");
+}
+mostrarRecordes();
+
+/* ================= Partida local (solo e computador) ================= */
+var partida = null; /* {modo, estado, tamanho, nivelCpu, memoria, inicio, relogio, segundos, cpuTimer} */
+function desenharTabuleiro(simbolosVisiveis){
+  var tab = $("tabuleiro");
+  tab.style.gridTemplateColumns = "repeat(" + partida.tamanho.colunas + ", 1fr)";
+  tab.innerHTML = "";
+  var total = partida.estado.baralho.length;
+  for(var i = 0; i < total; i++){
+    (function(indice){
+      var carta = document.createElement("button");
+      carta.type = "button";
+      carta.className = "carta";
+      carta.setAttribute("aria-label", "Carta " + (indice + 1));
+      var simbolo = simbolosVisiveis ? simbolosVisiveis[indice] : partida.estado.baralho[indice];
+      carta.innerHTML = '<span class="giro">' +
+        '<span class="face verso">' + VERSO_SVG + '</span>' +
+        '<span class="face frente">' + (simbolo ? svgSimbolo(simbolo) +
+          '<span class="nome-simbolo">' + simboloPorId(simbolo).nome + '</span>' : '') +
+        '</span></span>';
+      carta.addEventListener("click", function(){ tocarCarta(indice); });
+      tab.appendChild(carta);
+    })(i);
+  }
+}
+function atualizarCartas(){
+  var cartas = $("tabuleiro").children, est = partida.estado;
+  for(var i = 0; i < cartas.length; i++){
+    var aberta = est.abertas.indexOf(i) >= 0, par = !!est.encontradas[i];
+    cartas[i].classList.toggle("aberta", aberta);
+    cartas[i].classList.toggle("par", par);
+    cartas[i].disabled = par;
+  }
+}
+function atualizarPlacar(){
+  var est = partida.estado;
+  if(partida.modo === "solo"){
+    $("placar").innerHTML = "";
+    $("hud").innerHTML =
+      '<span class="pilula">⏱ <b id="hud-tempo">' + formatarTempo(partida.segundos) + '</b></span>' +
+      '<span class="pilula">Jogadas <b>' + est.jogadas + '</b></span>' +
+      '<span class="pilula">Erros <b>' + est.erros + '</b></span>' +
+      '<span class="pilula">Pares <b>' + est.jogadores[0].pares + '/' + partida.tamanho.pares + '</b></span>';
+  } else {
+    $("hud").innerHTML = '<span class="pilula">Pares restantes <b>' + est.paresRestantes + '</b></span>';
+    $("placar").innerHTML = est.jogadores.map(function(j, i){
+      var fora = partida.fora && partida.fora[i];
+      return '<div class="jogador' + (est.vez === i && !est.fim ? " vez" : "") + (fora ? " fora" : "") + '">' +
+        '<div class="nome">' + escapar(j.nome) + (fora ? " (saiu)" : "") + '</div>' +
+        '<div class="pares">' + j.pares + '</div><div class="rotulo">pares</div></div>';
+    }).join("");
+  }
+}
+function escapar(texto){
+  return String(texto).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function aviso(texto){ $("aviso").textContent = texto; }
+
+function comecarSolo(){
+  pararRelogios();
+  var tamanho = tamanhoSolo();
+  partida = {modo:"solo", tamanho:tamanho, segundos:0,
+    estado: novaPartida(montarBaralho(tamanho.pares), ["Você"])};
+  $("titulo-jogo").textContent = "Memória da Fé · " + tamanho.nome;
+  $("jogo-status").textContent = "";
+  mostrarTela("tela-jogo");
+  desenharTabuleiro(); atualizarCartas(); atualizarPlacar();
+  aviso("Toque em duas cartas para achar o par!");
+  partida.relogio = setInterval(function(){
+    partida.segundos++;
+    var el = $("hud-tempo"); if(el) el.textContent = formatarTempo(partida.segundos);
+  }, 1000);
+}
+function comecarCpu(){
+  pararRelogios();
+  var tamanho = tamanhoCpu(), nivel = nivelCpu();
+  partida = {modo:"cpu", tamanho:tamanho, nivelCpu:nivel, segundos:0,
+    memoria: novaMemoriaCpu(nivel),
+    estado: novaPartida(montarBaralho(tamanho.pares), ["Você", "Computador"])};
+  $("titulo-jogo").textContent = "Você × Computador (" + nivel.nome + ")";
+  $("jogo-status").textContent = "";
+  mostrarTela("tela-jogo");
+  desenharTabuleiro(); atualizarCartas(); atualizarPlacar();
+  aviso("Sua vez! Toque em duas cartas.");
+}
+$("btn-comecar-solo").addEventListener("click", comecarSolo);
+$("btn-comecar-cpu").addEventListener("click", comecarCpu);
+
+function pararRelogios(){
+  if(partida){
+    if(partida.relogio) clearInterval(partida.relogio);
+    if(partida.cpuTimer) clearTimeout(partida.cpuTimer);
+    if(partida.erroTimer) clearTimeout(partida.erroTimer);
+  }
+}
+function tocarCarta(indice){
+  if(!partida || partida.estado.fim) return;
+  if(partida.modo === "sala"){ tocarCartaSala(indice); return; }
+  if(partida.modo === "cpu" && partida.estado.vez !== 0) return;
+  jogarLocal(indice);
+}
+function jogarLocal(indice){
+  var est = partida.estado;
+  var r = virarCarta(est, indice);
+  if(r.tipo === "invalida") return;
+  tocar([440]);
+  if(partida.modo === "cpu")
+    cpuObservar(partida.memoria, indice, est.baralho[indice]);
+  atualizarCartas(); atualizarPlacar();
+  if(r.tipo === "primeira"){ return; }
+  if(r.tipo === "par" || r.tipo === "fim"){
+    tocar([660, 880, 1100]);
+    if(partida.modo === "cpu") cpuEsquecerEncontradas(partida.memoria, est);
+    aviso(partida.modo === "solo" ? "Par encontrado! 🎉" :
+      (est.vez === 0 ? "Você achou um par! Jogue de novo 🎉" : "O computador achou um par e joga de novo."));
+    if(r.tipo === "fim"){ setTimeout(fimLocal, 700); return; }
+    if(partida.modo === "cpu" && est.vez === 1) agendarCpu();
+    return;
+  }
+  /* erro */
+  tocar([220, 180]);
+  var cartas = $("tabuleiro").children;
+  [r.a, r.b].forEach(function(i){ cartas[i].classList.add("tremer"); });
+  aviso(partida.modo === "solo" ? "Não foi dessa vez. Guarde onde estavam!" :
+    (est.vez === 0 ? "Não foi par. Vez do computador…" : "O computador errou. Sua vez!"));
+  partida.erroTimer = setTimeout(function(){
+    [r.a, r.b].forEach(function(i){ cartas[i].classList.remove("tremer"); });
+    fecharErro(est);
+    atualizarCartas(); atualizarPlacar();
+    if(partida.modo === "cpu"){
+      if(est.vez === 1){ aviso("Vez do computador…"); agendarCpu(); }
+      else aviso("Sua vez! Toque em duas cartas.");
+    }
+  }, 1050);
+}
+function agendarCpu(){
+  partida.cpuTimer = setTimeout(function(){
+    if(!partida || partida.modo !== "cpu" || partida.estado.fim) return;
+    var est = partida.estado;
+    var primeira = cpuEscolher(partida.memoria, est, null);
+    if(primeira < 0) return;
+    jogarLocal(primeira);
+    partida.cpuTimer = setTimeout(function(){
+      if(!partida || partida.modo !== "cpu" || partida.estado.fim) return;
+      var aberta = est.abertas.length ? est.baralho[est.abertas[0]] : null;
+      var segunda = cpuEscolher(partida.memoria, est, aberta);
+      if(segunda >= 0) jogarLocal(segunda);
+    }, 750);
+  }, 800);
+}
+function confetes(){
+  var cores = ["#f0c66d","#d9a441","#1a6b50","#fff3cf","#e06a1f"];
+  for(var i = 0; i < 60; i++){
+    var c = document.createElement("span");
+    c.className = "confete";
+    c.style.left = (Math.random() * 100) + "%";
+    c.style.background = cores[i % cores.length];
+    c.style.animationDuration = (2 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * 0.6) + "s";
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); }, 4600); })(c);
+  }
+}
+function mostrarFim(titulo, resumo, placarHtml, trofeu){
+  pararRelogios();
+  $("btn-revanche").textContent = "🔁 Jogar de novo";
+  $("titulo-fim").textContent = titulo;
+  $("resumo-fim").textContent = resumo;
+  $("trofeu").textContent = trofeu || "🏆";
+  $("placar-fim").innerHTML = placarHtml;
+  var v = VERSICULOS[Math.floor(Math.random() * VERSICULOS.length)];
+  $("versiculo-fim").innerHTML = escapar(v.t) + '<span class="ref">' + escapar(v.r) + '</span>';
+  mostrarTela("tela-fim");
+  tocar([523, 659, 784, 1046]);
+  confetes();
+}
+function placarFinalHtml(jogadores){
+  var ordem = jogadores.map(function(j, i){ return {nome:j.nome, pares:j.pares, i:i}; })
+    .sort(function(a, b){ return b.pares - a.pares; });
+  var medalhas = ["🥇","🥈","🥉","4º"];
+  return '<ul class="lista-jogadores">' + ordem.map(function(j, pos){
+    return '<li><span>' + medalhas[pos] + ' ' + escapar(j.nome) + '</span>' +
+      '<span class="selo">' + j.pares + (j.pares === 1 ? " par" : " pares") + '</span></li>';
+  }).join("") + '</ul>';
+}
+function fimLocal(){
+  var est = partida.estado;
+  if(partida.modo === "solo"){
+    var rec = lerRecordes(), atual = rec[partida.tamanho.id];
+    var novoRecorde = !atual || partida.segundos < atual.tempo ||
+      (partida.segundos === atual.tempo && est.jogadas < atual.jogadas);
+    if(novoRecorde){
+      rec[partida.tamanho.id] = {tempo: partida.segundos, jogadas: est.jogadas, erros: est.erros};
+      localStorage.setItem("memoria-fe-recordes", JSON.stringify(rec));
+    }
+    mostrarFim("Você conseguiu! 🎉",
+      partida.tamanho.nome + " em " + formatarTempo(partida.segundos) + ", " +
+      est.jogadas + " jogadas e " + est.erros + " erros." +
+      (novoRecorde ? " Novo recorde neste aparelho!" : ""),
+      '<p style="text-align:center">Pares encontrados: <strong>' + est.jogadores[0].pares +
+      '</strong> de ' + partida.tamanho.pares + '</p>');
+  } else {
+    var v = vencedores(est);
+    var titulo = v.length > 1 ? "Empate! 🤝" : (v[0] === 0 ? "Você venceu! 🎉" : "O computador venceu 🤖");
+    mostrarFim(titulo,
+      "Você " + est.jogadores[0].pares + " × " + est.jogadores[1].pares + " Computador",
+      placarFinalHtml(est.jogadores), v.length > 1 ? "🤝" : (v[0] === 0 ? "🏆" : "🤖"));
+  }
+}
+$("btn-revanche").addEventListener("click", function(){
+  if(!partida) return;
+  if(partida.modo === "solo") comecarSolo();
+  else if(partida.modo === "cpu") comecarCpu();
+  else pedirRevancheSala();
+});
+$("btn-inicio-fim").addEventListener("click", function(){
+  sairSala();
+  partida = null;
+  mostrarTela("tela-inicio"); mostrarRecordes();
+});
+$("btn-sair-jogo").addEventListener("click", function(){
+  pararRelogios();
+  sairSala();
+  partida = null;
+  mostrarTela("tela-inicio"); mostrarRecordes();
+});
+
+/* ================= Sala com amigos (online) =================
+   Mesmo padrão da Corrida dos Heróis da Fé: Supabase Realtime
+   Broadcast no projeto da igreja, canal público por sala, sem login.
+   Quem cria a sala é o anfitrião e a autoridade da partida: ele
+   guarda o baralho e publica o estado; os convidados pedem para
+   virar cartas e só veem o símbolo quando a carta vira. */
+var sala = null;
+var supabaseClient = null;
+function getSupabaseClient(){
+  if(supabaseClient) return supabaseClient;
+  if(!window.supabase || !window.supabase.createClient) return null;
+  supabaseClient = window.supabase.createClient(
+    "https://ytqyhltjguowhqthdhcf.supabase.co",
+    "sb_publishable_aa75QdG1SfRsLDwmcd3tSw_HzoitAKa",
+    {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false},
+     realtime:{params:{eventsPerSecond:30}}});
+  return supabaseClient;
+}
+function idAleatorio(){
+  var a = new Uint8Array(6);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(var i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 256);
+  return Array.prototype.map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+}
+function linkConvite(codigo){
+  var mock = new URLSearchParams(location.search).get("mock");
+  return location.origin + location.pathname + "?" + (mock ? "mock=1&" : "") + "sala=" + codigo;
+}
+function meuNome(){
+  var nome = ($("nome-jogador").value || "").trim().slice(0, 16);
+  return nome || "Jogador";
+}
+function entrarSala(codigo, souAnfitriao){
+  sairSala();
+  pararRelogios();
+  var tamanho = souAnfitriao ? tamanhoSala() : TAMANHOS[1];
+  sala = {
+    codigo: codigo, anfitriao: souAnfitriao, meuId: idAleatorio(),
+    meuNome: meuNome(), tamanho: tamanho,
+    canalNome: "memoria-da-fe-" + codigo.toLowerCase(),
+    ch: null, bc: null, assinado: false, jaAssinou: false,
+    fila: [], enviando: false, ultimoEnvio: 0,
+    jogadores: [], /* {id, nome, pares, fora, ultimoSinal} */
+    estado: null, versao: -1, simbolosVisiveis: {},
+    relogios: [], ultimoSinalAnfitriao: Date.now(), encerrada: false
+  };
+  localStorage.setItem("memoria-fe-nome", sala.meuNome);
+  if(souAnfitriao){
+    sala.jogadores = [{id: sala.meuId, nome: sala.meuNome, pares: 0, fora: false, ultimoSinal: Date.now()}];
+  }
+  $("codigo-grande").textContent = codigo;
+  $("copiado").textContent = "";
+  $("btn-comecar-sala").hidden = !souAnfitriao;
+  mostrarTela("tela-espera");
+  desenharEspera();
+  conectarSala();
+  if(!souAnfitriao) enviarSala({tipo:"entrar", nome: sala.meuNome});
+  sala.relogios.push(setInterval(pulsoSala, 4000));
+}
+function conectarSala(){
+  var mock = new URLSearchParams(location.search).get("mock");
+  if(mock && "BroadcastChannel" in window){
+    sala.bc = new BroadcastChannel(sala.canalNome);
+    sala.bc.onmessage = function(ev){ receberSala(ev.data); };
+    sala.assinado = true;
+    bombearFila();
+    return;
+  }
+  esperarBiblioteca(sala, 0);
+}
+function esperarBiblioteca(minhaSala, tentativas){
+  if(sala !== minhaSala) return;
+  if(getSupabaseClient()){ abrirCanal(); return; }
+  if(tentativas > 0 && tentativas % 30 === 0){
+    statusSala("Sem conexão no momento. Tentando de novo…");
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  minhaSala.relogios.push(setTimeout(function(){ esperarBiblioteca(minhaSala, tentativas + 1); }, 500));
+}
+function abrirCanal(){
+  var minhaSala = sala, cliente = getSupabaseClient();
+  if(!minhaSala || !cliente || minhaSala.bc) return;
+  var ch = cliente.channel(minhaSala.canalNome, {config:{broadcast:{self:false, ack:false}}});
+  minhaSala.ch = ch;
+  minhaSala.assinado = false;
+  ch.on("broadcast", {event:"msg"}, function(m){
+    if(sala === minhaSala && minhaSala.ch === ch && m && m.payload) receberSala(m.payload);
+  });
+  ch.subscribe(function(status){
+    if(sala !== minhaSala || minhaSala.ch !== ch) return;
+    if(status === "SUBSCRIBED"){
+      var voltou = minhaSala.jaAssinou;
+      minhaSala.assinado = true;
+      minhaSala.jaAssinou = true;
+      bombearFila();
+      if(voltou) ressincronizar();
+    } else if(status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED"){
+      minhaSala.assinado = false;
+      statusSala("A conexão oscilou. Reconectando…");
+      agendarReconexao(minhaSala);
+    }
+  });
+}
+function agendarReconexao(minhaSala){
+  minhaSala.relogios.push(setTimeout(function(){
+    if(sala !== minhaSala || minhaSala.assinado) return;
+    var cliente = getSupabaseClient(), velho = minhaSala.ch;
+    minhaSala.ch = null;
+    var reabrir = function(){ if(sala === minhaSala && !minhaSala.ch) abrirCanal(); };
+    if(cliente && velho){
+      try{
+        var p = cliente.removeChannel(velho);
+        if(p && p.then) p.then(reabrir, reabrir); else reabrir();
+      }catch(e){ reabrir(); }
+      setTimeout(reabrir, 3000);
+    } else reabrir();
+  }, 8000));
+}
+function ressincronizar(){
+  if(!sala) return;
+  if(sala.anfitriao) publicarEstadoSala();
+  else if(!sala.estado) enviarSala({tipo:"entrar", nome: sala.meuNome});
+  else enviarSala({tipo:"sync"});
+}
+function enviarSala(msg){
+  if(!sala) return;
+  msg.v = 1; msg.de = sala.meuId;
+  if(sala.bc){ sala.bc.postMessage(msg); return; }
+  if(msg.tipo === "estado" || msg.tipo === "entrar" || msg.tipo === "sync" || msg.tipo === "pulso")
+    sala.fila = sala.fila.filter(function(m){ return m.tipo !== msg.tipo; });
+  sala.fila.push(msg);
+  bombearFila();
+}
+function bombearFila(){
+  if(!sala || sala.enviando || !sala.fila.length) return;
+  if(!sala.ch || !sala.assinado) return;
+  var espera = Math.max(0, sala.ultimoEnvio + 60 - Date.now());
+  if(espera > 0){ setTimeout(bombearFila, espera); return; }
+  var minhaSala = sala, ch = sala.ch, msg = sala.fila.shift();
+  sala.enviando = true;
+  sala.ultimoEnvio = Date.now();
+  var p = null;
+  try{ p = ch.send({type:"broadcast", event:"msg", payload: msg}); }catch(e){}
+  Promise.resolve(p).then(function(){}, function(){
+    statusSala("Sem conexão no momento. Tentando de novo…");
+  }).then(function(){
+    if(sala === minhaSala){ minhaSala.enviando = false; bombearFila(); }
+  });
+}
+function statusSala(texto){
+  if($("tela-espera").classList.contains("ativa")) $("espera-status").textContent = texto;
+  else $("jogo-status").textContent = texto;
+}
+function desenharEspera(){
+  var lista = sala.jogadores;
+  $("lista-espera").innerHTML = lista.length ? lista.map(function(j, i){
+    return '<li><span>' + escapar(j.nome) + (j.id === sala.meuId ? " (você)" : "") + '</span>' +
+      '<span class="selo">' + (i === 0 ? "anfitrião" : "pronto") + '</span></li>';
+  }).join("") : '<li><span>Procurando a sala…</span></li>';
+  if(sala.anfitriao){
+    $("espera-status").textContent = lista.length < 2
+      ? "Esperando os amigos entrarem pelo código ou pelo link…"
+      : lista.length + " jogadores na sala. Quando todos chegarem, toque em Começar.";
+    $("btn-comecar-sala").disabled = lista.length < 2;
+  } else if(lista.length){
+    $("espera-status").textContent = "Você entrou! Aguardando o anfitrião começar a partida…";
+  } else {
+    $("espera-status").textContent = "Procurando a sala " + sala.codigo + "… Confira o código se demorar.";
+  }
+}
+/* Estado público da sala: sem o baralho escondido. */
+function estadoPublicoSala(){
+  var est = partida.estado;
+  var visiveis = {};
+  est.abertas.forEach(function(i){ visiveis[i] = est.baralho[i]; });
+  Object.keys(est.encontradas).forEach(function(i){ visiveis[i] = est.baralho[i]; });
+  return {
+    fase: est.fim ? "fim" : "jogando",
+    tamanhoId: sala.tamanho.id, totalCartas: est.baralho.length,
+    jogadores: sala.jogadores.map(function(j){ return {id:j.id, nome:j.nome, pares:j.pares, fora:!!j.fora}; }),
+    vez: est.vez, abertas: est.abertas.slice(), encontradas: Object.keys(est.encontradas).map(Number),
+    visiveis: visiveis, paresRestantes: est.paresRestantes
+  };
+}
+function publicarEstadoSala(){
+  if(!sala || !sala.anfitriao) return;
+  sala.versao++;
+  var estado = sala.estado ? estadoPublicoSala() : {
+    fase:"espera", tamanhoId: sala.tamanho.id, totalCartas: sala.tamanho.pares * 2,
+    jogadores: sala.jogadores.map(function(j){ return {id:j.id, nome:j.nome, pares:0, fora:!!j.fora}; }),
+    vez:0, abertas:[], encontradas:[], visiveis:{}, paresRestantes: sala.tamanho.pares
+  };
+  enviarSala({tipo:"estado", versao: sala.versao, estado: estado});
+}
+function comecarPartidaSala(){
+  if(!sala || !sala.anfitriao) return;
+  var ativos = sala.jogadores.filter(function(j){ return !j.fora; });
+  if(ativos.length < 2) return;
+  sala.jogadores = ativos;
+  sala.jogadores.forEach(function(j){ j.pares = 0; });
+  pararRelogios();
+  partida = {modo:"sala", tamanho: sala.tamanho, segundos: 0, fora: {},
+    estado: novaPartida(montarBaralho(sala.tamanho.pares),
+      sala.jogadores.map(function(j){ return j.nome; }))};
+  sala.estado = partida.estado;
+  sala.simbolosVisiveis = {};
+  $("titulo-jogo").textContent = "Sala " + sala.codigo + " · " + sala.tamanho.nome;
+  $("jogo-status").textContent = "";
+  mostrarTela("tela-jogo");
+  desenharTabuleiro(); atualizarCartas(); atualizarPlacarSala();
+  avisoVezSala();
+  publicarEstadoSala();
+}
+function atualizarPlacarSala(){
+  partida.fora = {};
+  sala.jogadores.forEach(function(j, i){ partida.fora[i] = !!j.fora; });
+  atualizarPlacar();
+}
+function meuIndiceSala(){
+  for(var i = 0; i < sala.jogadores.length; i++)
+    if(sala.jogadores[i].id === sala.meuId) return i;
+  return -1;
+}
+function avisoVezSala(){
+  var est = partida.estado;
+  if(est.fim) return;
+  aviso(est.vez === meuIndiceSala() ? "Sua vez! Toque em duas cartas." :
+    "Vez de " + est.jogadores[est.vez].nome + "…");
+}
+function tocarCartaSala(indice){
+  if(!sala || sala.encerrada || !partida || partida.estado.fim) return;
+  if(sala.anfitriao){
+    if(partida.estado.vez !== meuIndiceSala()) return;
+    virarNaSala(indice);
+  } else {
+    if(partida.estado.vez !== meuIndiceSala()) return;
+    enviarSala({tipo:"virar", indice: indice});
+  }
+}
+/* Só o anfitrião vira cartas de verdade e publica o resultado. */
+function virarNaSala(indice){
+  var est = partida.estado;
+  var r = virarCarta(est, indice);
+  if(r.tipo === "invalida") return;
+  tocar([440]);
+  sala.jogadores.forEach(function(j, i){ j.pares = est.jogadores[i].pares; });
+  atualizarCartas(); atualizarPlacarSala();
+  publicarEstadoSala();
+  if(r.tipo === "par"){
+    tocar([660, 880, 1100]);
+    aviso(est.jogadores[est.vez].nome + " achou um par e joga de novo! 🎉");
+  } else if(r.tipo === "fim"){
+    tocar([660, 880, 1100]);
+    setTimeout(fimSala, 800);
+  } else if(r.tipo === "erro"){
+    tocar([220, 180]);
+    var cartas = $("tabuleiro").children;
+    [r.a, r.b].forEach(function(i){ cartas[i].classList.add("tremer"); });
+    aviso("Não foi par…");
+    partida.erroTimer = setTimeout(function(){
+      [r.a, r.b].forEach(function(i){ cartas[i].classList.remove("tremer"); });
+      fecharErro(est);
+      pularQuemSaiu();
+      atualizarCartas(); atualizarPlacarSala(); avisoVezSala();
+      publicarEstadoSala();
+    }, 1150);
+  }
+}
+function pularQuemSaiu(){
+  var est = partida.estado, tentativas = 0;
+  while(sala.jogadores[est.vez] && sala.jogadores[est.vez].fora && tentativas < sala.jogadores.length){
+    est.vez = (est.vez + 1) % sala.jogadores.length;
+    tentativas++;
+  }
+}
+function fimSala(){
+  var est = partida.estado;
+  var v = vencedores(est);
+  var eu = meuIndiceSala();
+  var titulo = v.length > 1 ? "Empate! 🤝" :
+    (v[0] === eu ? "Você venceu! 🎉" : est.jogadores[v[0]].nome + " venceu! 🏆");
+  mostrarFim(titulo, "Sala " + sala.codigo + " · " + sala.tamanho.nome,
+    placarFinalHtml(est.jogadores), v.length > 1 ? "🤝" : "🏆");
+  $("btn-revanche").textContent = "🔁 Revanche na mesma sala";
+}
+function pedirRevancheSala(){
+  if(!sala) return;
+  if(sala.anfitriao){ comecarPartidaSala(); }
+  else{
+    enviarSala({tipo:"revanche"});
+    $("resumo-fim").textContent = "Pedido de revanche enviado ao anfitrião…";
+  }
+}
+/* Convidado aplica o estado publicado pelo anfitrião. */
+function aplicarEstadoSala(estado){
+  sala.jogadores = estado.jogadores.map(function(j){
+    return {id:j.id, nome:j.nome, pares:j.pares, fora:!!j.fora, ultimoSinal: Date.now()};
+  });
+  sala.ultimoSinalAnfitriao = Date.now();
+  for(var i = 0; i < TAMANHOS.length; i++)
+    if(TAMANHOS[i].id === estado.tamanhoId) sala.tamanho = TAMANHOS[i];
+  if(estado.fase === "espera"){
+    if($("tela-jogo").classList.contains("ativa") || $("tela-fim").classList.contains("ativa"))
+      mostrarTela("tela-espera");
+    desenharEspera();
+    return;
+  }
+  var baralhoFalso = [];
+  for(var c = 0; c < estado.totalCartas; c++) baralhoFalso.push(estado.visiveis[c] || null);
+  var novoJogo = !partida || partida.modo !== "sala" ||
+    partida.estado.baralho.length !== estado.totalCartas ||
+    (partida.estado.fim && estado.fase === "jogando");
+  if(novoJogo){
+    pararRelogios();
+    partida = {modo:"sala", tamanho: sala.tamanho, segundos: 0, fora: {},
+      estado: novaPartida(baralhoFalso, estado.jogadores.map(function(j){ return j.nome; }))};
+    $("titulo-jogo").textContent = "Sala " + sala.codigo + " · " + sala.tamanho.nome;
+    $("jogo-status").textContent = "";
+    mostrarTela("tela-jogo");
+    desenharTabuleiro(baralhoFalso);
+  }
+  var est = partida.estado;
+  est.baralho = baralhoFalso;
+  est.jogadores = estado.jogadores.map(function(j){ return {nome:j.nome, pares:j.pares}; });
+  est.vez = estado.vez;
+  est.abertas = estado.abertas.slice();
+  est.encontradas = {};
+  estado.encontradas.forEach(function(i){ est.encontradas[i] = true; });
+  est.paresRestantes = estado.paresRestantes;
+  est.fim = estado.fase === "fim";
+  /* Redesenha as frentes com os símbolos que já foram revelados. */
+  desenharTabuleiro(baralhoFalso);
+  atualizarCartas(); atualizarPlacarSala();
+  if(est.fim){
+    if(!$("tela-fim").classList.contains("ativa")) fimSala();
+  } else {
+    if($("tela-fim").classList.contains("ativa")) mostrarTela("tela-jogo");
+    avisoVezSala();
+  }
+}
+function receberSala(msg){
+  if(!sala || !msg || msg.v !== 1 || msg.de === sala.meuId) return;
+  if(sala.anfitriao){
+    var jogador = null;
+    sala.jogadores.forEach(function(j){ if(j.id === msg.de) jogador = j; });
+    if(jogador) jogador.ultimoSinal = Date.now();
+    if(msg.tipo === "entrar"){
+      if(jogador){ publicarEstadoSala(); return; }
+      if(sala.estado && !sala.estado.fim){
+        enviarSala({tipo:"recusado", para: msg.de, motivo:"A partida já começou. Espere a revanche!"});
+        return;
+      }
+      if(sala.jogadores.filter(function(j){ return !j.fora; }).length >= 4){
+        enviarSala({tipo:"recusado", para: msg.de, motivo:"A sala já está cheia (4 jogadores)."});
+        return;
+      }
+      sala.jogadores.push({id: msg.de, nome: String(msg.nome || "Jogador").slice(0, 16),
+        pares: 0, fora: false, ultimoSinal: Date.now()});
+      desenharEspera();
+      publicarEstadoSala();
+    } else if(msg.tipo === "virar"){
+      if(partida && partida.modo === "sala" && jogador &&
+         partida.estado.vez === sala.jogadores.indexOf(jogador))
+        virarNaSala(+msg.indice);
+    } else if(msg.tipo === "sync"){
+      publicarEstadoSala();
+    } else if(msg.tipo === "revanche"){
+      if(partida && partida.estado.fim) comecarPartidaSala();
+    } else if(msg.tipo === "sair"){
+      marcarSaiu(msg.de);
+    }
+  } else {
+    if(msg.tipo === "estado" && msg.estado){
+      if(msg.versao <= sala.versao && sala.estado) return;
+      sala.versao = msg.versao;
+      sala.estado = msg.estado;
+      aplicarEstadoSala(msg.estado);
+    } else if(msg.tipo === "recusado" && msg.para === sala.meuId){
+      statusSala(msg.motivo || "Não foi possível entrar na sala.");
+      $("sala-erro").textContent = msg.motivo || "";
+    } else if(msg.tipo === "encerrada"){
+      sala.encerrada = true;
+      statusSala("O anfitrião encerrou a sala. Volte e crie uma nova para jogar de novo.");
+      aviso("A sala foi encerrada pelo anfitrião.");
+    }
+  }
+}
+function marcarSaiu(id){
+  var mudou = false;
+  sala.jogadores.forEach(function(j){
+    if(j.id === id && !j.fora){ j.fora = true; mudou = true; }
+  });
+  if(!mudou) return;
+  if(partida && partida.modo === "sala" && !partida.estado.fim){
+    if(sala.jogadores[partida.estado.vez] && sala.jogadores[partida.estado.vez].fora &&
+       !partida.estado.travado){
+      partida.estado.abertas = [];
+      partida.estado.vez = (partida.estado.vez + 1) % sala.jogadores.length;
+      pularQuemSaiu();
+      atualizarCartas(); avisoVezSala();
+    }
+    atualizarPlacarSala();
+    statusSala("Um jogador saiu da sala. A partida continua com quem ficou.");
+  } else {
+    sala.jogadores = sala.jogadores.filter(function(j){ return !j.fora || j.id === sala.meuId; });
+    desenharEspera();
+  }
+  publicarEstadoSala();
+}
+/* Pulso: mantém a sala viva e percebe quem caiu. */
+function pulsoSala(){
+  if(!sala) return;
+  enviarSala({tipo:"pulso"});
+  var agora = Date.now();
+  if(sala.anfitriao){
+    if(!sala.estado) publicarEstadoSala(); /* convite para quem chegou depois */
+    sala.jogadores.forEach(function(j){
+      if(j.id !== sala.meuId && !j.fora && agora - j.ultimoSinal > 20000)
+        marcarSaiu(j.id);
+    });
+  } else if(sala.estado && agora - sala.ultimoSinalAnfitriao > 30000 && !sala.encerrada){
+    statusSala("A conexão com o anfitrião oscilou. Tentando de novo…");
+    enviarSala({tipo:"sync"});
+    sala.ultimoSinalAnfitriao = agora;
+  }
+}
+function sairSala(){
+  if(!sala) return;
+  var minhaSala = sala;
+  try{ enviarSala(minhaSala.anfitriao ? {tipo:"encerrada"} : {tipo:"sair"}); }catch(e){}
+  minhaSala.relogios.forEach(function(r){ clearInterval(r); clearTimeout(r); });
+  if(minhaSala.ch && supabaseClient){
+    try{ supabaseClient.removeChannel(minhaSala.ch); }catch(e){}
+  }
+  if(minhaSala.bc) minhaSala.bc.close();
+  sala = null;
+}
+document.addEventListener("visibilitychange", function(){
+  if(!sala || document.hidden) return;
+  if(sala.anfitriao) publicarEstadoSala();
+  else enviarSala({tipo:"sync"});
+});
+$("btn-criar-sala").addEventListener("click", function(){
+  $("sala-erro").textContent = "";
+  entrarSala(codigoSala(), true);
+});
+$("btn-entrar-sala").addEventListener("click", function(){
+  var codigo = ($("codigo-sala").value || "").trim().toUpperCase();
+  if(codigo.length !== 6){
+    $("sala-erro").textContent = "Digite o código de 6 caracteres da sala.";
+    return;
+  }
+  $("sala-erro").textContent = "";
+  entrarSala(codigo, false);
+});
+$("btn-comecar-sala").addEventListener("click", comecarPartidaSala);
+$("btn-sair-espera").addEventListener("click", function(){
+  sairSala(); partida = null;
+  mostrarTela("tela-inicio"); mostrarRecordes();
+});
+$("btn-whatsapp").addEventListener("click", function(){
+  var texto = "Vamos jogar Memória da Fé? 🃏 Entre na minha sala com o código " +
+    sala.codigo + ": " + linkConvite(sala.codigo);
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+});
+$("btn-copiar-link").addEventListener("click", function(){
+  var link = linkConvite(sala.codigo);
+  function feito(){ $("copiado").textContent = "Link copiado! Cole onde quiser compartilhar."; }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link).then(feito, function(){ $("copiado").textContent = link; });
+  else $("copiado").textContent = link;
+});
+/* Chegou por link de convite: abre direto na entrada da sala. */
+(function(){
+  var nomeSalvo = localStorage.getItem("memoria-fe-nome");
+  if(nomeSalvo) $("nome-jogador").value = nomeSalvo;
+  var codigo = new URLSearchParams(location.search).get("sala");
+  if(codigo && codigo.trim().length === 6){
+    $("codigo-sala").value = codigo.trim().toUpperCase();
+    mostrarTela("tela-sala");
+    $("sala-erro").textContent = "Você foi convidado para a sala " + codigo.trim().toUpperCase() +
+      ". Escreva seu nome e toque em Entrar na sala.";
+  }
+})();
+/* Dentro do aplicativo, a cópia offline é cuidada pelo service worker do aplicativo. */
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* Aplicativo Batista Baluarte: copia leve guardada no celular.
    Sem internet, as telas do aplicativo continuam abrindo, os jogos
-   Palavra do Dia e Chama do Espírito abrem a partir do aplicativo
+   Palavra do Dia, Chama do Espírito e Memória da Fé abrem a partir do aplicativo
    e o episodio da semana
    do PodCaminhar, depois de ouvido uma vez com internet, tambem toca
    sem internet. A comunidade e os outros sites continuam pedindo
@@ -22,7 +22,7 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v16-2026-12-25";
+const CACHE = "baluarte-app-v17-2026-12-26";
 const CACHE_PODCAST = "baluarte-podcast-semana2-2026-12-23";
 const EPISODIO = "podcaminhar-semana.mp3";
 
@@ -35,6 +35,8 @@ const ARQUIVOS = [
   "./index.html",
   "./palavra-do-dia.html",
   "./chama-do-espirito.html",
+  "./memoria-da-fe.html",
+  "./memoria-icone-192.png",
   "./chama-icone-192.png",
   "./logo.png",
   "./sede.jpg",
@@ -158,10 +160,10 @@ self.addEventListener("fetch", (evento) => {
   /* Qualquer outro audio nunca entra na copia guardada. */
   if (caminho.endsWith(".mp3")) return;
 
-  /* Jogos Palavra do Dia e Chama do Espírito: rede primeiro, para a versao nova do jogo
+  /* Jogos Palavra do Dia, Chama do Espírito e Memória da Fé: rede primeiro, para a versao nova do jogo
      chegar assim que houver internet. Sem internet, abre a copia
      guardada. O progresso continua salvo no aparelho, como cada jogo ja faz. */
-  if (nome === "palavra-do-dia.html" || nome === "chama-do-espirito.html") {
+  if (nome === "palavra-do-dia.html" || nome === "chama-do-espirito.html" || nome === "memoria-da-fe.html") {
     evento.respondWith(
       fetch(pedido)
         .then((resposta) => {
@@ -198,7 +200,7 @@ self.addEventListener("fetch", (evento) => {
   /* Fotos, logo, icones e manifest: abre a copia guardada na hora e
      busca a versao nova por tras, para a proxima abertura. */
   const guardaveis = ["logo.png", "sede.jpg", "templo.jpg", "fachada.jpg",
-    "icon-192.png", "icon-512.png", "chama-icone-192.png", "manifest.webmanifest"];
+    "icon-192.png", "icon-512.png", "chama-icone-192.png", "memoria-icone-192.png", "manifest.webmanifest"];
   if (guardaveis.includes(nome)) {
     evento.respondWith(
       caches.match("./" + nome).then((guardada) => {

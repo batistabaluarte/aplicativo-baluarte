@@ -115,6 +115,27 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
 .parabens-item:first-of-type{border-top:0}
 .parabens-item .corpo{white-space:pre-wrap;line-height:1.5;margin:6px 0}
 .aviso-offline{background:linear-gradient(180deg,var(--dourado2),var(--dourado));color:#241a00;font-weight:600;text-align:center;padding:10px 16px;line-height:1.45}
+
+/* Area Financeira restrita */
+.fin-valor{font-size:1.35rem;font-weight:800}
+.fin-entrada{color:#177245}.fin-saida{color:#b42318}.fin-saldo{color:var(--verde)}
+.fin-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin-grade .card{margin:0}
+.fin-tabela{width:100%;border-collapse:collapse;font-size:.92rem}
+.fin-tabela th,.fin-tabela td{padding:8px 4px;border-bottom:1px solid var(--linha);text-align:left}
+.fin-tabela td:last-child,.fin-tabela th:last-child{text-align:right}
+.fin-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.fin-chip{border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.88rem;cursor:pointer;color:var(--verde)}
+.fin-chip.ativo{background:var(--verde2);color:#fff;border-color:var(--verde2)}
+.fin-item{border-top:1px solid var(--linha);padding:12px 0}
+.fin-item:first-of-type{border-top:0}
+.fin-item .cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fin-item .v{font-weight:800;white-space:nowrap}
+.fin-item img.comprovante{width:100%;border-radius:12px;margin-top:10px;border:1px solid var(--linha)}
+.fin-barra{height:12px;background:#eee7d2;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.fin-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--verde2),var(--dourado));border-radius:999px}
+.fin-faixas{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.selo-restrito{background:#fdecea;color:#b42318;border:1px solid #f3c2bd}
 </style>
 </head>
 <body>
@@ -419,6 +440,12 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
     <a class="btn claro bloco" target="_blank" rel="noopener" href="https://www.instagram.com/batistabaluartesede/">Instagram da igreja</a>
     <a class="btn claro bloco" target="_blank" rel="noopener" href="https://www.instagram.com/pr.juniosalatiel/">Instagram do Pr. Junio</a>
   </div>
+
+  <div class="card escondido" id="card-financeiro-menu" style="border:2px solid var(--dourado)">
+    <h2>💰 Financeiro <span class="selo selo-restrito">🔒 área restrita</span></h2>
+    <p class="muted">Só você e quem você delegar. Entradas de dízimos e ofertas, saídas, projeção e relatório do mês.</p>
+    <button class="btn dourado bloco" type="button" data-ir="financeiro">Abrir o Financeiro</button>
+  </div>
   <div class="card escondido" id="area-admin">
     <h2>Administração</h2>
     <p class="muted">Só a conta administradora vê esta área.</p>
@@ -460,6 +487,158 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
     </div>
   </div>
 </section>
+
+<section class="tela" id="tela-financeiro">
+  <div class="card">
+    <h2>💰 Financeiro <span class="selo selo-restrito">🔒 área restrita</span></h2>
+    <p class="muted">Só quem foi delegado vê esta área. Membro comum e visitante não veem o botão e não leem lançamento nenhum.</p>
+    <label for="fin-mes">Mês</label>
+    <input id="fin-mes" type="month">
+    <p class="ok" id="fin-msg"></p>
+  </div>
+  <div class="abas" id="fin-abas">
+    <button type="button" data-fin-aba="painel" class="ativa">Painel</button>
+    <button type="button" data-fin-aba="lista">Lançamentos</button>
+    <button type="button" data-fin-aba="projecao">Projeção</button>
+    <button type="button" data-fin-aba="relatorio">Relatório</button>
+    <button type="button" data-fin-aba="acesso" id="fin-aba-acesso" class="escondido">Acesso</button>
+  </div>
+
+  <div id="fin-painel">
+    <div class="fin-grade">
+      <div class="card"><div class="muted">Entradas</div><div class="fin-valor fin-entrada" id="fin-total-entradas">R$ 0,00</div><p class="muted">dízimos e ofertas</p></div>
+      <div class="card"><div class="muted">Saídas</div><div class="fin-valor fin-saida" id="fin-total-saidas">R$ 0,00</div><p class="muted">despesas do mês</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="muted">Saldo do mês</div><div class="fin-valor fin-saldo" id="fin-saldo">R$ 0,00</div></div>
+    <div class="card"><h3>Por congregação</h3><div id="fin-por-congregacao"><p class="muted">Carregando...</p></div></div>
+    <div id="fin-botoes-lancar" class="escondido">
+      <button class="btn dourado bloco" type="button" id="btn-fin-nova-entrada">＋ Lançar entrada</button>
+      <button class="btn claro bloco" type="button" id="btn-fin-nova-saida">－ Lançar saída</button>
+    </div>
+  </div>
+
+  <div class="card escondido" id="fin-form-entrada-card">
+    <h2 id="fin-titulo-entrada">Lançar entrada</h2>
+    <p class="muted">Dízimo, oferta e outras entradas.</p>
+    <form id="fin-form-entrada">
+      <label>Tipo</label>
+      <div class="fin-chips" data-fin-grupo="fin-e-tipo">
+        <button type="button" class="fin-chip ativo" data-valor="Dízimo">Dízimo</button>
+        <button type="button" class="fin-chip" data-valor="Oferta">Oferta</button>
+        <button type="button" class="fin-chip" data-valor="Missões">Missões</button>
+        <button type="button" class="fin-chip" data-valor="Campanha">Campanha</button>
+        <button type="button" class="fin-chip" data-valor="Outra">Outra</button>
+      </div>
+      <label for="fin-e-valor">Valor (R$)</label>
+      <input id="fin-e-valor" inputmode="decimal" placeholder="Ex.: 250,00" required>
+      <label for="fin-e-data">Data</label>
+      <input id="fin-e-data" type="date" required>
+      <label>Congregação</label>
+      <div class="fin-chips" data-fin-grupo="fin-e-congregacao">
+        <button type="button" class="fin-chip ativo" data-valor="Sede">Sede</button>
+        <button type="button" class="fin-chip" data-valor="Filial">Filial</button>
+      </div>
+      <label>Forma de recebimento</label>
+      <div class="fin-chips" data-fin-grupo="fin-e-forma">
+        <button type="button" class="fin-chip ativo" data-valor="Dinheiro">Dinheiro</button>
+        <button type="button" class="fin-chip" data-valor="Pix">Pix</button>
+        <button type="button" class="fin-chip" data-valor="Cartão">Cartão</button>
+      </div>
+      <label for="fin-e-nome">Nome do dizimista (opcional, só nesta área)</label>
+      <input id="fin-e-nome" maxlength="120" placeholder="Ex.: Maria">
+      <label for="fin-e-obs">Observação</label>
+      <textarea id="fin-e-obs" maxlength="500" placeholder="Ex.: culto de domingo à noite"></textarea>
+      <button class="btn bloco" type="submit">Salvar entrada</button>
+      <button class="btn claro bloco" type="button" data-fin-cancelar>Cancelar</button>
+      <p class="muted">O nome do dizimista nunca aparece para membros nem no relatório, salvo se você pedir.</p>
+    </form>
+  </div>
+
+  <div class="card escondido" id="fin-form-saida-card">
+    <h2 id="fin-titulo-saida">Lançar saída</h2>
+    <p class="muted">Despesas da igreja, com comprovante.</p>
+    <form id="fin-form-saida">
+      <label>Categoria</label>
+      <div class="fin-chips" data-fin-grupo="fin-s-categoria">
+        <button type="button" class="fin-chip ativo" data-valor="Aluguel">Aluguel</button>
+        <button type="button" class="fin-chip" data-valor="Ajuda pastoral">Ajuda pastoral</button>
+        <button type="button" class="fin-chip" data-valor="Água">Água</button>
+        <button type="button" class="fin-chip" data-valor="Luz">Luz</button>
+        <button type="button" class="fin-chip" data-valor="Manutenção">Manutenção</button>
+        <button type="button" class="fin-chip" data-valor="Obra social">Obra social</button>
+        <button type="button" class="fin-chip" data-valor="Outra">Outra</button>
+      </div>
+      <label for="fin-s-valor">Valor (R$)</label>
+      <input id="fin-s-valor" inputmode="decimal" placeholder="Ex.: 1.000,00" required>
+      <label for="fin-s-data">Data</label>
+      <input id="fin-s-data" type="date" required>
+      <label>Congregação</label>
+      <div class="fin-chips" data-fin-grupo="fin-s-congregacao">
+        <button type="button" class="fin-chip ativo" data-valor="Sede">Sede</button>
+        <button type="button" class="fin-chip" data-valor="Filial">Filial</button>
+      </div>
+      <label for="fin-s-comprovante">Comprovante em foto (opcional)</label>
+      <input id="fin-s-comprovante" type="file" accept="image/*">
+      <img id="fin-s-comprovante-preview" class="escondido" alt="Comprovante" style="width:100%;border-radius:12px;margin-top:10px">
+      <label for="fin-s-obs">Observação</label>
+      <textarea id="fin-s-obs" maxlength="500" placeholder="Ex.: aluguel do mês, pago no dia 10"></textarea>
+      <button class="btn bloco" type="submit">Salvar saída</button>
+      <button class="btn claro bloco" type="button" data-fin-cancelar>Cancelar</button>
+    </form>
+  </div>
+
+  <div id="fin-lista" class="escondido">
+    <div class="card">
+      <h2>Lançamentos do mês</h2>
+      <label for="fin-busca">Buscar</label>
+      <input id="fin-busca" type="search" placeholder="🔎 Nome, categoria ou observação">
+      <div class="fin-chips" id="fin-filtros">
+        <button type="button" class="fin-chip ativo" data-fin-filtro="tudo">Tudo</button>
+        <button type="button" class="fin-chip" data-fin-filtro="Sede">Sede</button>
+        <button type="button" class="fin-chip" data-fin-filtro="Filial">Filial</button>
+        <button type="button" class="fin-chip" data-fin-filtro="entrada">Entradas</button>
+        <button type="button" class="fin-chip" data-fin-filtro="saida">Saídas</button>
+      </div>
+      <div id="fin-lista-itens"><p class="muted">Carregando...</p></div>
+    </div>
+  </div>
+
+  <div id="fin-projecao" class="escondido">
+    <div class="card"><h2>Resumo e projeção</h2><p class="muted">Para decidir com folga, Sede e Filial.</p><div id="fin-projecao-conteudo"><p class="muted">Carregando...</p></div></div>
+  </div>
+
+  <div id="fin-relatorio" class="escondido">
+    <div class="card">
+      <h2>Relatório do mês</h2>
+      <p class="muted">Prestação de contas.</p>
+      <div id="fin-relatorio-conteudo"><p class="muted">Carregando...</p></div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fin-relatorio-nomes" style="width:auto"> Incluir nomes de dizimistas (desligado por padrão)</label>
+      <button class="btn dourado bloco" type="button" id="btn-fin-exportar-pdf">⬇ Exportar PDF</button>
+      <button class="btn claro bloco" type="button" id="btn-fin-exportar-planilha">⬇ Exportar planilha</button>
+    </div>
+  </div>
+
+  <div id="fin-acesso" class="escondido">
+    <div class="card">
+      <h2>Quem tem acesso</h2>
+      <p class="muted">Só quem você delegar. Ser administrador do aplicativo não libera o financeiro sozinho.</p>
+      <div id="fin-lista-acessos"><p class="muted">Carregando...</p></div>
+    </div>
+    <div class="card">
+      <h3>Conceder acesso</h3>
+      <label for="fin-acesso-pessoa">Pessoa já cadastrada no aplicativo</label>
+      <select id="fin-acesso-pessoa"><option value="">Escolher pessoa…</option></select>
+      <label>Papel</label>
+      <div class="fin-chips" data-fin-grupo="fin-acesso-papel">
+        <button type="button" class="fin-chip ativo" data-valor="lancar">Lançar e ver</button>
+        <button type="button" class="fin-chip" data-valor="ver">Só ver</button>
+        <button type="button" class="fin-chip" data-valor="editar">Editar e excluir</button>
+      </div>
+      <button class="btn bloco" type="button" id="btn-fin-conceder">Conceder acesso</button>
+      <p class="muted">Quem só vê não lança nem altera. Quem lança não edita nem exclui, salvo se você der o papel de editar.</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer>Comunidade Batista Baluarte<br>batistabaluarte.com.br</footer>
 
@@ -486,6 +665,7 @@ function irPara(nome){
   document.querySelectorAll("nav.inferior button").forEach(b=>b.classList.toggle("ativa", b.dataset.ir===nome));
   window.scrollTo({top:0});
   if(nome==="eventos" && typeof carregarEventos==="function") carregarEventos();
+  if(nome==="financeiro" && typeof abrirFinanceiro==="function") abrirFinanceiro();
   if(nome==="avisos" && typeof carregarAvisos==="function"){
     carregarAvisos();
     carregarNotificacoes().then(()=>marcarNotificacoesVistas());
@@ -661,7 +841,7 @@ $("#form-entrar").addEventListener("submit",async(e)=>{
   if(error){ $("#login-erro").textContent="E-mail ou senha não conferem. Tente de novo."; return; }
   await carregarSessao();
 });
-$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; minhaFicha=null; fichasAdmin=[]; mostrarMembro(); carregarAniversarioHoje(); });
+$("#btn-sair").addEventListener("click",async()=>{ if(sb) await sb.auth.signOut(); eu=null; meuPerfil=null; minhaFicha=null; fichasAdmin=[]; finPapel=null; finLancamentos=[]; atualizarBotaoFinanceiro(); mostrarMembro(); carregarAniversarioHoje(); });
 
 async function carregarSessao(){
   if(!sb) return;
@@ -696,6 +876,7 @@ function mostrarMembro(){
   $("#area-publicar-evento").classList.toggle("escondido",!souAdmin());
   $("#area-enviar-notificacao").classList.toggle("escondido",!souAdmin());
   $("#area-admin-membros").classList.toggle("escondido",!souAdmin());
+  if(typeof verificarAcessoFinanceiro==="function") verificarAcessoFinanceiro();
   if(typeof renderAvisos==="function" && avisosCache.length) renderAvisos();
   if(typeof renderEventos==="function" && eventosCache.length) renderEventos();
   if(eu&&meuPerfil){
@@ -1788,6 +1969,512 @@ async function mudarPapelAdmin(memberId, promover){
   if(!error) await carregarMembrosAdmin();
 }
 
+
+/* ===== Area Financeira restrita =====
+   Somente Junio (administrador principal) e quem ele delegar.
+   Papeis: ver (so consulta), lancar (lanca e ve), editar (edita e
+   exclui). Ser administrador do aplicativo nao libera o financeiro.
+   O banco confere tudo de novo nas regras (migracao-financeiro.sql):
+   visitante e membro comum nao leem lancamento nenhum. */
+let finPapel = null;
+let finLancamentos = [];
+let finSeisMeses = [];
+let finSaldoAcumulado = 0;
+let finEditando = null;
+let finComprovanteAtual = null;
+let finFiltro = "tudo";
+
+/*FINANCEIRO-LOGICA-INICIO*/
+function finPode(papel, acao){
+  if(!papel) return false;
+  if(papel === "principal") return true;
+  if(acao === "ver") return ["ver","lancar","editar"].includes(papel);
+  if(acao === "lancar") return ["lancar","editar"].includes(papel);
+  if(acao === "editar" || acao === "excluir") return papel === "editar";
+  return false;
+}
+function finParseValor(texto){
+  let t = String(texto || "").trim().replace(/[R$\s]/g, "");
+  if(!t) return NaN;
+  if(t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const v = Number(t);
+  return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+}
+function finResumo(lancamentos){
+  const r = {entradas:0, saidas:0, saldo:0,
+    Sede:{entradas:0,saidas:0,saldo:0}, Filial:{entradas:0,saidas:0,saldo:0}};
+  for(const l of (lancamentos || [])){
+    const v = Number(l.valor) || 0;
+    const cong = r[l.congregacao] ? l.congregacao : null;
+    if(l.tipo === "entrada"){ r.entradas += v; if(cong) r[cong].entradas += v; }
+    else if(l.tipo === "saida"){ r.saidas += v; if(cong) r[cong].saidas += v; }
+  }
+  r.saldo = r.entradas - r.saidas;
+  r.Sede.saldo = r.Sede.entradas - r.Sede.saidas;
+  r.Filial.saldo = r.Filial.entradas - r.Filial.saidas;
+  return r;
+}
+function finMesDe(dataIso){ return String(dataIso || "").slice(0, 7); }
+function finMediaArrecadacao(lancamentos, mesRef){
+  const [ano, mes] = mesRef.split("-").map(Number);
+  let total = 0; const porCong = {Sede:0, Filial:0};
+  for(let i = 5; i >= 0; i--){
+    const d = new Date(ano, mes - 1 - i, 1);
+    const chave = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    for(const l of (lancamentos || [])){
+      if(l.tipo === "entrada" && finMesDe(l.data) === chave){
+        total += Number(l.valor) || 0;
+        if(porCong[l.congregacao] !== undefined) porCong[l.congregacao] += Number(l.valor) || 0;
+      }
+    }
+  }
+  return {media: total / 6, sede: porCong.Sede / 6, filial: porCong.Filial / 6};
+}
+function finFaixaAluguel(percentual){
+  if(percentual === null || !isFinite(percentual)) return "sem dados";
+  if(percentual <= 20) return "saudável";
+  if(percentual <= 30) return "aperta";
+  return "risco";
+}
+function finFiltrar(lancamentos, filtro, busca, semAcentoFn){
+  const b = semAcentoFn ? semAcentoFn(busca || "") : String(busca || "").toLowerCase();
+  return (lancamentos || []).filter(l => {
+    if(filtro === "Sede" || filtro === "Filial"){ if(l.congregacao !== filtro) return false; }
+    else if(filtro === "entrada" || filtro === "saida"){ if(l.tipo !== filtro) return false; }
+    if(b){
+      const texto = [l.categoria, l.congregacao, l.forma, l.nome_dizimista, l.observacao].join(" ");
+      const alvo = semAcentoFn ? semAcentoFn(texto) : texto.toLowerCase();
+      if(!alvo.includes(b)) return false;
+    }
+    return true;
+  });
+}
+function finRelatorio(lancamentos){
+  const entradas = {}, saidas = {};
+  for(const l of (lancamentos || [])){
+    const alvo = l.tipo === "entrada" ? entradas : saidas;
+    alvo[l.categoria] = (alvo[l.categoria] || 0) + (Number(l.valor) || 0);
+  }
+  const soma = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const resumo = finResumo(lancamentos);
+  return {entradas, saidas, totalEntradas: soma(entradas), totalSaidas: soma(saidas),
+    saldo: resumo.saldo, sede: resumo.Sede.saldo, filial: resumo.Filial.saldo};
+}
+/*FINANCEIRO-LOGICA-FIM*/
+
+function finReais(v){
+  return (Number(v) || 0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+}
+function finDataBr(iso){
+  const p = String(iso || "").split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || "");
+}
+function finMesAtual(){
+  const h = new Date();
+  return h.getFullYear() + "-" + String(h.getMonth() + 1).padStart(2, "0");
+}
+function finGrupoValor(grupo){
+  const ativo = document.querySelector("[data-fin-grupo='" + grupo + "'] .fin-chip.ativo");
+  return ativo ? ativo.dataset.valor : "";
+}
+function finGrupoDefinir(grupo, valor){
+  document.querySelectorAll("[data-fin-grupo='" + grupo + "'] .fin-chip").forEach(c =>
+    c.classList.toggle("ativo", c.dataset.valor === valor));
+}
+document.querySelectorAll("[data-fin-grupo] .fin-chip").forEach(chip =>
+  chip.addEventListener("click", () => {
+    chip.parentElement.querySelectorAll(".fin-chip").forEach(c => c.classList.remove("ativo"));
+    chip.classList.add("ativo");
+  }));
+
+function atualizarBotaoFinanceiro(){
+  const card = $("#card-financeiro-menu");
+  if(card) card.classList.toggle("escondido", !finPapel);
+  const aba = $("#fin-aba-acesso");
+  if(aba) aba.classList.toggle("escondido", finPapel !== "principal");
+  const botoes = $("#fin-botoes-lancar");
+  if(botoes) botoes.classList.toggle("escondido", !finPode(finPapel, "lancar"));
+}
+async function verificarAcessoFinanceiro(){
+  if(!sb || !eu){ finPapel = null; atualizarBotaoFinanceiro(); return; }
+  try{
+    const {data, error} = await sb.rpc("financeiro_papel");
+    finPapel = error ? null : (data || null);
+  }catch(e){ finPapel = null; }
+  atualizarBotaoFinanceiro();
+}
+function abrirFinanceiro(){
+  if(!finPapel){ irPara("mais"); return; }
+  const mes = $("#fin-mes");
+  if(mes && !mes.value) mes.value = finMesAtual();
+  atualizarBotaoFinanceiro();
+  carregarFinanceiro();
+}
+function finMostrarAba(nome){
+  ["painel","lista","projecao","relatorio","acesso"].forEach(n => {
+    const el = $("#fin-" + n);
+    if(el) el.classList.toggle("escondido", n !== nome);
+  });
+  document.querySelectorAll("[data-fin-aba]").forEach(b =>
+    b.classList.toggle("ativa", b.dataset.finAba === nome));
+  if(nome === "acesso" && finPapel === "principal") carregarAcessosFinanceiro();
+}
+document.querySelectorAll("[data-fin-aba]").forEach(b =>
+  b.addEventListener("click", () => finMostrarAba(b.dataset.finAba)));
+$("#fin-mes").addEventListener("change", carregarFinanceiro);
+
+async function carregarFinanceiro(){
+  if(!sb || !finPapel) return;
+  const mesRef = $("#fin-mes").value || finMesAtual();
+  const [ano, mes] = mesRef.split("-").map(Number);
+  const inicio6 = new Date(ano, mes - 6, 1);
+  const inicioIso = inicio6.getFullYear() + "-" + String(inicio6.getMonth() + 1).padStart(2, "0") + "-01";
+  const fim = new Date(ano, mes, 1);
+  const fimIso = fim.getFullYear() + "-" + String(fim.getMonth() + 1).padStart(2, "0") + "-01";
+  const {data, error} = await sb.from("financeiro_lancamentos")
+    .select("*").gte("data", inicioIso).lt("data", fimIso)
+    .order("data", {ascending:false}).order("created_at", {ascending:false});
+  if(error){
+    $("#fin-msg").textContent = "Não foi possível carregar o financeiro agora. Confira a internet e tente de novo.";
+    return;
+  }
+  finSeisMeses = data || [];
+  finLancamentos = finSeisMeses.filter(l => finMesDe(l.data) === mesRef);
+  const todos = await sb.from("financeiro_lancamentos").select("tipo,valor");
+  finSaldoAcumulado = (todos.data || []).reduce((s, l) =>
+    s + (l.tipo === "entrada" ? Number(l.valor) || 0 : -(Number(l.valor) || 0)), 0);
+  renderPainelFinanceiro();
+  renderListaFinanceiro();
+  renderProjecaoFinanceiro(mesRef);
+  renderRelatorioFinanceiro();
+}
+function renderPainelFinanceiro(){
+  const r = finResumo(finLancamentos);
+  $("#fin-total-entradas").textContent = finReais(r.entradas);
+  $("#fin-total-saidas").textContent = finReais(r.saidas);
+  $("#fin-saldo").textContent = finReais(r.saldo);
+  $("#fin-por-congregacao").innerHTML =
+    "<table class='fin-tabela'><tr><th></th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>"
+    + ["Sede","Filial"].map(c => "<tr><td><b>" + c + "</b><br><span class='muted'>"
+      + (c === "Sede" ? "Ouro Minas" : "Paulo VI") + "</span></td><td>" + finReais(r[c].entradas)
+      + "</td><td>" + finReais(r[c].saidas) + "</td><td><b>" + finReais(r[c].saldo) + "</b></td></tr>").join("")
+    + "<tr><td><b>Total</b></td><td><b>" + finReais(r.entradas) + "</b></td><td><b>"
+    + finReais(r.saidas) + "</b></td><td><b>" + finReais(r.saldo) + "</b></td></tr></table>";
+}
+function renderListaFinanceiro(){
+  const itens = finFiltrar(finLancamentos, finFiltro, $("#fin-busca").value, semAcento);
+  const caixa = $("#fin-lista-itens");
+  if(!itens.length){
+    caixa.innerHTML = "<p class='muted'>Nenhum lançamento neste mês com esse filtro.</p>";
+    return;
+  }
+  caixa.innerHTML = itens.map(l => {
+    const entrada = l.tipo === "entrada";
+    const detalhe = [finDataBr(l.data), l.congregacao, entrada ? (l.forma || "") : "",
+      entrada && l.nome_dizimista ? l.nome_dizimista : "", l.observacao || ""]
+      .filter(Boolean).join(" · ");
+    const acoes = [];
+    if(l.comprovante) acoes.push("<button type='button' data-fin-comprovante='" + l.id + "'>📷 Comprovante</button>");
+    if(finPode(finPapel, "editar")){
+      acoes.push("<button type='button' data-fin-editar='" + l.id + "'>✏️ Editar</button>");
+      acoes.push("<button type='button' data-fin-excluir='" + l.id + "'>🗑 Excluir</button>");
+    }
+    return "<div class='fin-item'><div class='cab'><div><strong>" + esc(l.categoria)
+      + "</strong><div class='muted'>" + esc(detalhe) + "</div>"
+      + (acoes.length ? "<div class='acoes'>" + acoes.join("") + "</div>" : "")
+      + "</div><span class='v " + (entrada ? "fin-entrada" : "fin-saida") + "'>"
+      + (entrada ? "+ " : "− ") + finReais(l.valor) + "</span></div>"
+      + "<div id='fin-comp-" + l.id + "'></div></div>";
+  }).join("");
+  caixa.querySelectorAll("[data-fin-editar]").forEach(b =>
+    b.addEventListener("click", () => editarLancamento(b.dataset.finEditar)));
+  caixa.querySelectorAll("[data-fin-excluir]").forEach(b =>
+    b.addEventListener("click", () => excluirLancamento(b.dataset.finExcluir)));
+  caixa.querySelectorAll("[data-fin-comprovante]").forEach(b =>
+    b.addEventListener("click", () => {
+      const l = finLancamentos.find(x => x.id === b.dataset.finComprovante);
+      const alvo = $("#fin-comp-" + b.dataset.finComprovante);
+      if(l && alvo) alvo.innerHTML = alvo.innerHTML ? ""
+        : "<img class='comprovante' alt='Comprovante' src='" + l.comprovante + "'>";
+    }));
+}
+$("#fin-busca").addEventListener("input", renderListaFinanceiro);
+document.querySelectorAll("[data-fin-filtro]").forEach(b =>
+  b.addEventListener("click", () => {
+    finFiltro = b.dataset.finFiltro;
+    document.querySelectorAll("[data-fin-filtro]").forEach(x =>
+      x.classList.toggle("ativo", x === b));
+    renderListaFinanceiro();
+  }));
+
+function renderProjecaoFinanceiro(mesRef){
+  const media = finMediaArrecadacao(finSeisMeses, mesRef);
+  const doMes = finLancamentos;
+  const somaCat = cat => doMes.filter(l => l.tipo === "saida" && l.categoria === cat)
+    .reduce((s, l) => s + (Number(l.valor) || 0), 0);
+  const aluguelMes = somaCat("Aluguel");
+  const aluguel = aluguelMes > 0 ? aluguelMes : 1000;
+  const percentual = media.media > 0 ? (aluguel / media.media) * 100 : null;
+  const faixa = finFaixaAluguel(percentual);
+  const ajuda = somaCat("Ajuda pastoral");
+  const obra = somaCat("Obra social");
+  const reservaMin = aluguel * 2, reservaMax = aluguel * 3;
+  const pctBarra = percentual === null ? 0 : Math.min(percentual, 50) * 2;
+  $("#fin-projecao-conteudo").innerHTML =
+    "<p class='muted'>Arrecadação média · últimos 6 meses</p>"
+    + "<div class='fin-valor fin-saldo'>" + finReais(media.media) + "<span style='font-size:.9rem'>/mês</span></div>"
+    + "<p class='muted'>Sede " + finReais(media.sede) + " · Filial " + finReais(media.filial) + "</p>"
+    + "<h3>Aluguel <span class='selo'>" + faixa + "</span></h3>"
+    + "<p class='muted'>" + finReais(aluguel) + (aluguelMes > 0 ? " neste mês" : " de referência")
+    + (percentual === null ? ". Sem arrecadação registrada nos últimos 6 meses para calcular o percentual."
+      : " = <b>" + percentual.toFixed(0) + "% da arrecadação média</b>. Faixa saudável para igreja: até 20%. Entre 20% e 30% aperta. Acima de 30%, risco.")
+    + "</p><div class='fin-barra'><i style='width:" + pctBarra + "%'></i></div>"
+    + "<div class='fin-faixas'><span>0%</span><span>20% saudável</span><span>30% limite</span><span>50%</span></div>"
+    + "<h3>Limites que você definiu</h3>"
+    + "<table class='fin-tabela'>"
+    + "<tr><td>Ajuda pastoral</td><td>até <b>R$ 500</b> · neste mês " + finReais(ajuda)
+    + (ajuda > 500 ? " <b>acima do limite</b>" : "") + "</td></tr>"
+    + "<tr><td>Obra social</td><td>uns <b>R$ 400</b> · neste mês " + finReais(obra) + "</td></tr>"
+    + "<tr><td>Manutenção</td><td>mínima, uns R$ 600</td></tr>"
+    + "<tr><td>Aluguel de referência</td><td><b>R$ 1.000</b></td></tr>"
+    + "<tr><td><b>Estrutura enxuta do mês</b></td><td><b>R$ 2.500</b></td></tr></table>"
+    + "<p class='muted'>Com arrecadação média de R$ 3.000, essa estrutura fecha com margem.</p>"
+    + "<h3>Reserva sugerida</h3>"
+    + "<p><b>" + finReais(reservaMin) + " a " + finReais(reservaMax) + "</b> "
+    + "<span class='muted'>(2 a 3 meses de aluguel guardados, para o mês de arrecadação fraca não virar dívida)</span></p>"
+    + "<p class='muted'>Saldo acumulado de todos os lançamentos: " + finReais(finSaldoAcumulado) + ".</p>";
+}
+function renderRelatorioFinanceiro(){
+  const r = finRelatorio(finLancamentos);
+  const linhas = obj => Object.keys(obj).sort().map(k =>
+    "<tr><td>" + esc(k) + "</td><td>" + finReais(obj[k]) + "</td></tr>").join("")
+    || "<tr><td class='muted'>Nada lançado</td><td></td></tr>";
+  let html = "<table class='fin-tabela'><tr><th>Entradas</th><th>Valor</th></tr>" + linhas(r.entradas)
+    + "<tr><td><b>Total de entradas</b></td><td><b>" + finReais(r.totalEntradas) + "</b></td></tr>"
+    + "<tr><th>Saídas</th><th>Valor</th></tr>" + linhas(r.saidas)
+    + "<tr><td><b>Total de saídas</b></td><td><b>" + finReais(r.totalSaidas) + "</b></td></tr>"
+    + "<tr><td><b>Saldo do mês</b></td><td><b>" + finReais(r.saldo) + "</b></td></tr></table>"
+    + "<p class='muted'>Por congregação: Sede saldo " + finReais(r.sede)
+    + " · Filial saldo " + finReais(r.filial) + ".</p>";
+  if($("#fin-relatorio-nomes").checked){
+    const nomes = finLancamentos.filter(l => l.tipo === "entrada" && l.nome_dizimista);
+    html += "<h3>Dizimistas do mês</h3>" + (nomes.length
+      ? "<table class='fin-tabela'>" + nomes.map(l => "<tr><td>" + esc(l.nome_dizimista)
+        + "</td><td>" + finReais(l.valor) + "</td></tr>").join("") + "</table>"
+      : "<p class='muted'>Nenhum nome registrado neste mês.</p>");
+  }
+  $("#fin-relatorio-conteudo").innerHTML = html;
+}
+$("#fin-relatorio-nomes").addEventListener("change", renderRelatorioFinanceiro);
+$("#btn-fin-exportar-planilha").addEventListener("click", () => {
+  const comNomes = $("#fin-relatorio-nomes").checked;
+  const cab = ["Data","Tipo","Categoria","Congregação","Forma","Valor","Observação"];
+  if(comNomes) cab.splice(5, 0, "Nome do dizimista");
+  const linhas = finLancamentos.map(l => {
+    const linha = [finDataBr(l.data), l.tipo === "entrada" ? "Entrada" : "Saída",
+      l.categoria, l.congregacao, l.forma || "", String(Number(l.valor) || 0).replace(".", ","),
+      l.observacao || ""];
+    if(comNomes) linha.splice(5, 0, l.nome_dizimista || "");
+    return linha.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";");
+  });
+  const csv = "﻿" + cab.join(";") + "\n" + linhas.join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "financeiro-" + ($("#fin-mes").value || finMesAtual()) + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("#btn-fin-exportar-pdf").addEventListener("click", () => {
+  const mesRef = $("#fin-mes").value || finMesAtual();
+  const janela = window.open("", "_blank");
+  if(!janela){ alert("Permita abrir a janela do relatório para gerar o PDF."); return; }
+  janela.document.write("<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>"
+    + "<title>Relatório financeiro " + mesRef + "</title>"
+    + "<style>body{font-family:Georgia,serif;color:#1d2a22;padding:24px}"
+    + "table{width:100%;border-collapse:collapse}th,td{padding:8px 4px;border-bottom:1px solid #e5ddc8;text-align:left}"
+    + "td:last-child,th:last-child{text-align:right}h1{color:#06351f}</style></head><body>"
+    + "<h1>Comunidade Batista Baluarte</h1><h2>Relatório financeiro · " + mesRef + "</h2>"
+    + $("#fin-relatorio-conteudo").innerHTML
+    + "<p>batistabaluarte.com.br</p><\/body><\/html>");
+  janela.document.close();
+  janela.focus();
+  setTimeout(() => janela.print(), 300);
+});
+
+function finAbrirFormulario(tipo, lancamento){
+  finEditando = lancamento ? lancamento.id : null;
+  $("#fin-form-entrada-card").classList.toggle("escondido", tipo !== "entrada");
+  $("#fin-form-saida-card").classList.toggle("escondido", tipo !== "saida");
+  const hoje = new Date();
+  const hojeIso = hoje.getFullYear() + "-" + String(hoje.getMonth() + 1).padStart(2, "0")
+    + "-" + String(hoje.getDate()).padStart(2, "0");
+  if(tipo === "entrada"){
+    $("#fin-titulo-entrada").textContent = lancamento ? "Editar entrada" : "Lançar entrada";
+    finGrupoDefinir("fin-e-tipo", lancamento ? lancamento.categoria : "Dízimo");
+    finGrupoDefinir("fin-e-congregacao", lancamento ? lancamento.congregacao : "Sede");
+    finGrupoDefinir("fin-e-forma", lancamento ? (lancamento.forma || "Dinheiro") : "Dinheiro");
+    $("#fin-e-valor").value = lancamento ? String(lancamento.valor).replace(".", ",") : "";
+    $("#fin-e-data").value = lancamento ? lancamento.data : hojeIso;
+    $("#fin-e-nome").value = lancamento ? (lancamento.nome_dizimista || "") : "";
+    $("#fin-e-obs").value = lancamento ? (lancamento.observacao || "") : "";
+  } else {
+    $("#fin-titulo-saida").textContent = lancamento ? "Editar saída" : "Lançar saída";
+    finGrupoDefinir("fin-s-categoria", lancamento ? lancamento.categoria : "Aluguel");
+    finGrupoDefinir("fin-s-congregacao", lancamento ? lancamento.congregacao : "Sede");
+    $("#fin-s-valor").value = lancamento ? String(lancamento.valor).replace(".", ",") : "";
+    $("#fin-s-data").value = lancamento ? lancamento.data : hojeIso;
+    $("#fin-s-obs").value = lancamento ? (lancamento.observacao || "") : "";
+    finComprovanteAtual = lancamento ? (lancamento.comprovante || null) : null;
+    const preview = $("#fin-s-comprovante-preview");
+    preview.classList.toggle("escondido", !finComprovanteAtual);
+    if(finComprovanteAtual) preview.src = finComprovanteAtual;
+    $("#fin-s-comprovante").value = "";
+  }
+  const card = tipo === "entrada" ? $("#fin-form-entrada-card") : $("#fin-form-saida-card");
+  card.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function finFecharFormularios(){
+  finEditando = null;
+  $("#fin-form-entrada-card").classList.add("escondido");
+  $("#fin-form-saida-card").classList.add("escondido");
+}
+document.querySelectorAll("[data-fin-cancelar]").forEach(b =>
+  b.addEventListener("click", finFecharFormularios));
+$("#btn-fin-nova-entrada").addEventListener("click", () => finAbrirFormulario("entrada"));
+$("#btn-fin-nova-saida").addEventListener("click", () => finAbrirFormulario("saida"));
+function editarLancamento(id){
+  const l = finLancamentos.find(x => x.id === id);
+  if(l) finAbrirFormulario(l.tipo, l);
+}
+async function excluirLancamento(id){
+  const l = finLancamentos.find(x => x.id === id);
+  if(!l) return;
+  if(!confirm("Excluir este lançamento? " + l.categoria + " · " + finReais(l.valor)
+    + " · " + finDataBr(l.data))) return;
+  const {error} = await sb.from("financeiro_lancamentos").delete().eq("id", id);
+  $("#fin-msg").textContent = error
+    ? "Não foi possível excluir agora. Confira a internet e tente de novo."
+    : "Lançamento excluído.";
+  if(!error) carregarFinanceiro();
+}
+async function finSalvar(tipo, dados){
+  if(finEditando && !finPode(finPapel, "editar")){
+    $("#fin-msg").textContent = "Seu papel no financeiro não permite editar.";
+    return;
+  }
+  if(!finEditando && !finPode(finPapel, "lancar")){
+    $("#fin-msg").textContent = "Seu papel no financeiro não permite lançar.";
+    return;
+  }
+  let resultado;
+  if(finEditando){
+    resultado = await sb.from("financeiro_lancamentos").update(dados).eq("id", finEditando);
+  } else {
+    resultado = await sb.from("financeiro_lancamentos")
+      .insert(Object.assign({tipo, criado_por: eu.id}, dados));
+  }
+  if(resultado.error){
+    $("#fin-msg").textContent = "Não foi possível salvar agora. Confira os dados e a internet e tente de novo.";
+    return;
+  }
+  $("#fin-msg").textContent = finEditando ? "Lançamento atualizado!" : "Lançamento salvo!";
+  finFecharFormularios();
+  carregarFinanceiro();
+}
+$("#fin-form-entrada").addEventListener("submit", async e => {
+  e.preventDefault();
+  const valor = finParseValor($("#fin-e-valor").value);
+  if(!(valor > 0)){ $("#fin-msg").textContent = "Confira o valor da entrada."; return; }
+  await finSalvar("entrada", {
+    categoria: finGrupoValor("fin-e-tipo"), valor, data: $("#fin-e-data").value,
+    congregacao: finGrupoValor("fin-e-congregacao"), forma: finGrupoValor("fin-e-forma"),
+    nome_dizimista: $("#fin-e-nome").value.trim() || null,
+    observacao: $("#fin-e-obs").value.trim(), comprovante: null
+  });
+});
+$("#fin-form-saida").addEventListener("submit", async e => {
+  e.preventDefault();
+  const valor = finParseValor($("#fin-s-valor").value);
+  if(!(valor > 0)){ $("#fin-msg").textContent = "Confira o valor da saída."; return; }
+  await finSalvar("saida", {
+    categoria: finGrupoValor("fin-s-categoria"), valor, data: $("#fin-s-data").value,
+    congregacao: finGrupoValor("fin-s-congregacao"), forma: null, nome_dizimista: null,
+    observacao: $("#fin-s-obs").value.trim(), comprovante: finComprovanteAtual
+  });
+});
+$("#fin-s-comprovante").addEventListener("change", e => {
+  const arquivo = e.target.files[0];
+  if(!arquivo) return;
+  const img = new Image();
+  const url = URL.createObjectURL(arquivo);
+  img.onload = () => {
+    const escala = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * escala);
+    c.height = Math.round(img.height * escala);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    finComprovanteAtual = c.toDataURL("image/jpeg", 0.8);
+    const preview = $("#fin-s-comprovante-preview");
+    preview.src = finComprovanteAtual;
+    preview.classList.remove("escondido");
+  };
+  img.onerror = () => { $("#fin-msg").textContent = "Não foi possível ler essa foto."; };
+  img.src = url;
+});
+
+const FIN_PAPEL_NOME = {ver:"Só ver", lancar:"Lançar e ver", editar:"Editar e excluir"};
+async function carregarAcessosFinanceiro(){
+  if(!sb || finPapel !== "principal") return;
+  const [perfis, acessos] = await Promise.all([
+    sb.from("profiles").select("id,name,congregation,is_admin,is_super_admin").order("name"),
+    sb.from("financeiro_acessos").select("user_id,papel")
+  ]);
+  const lista = $("#fin-lista-acessos");
+  if(perfis.error || acessos.error){
+    lista.innerHTML = "<p class='muted'>A lista de acessos está sendo liberada. Tente novamente em breve.</p>";
+    return;
+  }
+  const mapaPapel = {};
+  (acessos.data || []).forEach(a => mapaPapel[a.user_id] = a.papel);
+  const pessoas = perfis.data || [];
+  lista.innerHTML = pessoas
+    .filter(p => p.is_super_admin || mapaPapel[p.id])
+    .map(p => {
+      if(p.is_super_admin){
+        return "<div class='membro-admin'><div><strong>" + esc(p.name)
+          + "</strong><br><span class='muted'>Administrador principal</span></div>"
+          + "<span class='selo'>tudo</span></div>";
+      }
+      return "<div class='membro-admin'><div><strong>" + esc(p.name) + "</strong><br>"
+        + "<span class='muted'>" + esc(p.congregation || "") + " · "
+        + esc(FIN_PAPEL_NOME[mapaPapel[p.id]] || mapaPapel[p.id]) + "</span></div>"
+        + "<button type='button' class='btn claro' data-fin-retirar='" + p.id + "'>Retirar acesso</button></div>";
+    }).join("") || "<p class='muted'>Ninguém delegado ainda.</p>";
+  lista.querySelectorAll("[data-fin-retirar]").forEach(b =>
+    b.addEventListener("click", () => mudarAcessoFinanceiro(b.dataset.finRetirar, null)));
+  const seletor = $("#fin-acesso-pessoa");
+  seletor.innerHTML = "<option value=''>Escolher pessoa…</option>" + pessoas
+    .filter(p => !p.is_super_admin)
+    .map(p => "<option value='" + p.id + "'>" + esc(p.name)
+      + (mapaPapel[p.id] ? " (já tem acesso: " + esc(FIN_PAPEL_NOME[mapaPapel[p.id]]) + ")" : "")
+      + "</option>").join("");
+}
+async function mudarAcessoFinanceiro(memberId, papel){
+  if(papel === null && !confirm("Retirar o acesso desta pessoa ao financeiro?")) return;
+  const {error} = await sb.rpc("financeiro_conceder_acesso",
+    {p_member: memberId, p_papel: papel});
+  $("#fin-msg").textContent = error
+    ? "Não foi possível mudar o acesso agora. Confira a internet e tente de novo."
+    : papel ? "Acesso concedido!" : "Acesso retirado.";
+  if(!error) carregarAcessosFinanceiro();
+}
+$("#btn-fin-conceder").addEventListener("click", () => {
+  const pessoa = $("#fin-acesso-pessoa").value;
+  if(!pessoa){ $("#fin-msg").textContent = "Escolha a pessoa primeiro."; return; }
+  mudarAcessoFinanceiro(pessoa, finGrupoValor("fin-acesso-papel"));
+});
+
 /* Buscador do aplicativo: encontra areas e conteudos, funciona offline */
 const INDICE_BUSCA = [
   {titulo:"Avisos da igreja", desc:"Comunicados oficiais da administração", tela:"avisos", termos:"aviso avisos comunicado comunicados noticia noticias recado mural oficial"},
@@ -1819,13 +2506,14 @@ const INDICE_BUSCA = [
   {titulo:"Publicar aviso", desc:"Área do administrador", tela:"avisos", alvo:"area-publicar-aviso", admin:true, termos:"publicar aviso novo comunicado administracao"},
   {titulo:"Enviar notificação para todos", desc:"Área do administrador", tela:"avisos", alvo:"area-enviar-notificacao", admin:true, termos:"enviar notificacao todos mensagem push administracao"},
   {titulo:"Administradores", desc:"Promover e rebaixar administradores com acesso total", tela:"mais", alvo:"area-admin-membros", admin:true, termos:"administrador administradores promover rebaixar adm permissao"},
-  {titulo:"Fichas de membros", desc:"Área do administrador", tela:"mais", alvo:"area-admin-fichas", admin:true, termos:"fichas membros lista exportar csv administracao"}
+  {titulo:"Fichas de membros", desc:"Área do administrador", tela:"mais", alvo:"area-admin-fichas", admin:true, termos:"fichas membros lista exportar csv administracao"},
+  {titulo:"Financeiro", desc:"Área restrita: dízimos, ofertas, saídas e relatório", tela:"financeiro", financeiro:true, termos:"financeiro financas dizimo oferta saida entrada aluguel relatorio tesouraria contas"}
 ];
 function buscarNoApp(texto){
   const termos = semAcento(texto).split(/\s+/).filter(Boolean);
   if(!termos.length) return [];
   return INDICE_BUSCA
-    .filter(item => (!item.admin || souAdmin()) && (!item.superAdmin || souSuperAdmin()))
+    .filter(item => (!item.admin || souAdmin()) && (!item.superAdmin || souSuperAdmin()) && (!item.financeiro || (typeof finPapel!=="undefined" && finPapel)))
     .map(item => {
       const titulo = semAcento(item.titulo);
       const tudo = titulo + " " + semAcento(item.desc) + " " + item.termos;

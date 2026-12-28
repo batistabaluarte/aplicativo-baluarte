@@ -561,11 +561,11 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
       <label>Categoria</label>
       <div class="fin-chips" data-fin-grupo="fin-s-categoria">
         <button type="button" class="fin-chip ativo" data-valor="Aluguel">Aluguel</button>
-        <button type="button" class="fin-chip" data-valor="Ajuda pastoral">Ajuda pastoral</button>
+        <button type="button" class="fin-chip" data-valor="Prebenda">Prebenda</button>
         <button type="button" class="fin-chip" data-valor="Água">Água</button>
         <button type="button" class="fin-chip" data-valor="Luz">Luz</button>
         <button type="button" class="fin-chip" data-valor="Manutenção">Manutenção</button>
-        <button type="button" class="fin-chip" data-valor="Obra social">Obra social</button>
+        <button type="button" class="fin-chip" data-valor="Missões">Missões</button>
         <button type="button" class="fin-chip" data-valor="Outra">Outra</button>
       </div>
       <label for="fin-s-valor">Valor (R$)</label>
@@ -2082,6 +2082,35 @@ function finProjecaoAlugueis(lancamentos, media){
     }
   };
 }
+const FIN_MISSOES_POR_IGREJA = 400;
+function finProjecaoEstrutura(lancamentos, media){
+  const alugueis = finProjecaoAlugueis(lancamentos, media);
+  const somaSaida = (categorias, congregacao) => (lancamentos || [])
+    .filter(l => l.tipo === "saida" && categorias.includes(l.categoria) && l.congregacao === congregacao)
+    .reduce((soma, l) => soma + (Number(l.valor) || 0), 0);
+  const montar = congregacao => {
+    const aluguel = alugueis[congregacao].valor;
+    const prebendaReferencia = aluguel * 0.5;
+    const prebendaLancada = somaSaida(["Prebenda", "Ajuda pastoral"], congregacao);
+    const missoesLancado = somaSaida(["Missões", "Obra social"], congregacao);
+    return {
+      congregacao,
+      aluguel,
+      prebendaReferencia,
+      prebendaLancada,
+      prebendaAcima: prebendaLancada > prebendaReferencia,
+      missoesReferencia: FIN_MISSOES_POR_IGREJA,
+      missoesLancado,
+      estrutura: aluguel + prebendaReferencia + FIN_MISSOES_POR_IGREJA
+    };
+  };
+  const sede = montar("Sede");
+  const filial = montar("Filial");
+  return {Sede:sede, Filial:filial, alugueis,
+    total:{prebendaReferencia:sede.prebendaReferencia + filial.prebendaReferencia,
+      missoesReferencia:sede.missoesReferencia + filial.missoesReferencia,
+      estrutura:sede.estrutura + filial.estrutura}};
+}
 function finFiltrar(lancamentos, filtro, busca, semAcentoFn){
   const b = semAcentoFn ? semAcentoFn(busca || "") : String(busca || "").toLowerCase();
   return (lancamentos || []).filter(l => {
@@ -2099,7 +2128,8 @@ function finRelatorio(lancamentos){
   const entradas = {}, saidas = {};
   for(const l of (lancamentos || [])){
     const alvo = l.tipo === "entrada" ? entradas : saidas;
-    alvo[l.categoria] = (alvo[l.categoria] || 0) + (Number(l.valor) || 0);
+    const categoria = l.tipo === "saida" && l.categoria === "Ajuda pastoral" ? "Prebenda" : l.categoria;
+    alvo[categoria] = (alvo[categoria] || 0) + (Number(l.valor) || 0);
   }
   const soma = o => Object.values(o).reduce((a, b) => a + b, 0);
   const resumo = finResumo(lancamentos);
@@ -2256,12 +2286,8 @@ document.querySelectorAll("[data-fin-filtro]").forEach(b =>
 function renderProjecaoFinanceiro(mesRef){
   const media = finMediaArrecadacao(finSeisMeses, mesRef);
   const doMes = finLancamentos;
-  const somaCatCong = (cat, cong) => doMes
-    .filter(l => l.tipo === "saida" && l.categoria === cat && l.congregacao === cong)
-    .reduce((s, l) => s + (Number(l.valor) || 0), 0);
   const alugueis = finProjecaoAlugueis(doMes, media);
-  const ajuda = {Sede:somaCatCong("Ajuda pastoral", "Sede"), Filial:somaCatCong("Ajuda pastoral", "Filial")};
-  const obra = {Sede:somaCatCong("Obra social", "Sede"), Filial:somaCatCong("Obra social", "Filial")};
+  const estrutura = finProjecaoEstrutura(doMes, media);
   const percentualBr = percentual => percentual.toFixed(1).replace(".", ",") + "%";
   const linhaAluguel = (item, rotuloMedia) => {
     const pctBarra = item.percentual === null ? 0 : Math.min(item.percentual, 50) * 2;
@@ -2273,7 +2299,7 @@ function renderProjecaoFinanceiro(mesRef){
           + finReais(item.media) + "/mês).")
       + "</span></p><div class='fin-barra'><i style='width:" + pctBarra + "%'></i></div>";
   };
-  const baseEnxuta = cong => alugueis[cong].valor + 500 + 400;
+  const baseEnxuta = cong => estrutura[cong].estrutura;
   $("#fin-projecao-conteudo").innerHTML =
     "<p class='muted'>Arrecadação média · últimos 6 meses</p>"
     + "<div class='fin-valor fin-saldo'>" + finReais(media.media) + "<span style='font-size:.9rem'>/mês</span></div>"
@@ -2292,17 +2318,26 @@ function renderProjecaoFinanceiro(mesRef){
     + "<tr><td>Aluguel usado</td><td><b>" + finReais(alugueis.Sede.valor) + "</b><br><span class='muted'>"
     + alugueis.Sede.fonte + "</span></td><td><b>" + finReais(alugueis.Filial.valor)
     + "</b><br><span class='muted'>" + alugueis.Filial.fonte + "</span></td></tr>"
-    + "<tr><td>Ajuda pastoral</td><td>até <b>R$ 500</b><br><span class='muted'>neste mês "
-    + finReais(ajuda.Sede) + (ajuda.Sede > 500 ? " · <b>acima do limite</b>" : "") + "</span></td>"
-    + "<td>até <b>R$ 500</b><br><span class='muted'>neste mês " + finReais(ajuda.Filial)
-    + (ajuda.Filial > 500 ? " · <b>acima do limite</b>" : "") + "</span></td></tr>"
-    + "<tr><td>Obra social</td><td>uns <b>R$ 400</b><br><span class='muted'>neste mês "
-    + finReais(obra.Sede) + "</span></td><td>uns <b>R$ 400</b><br><span class='muted'>neste mês "
-    + finReais(obra.Filial) + "</span></td></tr>"
+    + "<tr><td>Prebenda<br><span class='muted'>50% do aluguel usado</span></td><td>até <b>"
+    + finReais(estrutura.Sede.prebendaReferencia) + "</b><br><span class='muted'>neste mês "
+    + finReais(estrutura.Sede.prebendaLancada)
+    + (estrutura.Sede.prebendaAcima ? " · <b>acima de 50% do aluguel</b>" : "") + "</span></td>"
+    + "<td>até <b>" + finReais(estrutura.Filial.prebendaReferencia)
+    + "</b><br><span class='muted'>neste mês " + finReais(estrutura.Filial.prebendaLancada)
+    + (estrutura.Filial.prebendaAcima ? " · <b>acima de 50% do aluguel</b>" : "") + "</span></td></tr>"
+    + "<tr><td>Missões<br><span class='muted'>por igreja</span></td><td><b>"
+    + finReais(estrutura.Sede.missoesReferencia) + "</b><br><span class='muted'>neste mês "
+    + finReais(estrutura.Sede.missoesLancado) + "</span></td><td><b>"
+    + finReais(estrutura.Filial.missoesReferencia) + "</b><br><span class='muted'>neste mês "
+    + finReais(estrutura.Filial.missoesLancado) + "</span></td></tr>"
     + "<tr><td>Manutenção</td><td>mínima</td><td>mínima</td></tr>"
-    + "<tr><td><b>Estrutura enxuta de referência</b><br><span class='muted'>aluguel usado + ajuda + obra, sem manutenção</span></td>"
+    + "<tr><td><b>Estrutura enxuta de referência</b><br><span class='muted'>aluguel usado + prebenda de 50% + missões de R$ 400, sem manutenção</span></td>"
     + "<td><b>" + finReais(baseEnxuta("Sede")) + "</b><br><span class='muted'>+ manutenção mínima</span></td>"
     + "<td><b>" + finReais(baseEnxuta("Filial")) + "</b><br><span class='muted'>+ manutenção mínima</span></td></tr></table>"
+    + "<p class='muted'>Estrutura enxuta das duas juntas, sem manutenção: <b>"
+    + finReais(estrutura.total.estrutura) + "</b> (prebendas "
+    + finReais(estrutura.total.prebendaReferencia) + " + missões "
+    + finReais(estrutura.total.missoesReferencia) + ").</p>"
     + "<h3>Reserva sugerida</h3>"
     + "<p><b>" + finReais(alugueis.total.reservaMin) + " a " + finReais(alugueis.total.reservaMax) + "</b> "
     + "<span class='muted'>(2 a 3 meses dos dois aluguéis usados na projeção: Sede "
@@ -2386,7 +2421,9 @@ function finAbrirFormulario(tipo, lancamento){
     $("#fin-e-obs").value = lancamento ? (lancamento.observacao || "") : "";
   } else {
     $("#fin-titulo-saida").textContent = lancamento ? "Editar saída" : "Lançar saída";
-    finGrupoDefinir("fin-s-categoria", lancamento ? lancamento.categoria : "Aluguel");
+    finGrupoDefinir("fin-s-categoria", lancamento
+      ? ({"Ajuda pastoral":"Prebenda", "Obra social":"Missões"}[lancamento.categoria] || lancamento.categoria)
+      : "Aluguel");
     finGrupoDefinir("fin-s-congregacao", lancamento ? lancamento.congregacao : "Sede");
     $("#fin-s-valor").value = lancamento ? String(lancamento.valor).replace(".", ",") : "";
     $("#fin-s-data").value = lancamento ? lancamento.data : hojeIso;

@@ -2036,6 +2036,52 @@ function finFaixaAluguel(percentual){
   if(percentual <= 30) return "aperta";
   return "risco";
 }
+const FIN_ALUGUEL_REFERENCIA = {Sede:1000, Filial:1700};
+function finProjecaoAlugueis(lancamentos, media){
+  const medias = media || {};
+  const montar = (congregacao, mediaCongregacao) => {
+    const lancado = (lancamentos || [])
+      .filter(l => l.tipo === "saida" && l.categoria === "Aluguel" && l.congregacao === congregacao)
+      .reduce((s, l) => s + (Number(l.valor) || 0), 0);
+    const valor = lancado > 0 ? lancado : FIN_ALUGUEL_REFERENCIA[congregacao];
+    const percentual = mediaCongregacao > 0 ? (valor / mediaCongregacao) * 100 : null;
+    return {
+      congregacao,
+      referencia: FIN_ALUGUEL_REFERENCIA[congregacao],
+      lancado,
+      valor,
+      fonte: lancado > 0 ? "lançado neste mês" : "referência",
+      media: mediaCongregacao || 0,
+      percentual,
+      faixa: finFaixaAluguel(percentual),
+      reservaMin: valor * 2,
+      reservaMax: valor * 3
+    };
+  };
+  const sede = montar("Sede", medias.sede);
+  const filial = montar("Filial", medias.filial);
+  const valorTotal = sede.valor + filial.valor;
+  const mediaTotal = medias.media || 0;
+  const percentualTotal = mediaTotal > 0 ? (valorTotal / mediaTotal) * 100 : null;
+  const fonteTotal = sede.lancado > 0 && filial.lancado > 0 ? "lançado neste mês"
+    : sede.lancado > 0 || filial.lancado > 0 ? "lançado + referência" : "referência";
+  return {
+    Sede: sede,
+    Filial: filial,
+    total: {
+      congregacao: "Total",
+      referencia: sede.referencia + filial.referencia,
+      lancado: sede.lancado + filial.lancado,
+      valor: valorTotal,
+      fonte: fonteTotal,
+      media: mediaTotal,
+      percentual: percentualTotal,
+      faixa: finFaixaAluguel(percentualTotal),
+      reservaMin: valorTotal * 2,
+      reservaMax: valorTotal * 3
+    }
+  };
+}
 function finFiltrar(lancamentos, filtro, busca, semAcentoFn){
   const b = semAcentoFn ? semAcentoFn(busca || "") : String(busca || "").toLowerCase();
   return (lancamentos || []).filter(l => {
@@ -2210,38 +2256,59 @@ document.querySelectorAll("[data-fin-filtro]").forEach(b =>
 function renderProjecaoFinanceiro(mesRef){
   const media = finMediaArrecadacao(finSeisMeses, mesRef);
   const doMes = finLancamentos;
-  const somaCat = cat => doMes.filter(l => l.tipo === "saida" && l.categoria === cat)
+  const somaCatCong = (cat, cong) => doMes
+    .filter(l => l.tipo === "saida" && l.categoria === cat && l.congregacao === cong)
     .reduce((s, l) => s + (Number(l.valor) || 0), 0);
-  const aluguelMes = somaCat("Aluguel");
-  const aluguel = aluguelMes > 0 ? aluguelMes : 1000;
-  const percentual = media.media > 0 ? (aluguel / media.media) * 100 : null;
-  const faixa = finFaixaAluguel(percentual);
-  const ajuda = somaCat("Ajuda pastoral");
-  const obra = somaCat("Obra social");
-  const reservaMin = aluguel * 2, reservaMax = aluguel * 3;
-  const pctBarra = percentual === null ? 0 : Math.min(percentual, 50) * 2;
+  const alugueis = finProjecaoAlugueis(doMes, media);
+  const ajuda = {Sede:somaCatCong("Ajuda pastoral", "Sede"), Filial:somaCatCong("Ajuda pastoral", "Filial")};
+  const obra = {Sede:somaCatCong("Obra social", "Sede"), Filial:somaCatCong("Obra social", "Filial")};
+  const percentualBr = percentual => percentual.toFixed(1).replace(".", ",") + "%";
+  const linhaAluguel = (item, rotuloMedia) => {
+    const pctBarra = item.percentual === null ? 0 : Math.min(item.percentual, 50) * 2;
+    return "<p><b>" + item.congregacao + "</b> <span class='selo'>" + item.faixa + "</span><br>"
+      + "<span class='muted'>" + finReais(item.valor) + " (" + item.fonte + ")"
+      + (item.percentual === null
+        ? ". Sem arrecadação média registrada nos últimos 6 meses para calcular o percentual."
+        : " = <b>" + percentualBr(item.percentual) + " da arrecadação média " + rotuloMedia + "</b> ("
+          + finReais(item.media) + "/mês).")
+      + "</span></p><div class='fin-barra'><i style='width:" + pctBarra + "%'></i></div>";
+  };
+  const baseEnxuta = cong => alugueis[cong].valor + 500 + 400;
   $("#fin-projecao-conteudo").innerHTML =
     "<p class='muted'>Arrecadação média · últimos 6 meses</p>"
     + "<div class='fin-valor fin-saldo'>" + finReais(media.media) + "<span style='font-size:.9rem'>/mês</span></div>"
     + "<p class='muted'>Sede " + finReais(media.sede) + " · Filial " + finReais(media.filial) + "</p>"
-    + "<h3>Aluguel <span class='selo'>" + faixa + "</span></h3>"
-    + "<p class='muted'>" + finReais(aluguel) + (aluguelMes > 0 ? " neste mês" : " de referência")
-    + (percentual === null ? ". Sem arrecadação registrada nos últimos 6 meses para calcular o percentual."
-      : " = <b>" + percentual.toFixed(0) + "% da arrecadação média</b>. Faixa saudável para igreja: até 20%. Entre 20% e 30% aperta. Acima de 30%, risco.")
-    + "</p><div class='fin-barra'><i style='width:" + pctBarra + "%'></i></div>"
+    + "<h3>Aluguéis por congregação</h3>"
+    + "<p class='muted'>Referências: Sede <b>R$ 1.000</b> e Filial <b>R$ 1.700</b>. "
+    + "Se houver aluguel lançado no mês, a projeção usa o valor lançado daquela congregação; "
+    + "sem lançamento, usa a referência. Faixa saudável: até 20% da arrecadação média. "
+    + "Entre 20% e 30% aperta. Acima de 30%, risco.</p>"
+    + linhaAluguel(alugueis.Sede, "da Sede")
+    + linhaAluguel(alugueis.Filial, "da Filial")
+    + linhaAluguel(alugueis.total, "total")
     + "<div class='fin-faixas'><span>0%</span><span>20% saudável</span><span>30% limite</span><span>50%</span></div>"
-    + "<h3>Limites que você definiu</h3>"
-    + "<table class='fin-tabela'>"
-    + "<tr><td>Ajuda pastoral</td><td>até <b>R$ 500</b> · neste mês " + finReais(ajuda)
-    + (ajuda > 500 ? " <b>acima do limite</b>" : "") + "</td></tr>"
-    + "<tr><td>Obra social</td><td>uns <b>R$ 400</b> · neste mês " + finReais(obra) + "</td></tr>"
-    + "<tr><td>Manutenção</td><td>mínima, uns R$ 600</td></tr>"
-    + "<tr><td>Aluguel de referência</td><td><b>R$ 1.000</b></td></tr>"
-    + "<tr><td><b>Estrutura enxuta do mês</b></td><td><b>R$ 2.500</b></td></tr></table>"
-    + "<p class='muted'>Com arrecadação média de R$ 3.000, essa estrutura fecha com margem.</p>"
+    + "<h3>Limites que você definiu, por congregação</h3>"
+    + "<table class='fin-tabela'><tr><th></th><th>Sede</th><th>Filial</th></tr>"
+    + "<tr><td>Aluguel usado</td><td><b>" + finReais(alugueis.Sede.valor) + "</b><br><span class='muted'>"
+    + alugueis.Sede.fonte + "</span></td><td><b>" + finReais(alugueis.Filial.valor)
+    + "</b><br><span class='muted'>" + alugueis.Filial.fonte + "</span></td></tr>"
+    + "<tr><td>Ajuda pastoral</td><td>até <b>R$ 500</b><br><span class='muted'>neste mês "
+    + finReais(ajuda.Sede) + (ajuda.Sede > 500 ? " · <b>acima do limite</b>" : "") + "</span></td>"
+    + "<td>até <b>R$ 500</b><br><span class='muted'>neste mês " + finReais(ajuda.Filial)
+    + (ajuda.Filial > 500 ? " · <b>acima do limite</b>" : "") + "</span></td></tr>"
+    + "<tr><td>Obra social</td><td>uns <b>R$ 400</b><br><span class='muted'>neste mês "
+    + finReais(obra.Sede) + "</span></td><td>uns <b>R$ 400</b><br><span class='muted'>neste mês "
+    + finReais(obra.Filial) + "</span></td></tr>"
+    + "<tr><td>Manutenção</td><td>mínima</td><td>mínima</td></tr>"
+    + "<tr><td><b>Estrutura enxuta de referência</b><br><span class='muted'>aluguel usado + ajuda + obra, sem manutenção</span></td>"
+    + "<td><b>" + finReais(baseEnxuta("Sede")) + "</b><br><span class='muted'>+ manutenção mínima</span></td>"
+    + "<td><b>" + finReais(baseEnxuta("Filial")) + "</b><br><span class='muted'>+ manutenção mínima</span></td></tr></table>"
     + "<h3>Reserva sugerida</h3>"
-    + "<p><b>" + finReais(reservaMin) + " a " + finReais(reservaMax) + "</b> "
-    + "<span class='muted'>(2 a 3 meses de aluguel guardados, para o mês de arrecadação fraca não virar dívida)</span></p>"
+    + "<p><b>" + finReais(alugueis.total.reservaMin) + " a " + finReais(alugueis.total.reservaMax) + "</b> "
+    + "<span class='muted'>(2 a 3 meses dos dois aluguéis usados na projeção: Sede "
+    + finReais(alugueis.Sede.reservaMin) + " a " + finReais(alugueis.Sede.reservaMax)
+    + " · Filial " + finReais(alugueis.Filial.reservaMin) + " a "
+    + finReais(alugueis.Filial.reservaMax) + ")</span></p>"
     + "<p class='muted'>Saldo acumulado de todos os lançamentos: " + finReais(finSaldoAcumulado) + ".</p>";
 }
 function renderRelatorioFinanceiro(){

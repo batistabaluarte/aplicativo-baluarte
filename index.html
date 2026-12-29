@@ -120,6 +120,9 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
 .fin-valor{font-size:1.35rem;font-weight:800}
 .fin-entrada{color:#177245}.fin-saida{color:#b42318}.fin-saldo{color:var(--verde)}
 .fin-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin-periodo-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin-periodo-grade label{margin-top:8px}
+@media(max-width:430px){.fin-periodo-grade{grid-template-columns:1fr}}
 .fin-grade .card{margin:0}
 .fin-tabela{width:100%;border-collapse:collapse;font-size:.92rem}
 .fin-tabela th,.fin-tabela td{padding:8px 4px;border-bottom:1px solid var(--linha);text-align:left}
@@ -492,8 +495,22 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
   <div class="card">
     <h2>💰 Financeiro <span class="selo selo-restrito">🔒 área restrita</span></h2>
     <p class="muted">Só quem foi delegado vê esta área. Membro comum e visitante não veem o botão e não leem lançamento nenhum.</p>
-    <label for="fin-mes">Mês</label>
+    <h3>Consulta por período</h3>
+    <p class="muted">Escolha o período. Painel, lançamentos, relatório e exportações mostram só esse período.</p>
+    <div class="fin-chips" id="fin-periodo-atalhos" aria-label="Atalhos de período">
+      <button type="button" class="fin-chip ativo" data-fin-periodo="este-mes">Este mês</button>
+      <button type="button" class="fin-chip" data-fin-periodo="mes-passado">Mês passado</button>
+      <button type="button" class="fin-chip" data-fin-periodo="ultimos-3-meses">Últimos 3 meses</button>
+      <button type="button" class="fin-chip" data-fin-periodo="este-ano">Este ano</button>
+      <button type="button" class="fin-chip" data-fin-periodo="personalizado">Período personalizado</button>
+    </div>
+    <div class="fin-periodo-grade">
+      <div><label for="fin-inicio">Data inicial</label><input id="fin-inicio" type="date"></div>
+      <div><label for="fin-fim">Data final</label><input id="fin-fim" type="date"></div>
+    </div>
+    <label for="fin-mes">Ou escolha um mês</label>
     <input id="fin-mes" type="month">
+    <p class="muted" id="fin-periodo-resumo"></p>
     <p class="ok" id="fin-msg"></p>
   </div>
   <div class="abas" id="fin-abas">
@@ -507,9 +524,9 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
   <div id="fin-painel">
     <div class="fin-grade">
       <div class="card"><div class="muted">Entradas</div><div class="fin-valor fin-entrada" id="fin-total-entradas">R$ 0,00</div><p class="muted">dízimos e ofertas</p></div>
-      <div class="card"><div class="muted">Saídas</div><div class="fin-valor fin-saida" id="fin-total-saidas">R$ 0,00</div><p class="muted">despesas do mês</p></div>
+      <div class="card"><div class="muted">Saídas</div><div class="fin-valor fin-saida" id="fin-total-saidas">R$ 0,00</div><p class="muted">despesas do período</p></div>
     </div>
-    <div class="card" style="margin-top:14px"><div class="muted">Saldo do mês</div><div class="fin-valor fin-saldo" id="fin-saldo">R$ 0,00</div></div>
+    <div class="card" style="margin-top:14px"><div class="muted">Saldo do período</div><div class="fin-valor fin-saldo" id="fin-saldo">R$ 0,00</div></div>
     <div class="card"><h3>Por congregação</h3><div id="fin-por-congregacao"><p class="muted">Carregando...</p></div></div>
     <div id="fin-botoes-lancar" class="escondido">
       <button class="btn dourado bloco" type="button" id="btn-fin-nova-entrada">＋ Lançar entrada</button>
@@ -589,7 +606,7 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
 
   <div id="fin-lista" class="escondido">
     <div class="card">
-      <h2>Lançamentos do mês</h2>
+      <h2>Lançamentos do período</h2>
       <label for="fin-busca">Buscar</label>
       <input id="fin-busca" type="search" placeholder="🔎 Nome, categoria ou observação">
       <div class="fin-chips" id="fin-filtros">
@@ -609,7 +626,7 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
 
   <div id="fin-relatorio" class="escondido">
     <div class="card">
-      <h2>Relatório do mês</h2>
+      <h2>Relatório do período</h2>
       <p class="muted">Prestação de contas.</p>
       <div id="fin-relatorio-conteudo"><p class="muted">Carregando...</p></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fin-relatorio-nomes" style="width:auto"> Incluir nomes de dizimistas (desligado por padrão)</label>
@@ -1983,6 +2000,8 @@ let finSaldoAcumulado = 0;
 let finEditando = null;
 let finComprovanteAtual = null;
 let finFiltro = "tudo";
+let finPeriodo = null;
+let finPeriodoAtalhoAtual = "este-mes";
 
 /*FINANCEIRO-LOGICA-INICIO*/
 function finPode(papel, acao){
@@ -2015,6 +2034,39 @@ function finResumo(lancamentos){
   return r;
 }
 function finMesDe(dataIso){ return String(dataIso || "").slice(0, 7); }
+function finIsoData(ano, mes, dia){
+  return ano + "-" + String(mes).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
+}
+function finUltimoDiaMes(ano, mes){ return new Date(ano, mes, 0).getDate(); }
+function finPeriodoMes(mesRef){
+  const [ano, mes] = String(mesRef || "").split("-").map(Number);
+  if(!ano || !mes) return null;
+  return {inicio: finIsoData(ano, mes, 1), fim: finIsoData(ano, mes, finUltimoDiaMes(ano, mes))};
+}
+function finPeriodoAtalho(nome, hojeIso){
+  const [ano, mes, dia] = String(hojeIso || "").split("-").map(Number);
+  if(!ano || !mes || !dia) return null;
+  if(nome === "este-mes") return finPeriodoMes(finIsoData(ano, mes, 1).slice(0, 7));
+  if(nome === "mes-passado"){
+    const d = new Date(ano, mes - 2, 1);
+    return finPeriodoMes(finIsoData(d.getFullYear(), d.getMonth() + 1, 1).slice(0, 7));
+  }
+  if(nome === "ultimos-3-meses"){
+    const d = new Date(ano, mes - 3, 1);
+    return {inicio: finIsoData(d.getFullYear(), d.getMonth() + 1, 1),
+      fim: finIsoData(ano, mes, finUltimoDiaMes(ano, mes))};
+  }
+  if(nome === "este-ano") return {inicio: finIsoData(ano, 1, 1), fim: finIsoData(ano, 12, 31)};
+  return null;
+}
+function finPeriodoValido(periodo){
+  return !!(periodo && /^\d{4}-\d{2}-\d{2}$/.test(periodo.inicio || "")
+    && /^\d{4}-\d{2}-\d{2}$/.test(periodo.fim || "") && periodo.inicio <= periodo.fim);
+}
+function finFiltrarPeriodo(lancamentos, periodo){
+  if(!finPeriodoValido(periodo)) return [];
+  return (lancamentos || []).filter(l => l.data >= periodo.inicio && l.data <= periodo.fim);
+}
 function finMediaArrecadacao(lancamentos, mesRef){
   const [ano, mes] = mesRef.split("-").map(Number);
   let total = 0; const porCong = {Sede:0, Filial:0};
@@ -2149,6 +2201,30 @@ function finMesAtual(){
   const h = new Date();
   return h.getFullYear() + "-" + String(h.getMonth() + 1).padStart(2, "0");
 }
+function finHojeIso(){
+  const h = new Date();
+  return finIsoData(h.getFullYear(), h.getMonth() + 1, h.getDate());
+}
+function finRotuloPeriodo(periodo){
+  return finPeriodoValido(periodo)
+    ? finDataBr(periodo.inicio) + " a " + finDataBr(periodo.fim) : "período inválido";
+}
+function finDefinirPeriodo(periodo, atalho){
+  if(!finPeriodoValido(periodo)) return false;
+  finPeriodo = {inicio: periodo.inicio, fim: periodo.fim};
+  finPeriodoAtalhoAtual = atalho || "personalizado";
+  $("#fin-inicio").value = finPeriodo.inicio;
+  $("#fin-fim").value = finPeriodo.fim;
+  $("#fin-mes").value = finMesDe(finPeriodo.fim);
+  document.querySelectorAll("[data-fin-periodo]").forEach(b =>
+    b.classList.toggle("ativo", b.dataset.finPeriodo === finPeriodoAtalhoAtual));
+  $("#fin-periodo-resumo").textContent = "Período escolhido: " + finRotuloPeriodo(finPeriodo) + ".";
+  $("#fin-msg").textContent = "";
+  return true;
+}
+function finPeriodoEscolhido(){
+  return {inicio: $("#fin-inicio").value, fim: $("#fin-fim").value};
+}
 function finGrupoValor(grupo){
   const ativo = document.querySelector("[data-fin-grupo='" + grupo + "'] .fin-chip.ativo");
   return ativo ? ativo.dataset.valor : "";
@@ -2181,8 +2257,7 @@ async function verificarAcessoFinanceiro(){
 }
 function abrirFinanceiro(){
   if(!finPapel){ irPara("mais"); return; }
-  const mes = $("#fin-mes");
-  if(mes && !mes.value) mes.value = finMesAtual();
+  if(!finPeriodo) finDefinirPeriodo(finPeriodoAtalho("este-mes", finHojeIso()), "este-mes");
   atualizarBotaoFinanceiro();
   carregarFinanceiro();
 }
@@ -2197,25 +2272,57 @@ function finMostrarAba(nome){
 }
 document.querySelectorAll("[data-fin-aba]").forEach(b =>
   b.addEventListener("click", () => finMostrarAba(b.dataset.finAba)));
-$("#fin-mes").addEventListener("change", carregarFinanceiro);
+document.querySelectorAll("[data-fin-periodo]").forEach(b =>
+  b.addEventListener("click", () => {
+    const nome = b.dataset.finPeriodo;
+    if(nome === "personalizado"){
+      finPeriodoAtalhoAtual = nome;
+      document.querySelectorAll("[data-fin-periodo]").forEach(x =>
+        x.classList.toggle("ativo", x === b));
+      $("#fin-inicio").focus();
+      return;
+    }
+    if(finDefinirPeriodo(finPeriodoAtalho(nome, finHojeIso()), nome)) carregarFinanceiro();
+  }));
+["#fin-inicio", "#fin-fim"].forEach(seletor =>
+  $(seletor).addEventListener("change", () => {
+    const periodo = finPeriodoEscolhido();
+    if(!finPeriodoValido(periodo)){
+      $("#fin-msg").textContent = "Confira o período: a data inicial precisa ser igual ou anterior à data final.";
+      return;
+    }
+    if(finDefinirPeriodo(periodo, "personalizado")) carregarFinanceiro();
+  }));
+$("#fin-mes").addEventListener("change", () => {
+  const periodo = finPeriodoMes($("#fin-mes").value);
+  if(periodo && finDefinirPeriodo(periodo, "personalizado")) carregarFinanceiro();
+});
 
 async function carregarFinanceiro(){
   if(!sb || !finPapel) return;
-  const mesRef = $("#fin-mes").value || finMesAtual();
+  if(!finPeriodo) finDefinirPeriodo(finPeriodoAtalho("este-mes", finHojeIso()), "este-mes");
+  const periodo = finPeriodo;
+  const mesRef = finMesDe(periodo.fim);
   const [ano, mes] = mesRef.split("-").map(Number);
   const inicio6 = new Date(ano, mes - 6, 1);
-  const inicioIso = inicio6.getFullYear() + "-" + String(inicio6.getMonth() + 1).padStart(2, "0") + "-01";
-  const fim = new Date(ano, mes, 1);
-  const fimIso = fim.getFullYear() + "-" + String(fim.getMonth() + 1).padStart(2, "0") + "-01";
+  const inicioProjecao = finIsoData(inicio6.getFullYear(), inicio6.getMonth() + 1, 1);
+  const fimProjecaoMes = new Date(ano, mes, 1);
+  const fimProjecao = finIsoData(fimProjecaoMes.getFullYear(), fimProjecaoMes.getMonth() + 1, 1);
+  const diaSeguinte = new Date(periodo.fim + "T12:00:00");
+  diaSeguinte.setDate(diaSeguinte.getDate() + 1);
+  const fimPeriodoExclusivo = finIsoData(diaSeguinte.getFullYear(), diaSeguinte.getMonth() + 1, diaSeguinte.getDate());
+  const inicioConsulta = periodo.inicio < inicioProjecao ? periodo.inicio : inicioProjecao;
+  const fimConsulta = fimPeriodoExclusivo > fimProjecao ? fimPeriodoExclusivo : fimProjecao;
   const {data, error} = await sb.from("financeiro_lancamentos")
-    .select("*").gte("data", inicioIso).lt("data", fimIso)
+    .select("*").gte("data", inicioConsulta).lt("data", fimConsulta)
     .order("data", {ascending:false}).order("created_at", {ascending:false});
   if(error){
     $("#fin-msg").textContent = "Não foi possível carregar o financeiro agora. Confira a internet e tente de novo.";
     return;
   }
-  finSeisMeses = data || [];
-  finLancamentos = finSeisMeses.filter(l => finMesDe(l.data) === mesRef);
+  const carregados = data || [];
+  finSeisMeses = carregados.filter(l => l.data >= inicioProjecao && l.data < fimProjecao);
+  finLancamentos = finFiltrarPeriodo(carregados, periodo);
   const todos = await sb.from("financeiro_lancamentos").select("tipo,valor");
   finSaldoAcumulado = (todos.data || []).reduce((s, l) =>
     s + (l.tipo === "entrada" ? Number(l.valor) || 0 : -(Number(l.valor) || 0)), 0);
@@ -2241,7 +2348,7 @@ function renderListaFinanceiro(){
   const itens = finFiltrar(finLancamentos, finFiltro, $("#fin-busca").value, semAcento);
   const caixa = $("#fin-lista-itens");
   if(!itens.length){
-    caixa.innerHTML = "<p class='muted'>Nenhum lançamento neste mês com esse filtro.</p>";
+    caixa.innerHTML = "<p class='muted'>Nenhum lançamento neste período com esse filtro.</p>";
     return;
   }
   caixa.innerHTML = itens.map(l => {
@@ -2285,7 +2392,7 @@ document.querySelectorAll("[data-fin-filtro]").forEach(b =>
 
 function renderProjecaoFinanceiro(mesRef){
   const media = finMediaArrecadacao(finSeisMeses, mesRef);
-  const doMes = finLancamentos;
+  const doMes = finSeisMeses.filter(l => finMesDe(l.data) === mesRef);
   const alugueis = finProjecaoAlugueis(doMes, media);
   const estrutura = finProjecaoEstrutura(doMes, media);
   const percentualBr = percentual => percentual.toFixed(1).replace(".", ",") + "%";
@@ -2348,22 +2455,29 @@ function renderProjecaoFinanceiro(mesRef){
 }
 function renderRelatorioFinanceiro(){
   const r = finRelatorio(finLancamentos);
+  const resumoPeriodo = finResumo(finLancamentos);
   const linhas = obj => Object.keys(obj).sort().map(k =>
     "<tr><td>" + esc(k) + "</td><td>" + finReais(obj[k]) + "</td></tr>").join("")
     || "<tr><td class='muted'>Nada lançado</td><td></td></tr>";
-  let html = "<table class='fin-tabela'><tr><th>Entradas</th><th>Valor</th></tr>" + linhas(r.entradas)
+  let html = "<p class='muted'>Período: <b>" + finRotuloPeriodo(finPeriodo) + "</b></p><table class='fin-tabela'><tr><th>Entradas</th><th>Valor</th></tr>" + linhas(r.entradas)
     + "<tr><td><b>Total de entradas</b></td><td><b>" + finReais(r.totalEntradas) + "</b></td></tr>"
     + "<tr><th>Saídas</th><th>Valor</th></tr>" + linhas(r.saidas)
     + "<tr><td><b>Total de saídas</b></td><td><b>" + finReais(r.totalSaidas) + "</b></td></tr>"
-    + "<tr><td><b>Saldo do mês</b></td><td><b>" + finReais(r.saldo) + "</b></td></tr></table>"
-    + "<p class='muted'>Por congregação: Sede saldo " + finReais(r.sede)
-    + " · Filial saldo " + finReais(r.filial) + ".</p>";
+    + "<tr><td><b>Saldo do período</b></td><td><b>" + finReais(r.saldo) + "</b></td></tr></table>"
+    + "<h3>Por congregação no período</h3>"
+    + "<table class='fin-tabela'><tr><th></th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>"
+    + ["Sede","Filial"].map(c => "<tr><td><b>" + c + "</b></td><td>" + finReais(resumoPeriodo[c].entradas)
+      + "</td><td>" + finReais(resumoPeriodo[c].saidas) + "</td><td><b>"
+      + finReais(resumoPeriodo[c].saldo) + "</b></td></tr>").join("")
+    + "<tr><td><b>Total</b></td><td><b>" + finReais(resumoPeriodo.entradas) + "</b></td><td><b>"
+    + finReais(resumoPeriodo.saidas) + "</b></td><td><b>" + finReais(resumoPeriodo.saldo)
+    + "</b></td></tr></table>";
   if($("#fin-relatorio-nomes").checked){
     const nomes = finLancamentos.filter(l => l.tipo === "entrada" && l.nome_dizimista);
-    html += "<h3>Dizimistas do mês</h3>" + (nomes.length
+    html += "<h3>Dizimistas do período</h3>" + (nomes.length
       ? "<table class='fin-tabela'>" + nomes.map(l => "<tr><td>" + esc(l.nome_dizimista)
         + "</td><td>" + finReais(l.valor) + "</td></tr>").join("") + "</table>"
-      : "<p class='muted'>Nenhum nome registrado neste mês.</p>");
+      : "<p class='muted'>Nenhum nome registrado neste período.</p>");
   }
   $("#fin-relatorio-conteudo").innerHTML = html;
 }
@@ -2382,20 +2496,20 @@ $("#btn-fin-exportar-planilha").addEventListener("click", () => {
   const csv = "﻿" + cab.join(";") + "\n" + linhas.join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
-  a.download = "financeiro-" + ($("#fin-mes").value || finMesAtual()) + ".csv";
+  a.download = "financeiro-" + finPeriodo.inicio + "-a-" + finPeriodo.fim + ".csv";
   a.click();
   URL.revokeObjectURL(a.href);
 });
 $("#btn-fin-exportar-pdf").addEventListener("click", () => {
-  const mesRef = $("#fin-mes").value || finMesAtual();
+  const rotuloPeriodo = finRotuloPeriodo(finPeriodo);
   const janela = window.open("", "_blank");
   if(!janela){ alert("Permita abrir a janela do relatório para gerar o PDF."); return; }
   janela.document.write("<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>"
-    + "<title>Relatório financeiro " + mesRef + "</title>"
+    + "<title>Relatório financeiro " + rotuloPeriodo + "</title>"
     + "<style>body{font-family:Georgia,serif;color:#1d2a22;padding:24px}"
     + "table{width:100%;border-collapse:collapse}th,td{padding:8px 4px;border-bottom:1px solid #e5ddc8;text-align:left}"
     + "td:last-child,th:last-child{text-align:right}h1{color:#06351f}</style></head><body>"
-    + "<h1>Comunidade Batista Baluarte</h1><h2>Relatório financeiro · " + mesRef + "</h2>"
+    + "<h1>Comunidade Batista Baluarte</h1><h2>Relatório financeiro · " + rotuloPeriodo + "</h2>"
     + $("#fin-relatorio-conteudo").innerHTML
     + "<p>batistabaluarte.com.br</p><\/body><\/html>");
   janela.document.close();

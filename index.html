@@ -391,15 +391,15 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
   <div class="card">
     <h2>Sede</h2>
     <img class="hero" src="sede.jpg" alt="Interior da Sede da Comunidade Batista Baluarte">
-    <p>Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte</p>
-    <p><strong>Domingo, 19h15</strong> e <strong>quinta-feira, 20h</strong></p>
+    <p id="culto-sede-endereco">Rua Nossa Senhora da Consolação, 173, Ouro Minas, Belo Horizonte</p>
+    <p id="culto-sede-horarios"><strong>Domingo, 19h15</strong> e <strong>quinta-feira, 20h</strong></p>
     <a class="btn bloco" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Nossa+Senhora+da+Consola%C3%A7%C3%A3o+173+Ouro+Minas+Belo+Horizonte">Como chegar</a>
   </div>
   <div class="card">
     <h2>Filial</h2>
     <img class="hero" src="templo.jpg" alt="Interior da Filial da Comunidade Batista Baluarte">
-    <p>Rua São Jacinto, 115, Paulo VI, Belo Horizonte</p>
-    <p><strong>Domingo, 09h</strong> e <strong>terça-feira, 20h</strong></p>
+    <p id="culto-filial-endereco">Rua São Jacinto, 115, Paulo VI, Belo Horizonte</p>
+    <p id="culto-filial-horarios"><strong>Domingo, 09h</strong> e <strong>terça-feira, 20h</strong></p>
     <a class="btn bloco" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+S%C3%A3o+Jacinto+115+Paulo+VI+Belo+Horizonte">Como chegar</a>
   </div>
   <div class="card">
@@ -416,7 +416,7 @@ nav.inferior .contador{position:absolute;top:4px;right:calc(50% - 22px);backgrou
     <h2>Rádio Baluarte</h2>
     <div id="radio-area"><p class="muted">Em breve no ar. A transmissão ao vivo entra aqui assim que o endereço da rádio for configurado.</p></div>
     <h3>PodCaminhar</h3>
-    <p><strong>Episódio da semana:</strong> Você está virando o ano do jeito errado? Marina e Bruno revelam o que ninguém te contou sobre a virada, em Josué 1:8-9, celebram o Natal com mais de 100 brinquedos, 120 panetones e 20 cestas básicas, e convidam para o Culto da Virada, amanhã, 31 de dezembro, às 22h, no Templo Sede.</p>
+    <p id="podcaminhar-texto"><strong>Episódio da semana:</strong> Você está virando o ano do jeito errado? Marina e Bruno revelam o que ninguém te contou sobre a virada, em Josué 1:8-9, celebram o Natal com mais de 100 brinquedos, 120 panetones e 20 cestas básicas, e convidam para o Culto da Virada, amanhã, 31 de dezembro, às 22h, no Templo Sede.</p>
     <audio id="podcaminhar-audio" controls preload="none" crossorigin="anonymous" src="podcaminhar-semana.mp3"></audio>
     <button class="btn claro bloco" id="btn-podcast-offline" type="button">Guardar no celular para ouvir sem internet</button>
     <p class="muted" id="podcast-offline-aviso">Ao ouvir com internet, o episódio fica guardado no celular para tocar sem internet depois.</p>
@@ -806,6 +806,49 @@ let sb = null, eu = null, meuPerfil = null;
 if(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase){
   sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
 }
+
+/* Sincronização Baluarte <-> SINODO: podcast da semana e cultos fixos
+   vêm da conta da Baluarte no SINODO. Sem rede, fica o conteúdo já
+   publicado neste aplicativo. Jogos e financeiro não sincronizam. */
+async function carregarSincronizacaoSinodo(){
+  if(!sb) return;
+  try{
+    const {data:pod} = await sb.rpc("baluarte_sinodo_podcast");
+    const ep = Array.isArray(pod) ? pod[0] : pod;
+    if(ep && ep.titulo){
+      const texto=$("#podcaminhar-texto");
+      if(texto) texto.innerHTML="<strong>Episódio da semana:</strong> "+esc(ep.titulo)
+        +(ep.descricao?" "+esc(ep.descricao):"");
+      const audio=$("#podcaminhar-audio");
+      const midia=ep.tipo_midia==="video" ? ep.video_url : ep.audio_url;
+      if(audio && midia && !/youtube\.com|youtu\.be/.test(midia)
+         && audio.getAttribute("src")!==midia){
+        audio.src=midia; audio.load();
+      }
+      if(ep.tipo_midia==="video" && ep.video_url && /youtube\.com|youtu\.be/.test(ep.video_url)){
+        const link=$("#link-youtube");
+        if(link){ link.href=ep.video_url; link.textContent="Assistir ao episódio da semana no YouTube"; }
+      }
+    }
+  }catch(e){}
+  try{
+    const {data} = await sb.rpc("baluarte_sinodo_cultos");
+    const linha=Array.isArray(data)?data[0]:data;
+    if(!linha) return;
+    const dias=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+    const fmtHora=h=>{const p=String(h||"").slice(0,5).split(":");return p[0]+"h"+(p[1]&&p[1]!=="00"?p[1]:"");};
+    [["Sede","sede"],["Filial","filial"]].forEach(([unidade,chave])=>{
+      const info=(linha.unidades_info||{})[unidade]||{};
+      const end=$("#culto-"+chave+"-endereco");
+      if(end&&info.endereco) end.textContent=info.endereco;
+      const cultos=(linha.cultos||[]).filter(c=>c.unidade===unidade);
+      const hor=$("#culto-"+chave+"-horarios");
+      if(hor&&cultos.length) hor.innerHTML=cultos.map(c=>
+        "<strong>"+esc(dias[c.diaSemana]||"")+", "+esc(fmtHora(c.hora))+"</strong>").join(" e ");
+    });
+  }catch(e){}
+}
+carregarSincronizacaoSinodo();
 function avisoConfig(){
   $("#login-erro").textContent = "A comunidade está sendo ligada. Tente novamente em breve.";
 }

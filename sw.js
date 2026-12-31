@@ -22,7 +22,7 @@
    episodio atual: nunca some episodios na copia. */
 "use strict";
 
-const CACHE = "baluarte-app-v23-2026-12-30";
+const CACHE = "baluarte-app-v24-2026-12-31";
 const CACHE_PODCAST = "baluarte-podcast-semana3-2026-12-30";
 const EPISODIO = "podcaminhar-semana.mp3";
 
